@@ -1,11 +1,45 @@
-# Secrets and local data
+# --- Confidential: never commit (the repository is public) ---
+
+# Environment files with passwords, tokens and keys (only the empty example is versioned)
 .env
+.env.*
+*.env
+!.env.example
+
+# Database dumps, backups and uploaded prints/PDFs (family messages live here)
 backups/
 data/
+backend/data/
+uploads/
+*.sql.gz
+*.dump
+*.backup
+
+# Keys, certificates and tunnel credentials (Cloudflare Tunnel / Tailscale)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+secrets/
+cloudflared/
+tunnel-credentials*.json
+
+# Local configuration overrides and tool settings
+application-local.yml
+application-local.properties
+**/src/main/resources/application-*.local.yml
+.claude/settings.local.json
+
+# Real messages used only for local tuning (the versioned corpus is synthetic)
+corpus-private/
+
+# --- Build output ---
 
 # Backend
 backend/target/
-backend/data/
 
 # Frontend
 frontend/node_modules/
@@ -15,14 +49,10 @@ frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
 
-# IDE and OS
+# --- IDE and OS ---
 .idea/
 *.iml
 .vscode/
 .DS_Store
 Thumbs.db
 *.log
-
-# Local env files (only the example is versioned)
-.env.*
-!.env.example
