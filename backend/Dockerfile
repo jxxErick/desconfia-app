@@ -1,0 +1,26 @@
+# Build
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /src
+COPY .mvn ./.mvn
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests -Djacoco.skip=true
+
+# Runtime
+FROM eclipse-temurin:25-jre
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 app \
+    && mkdir -p /data && chown app:app /data
+USER app
+WORKDIR /app
+COPY --from=build /src/target/*.jar app.jar
+ENV TZ=America/Sao_Paulo \
+    FILES_DIR=/data \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -Duser.timezone=America/Sao_Paulo"
+EXPOSE 8081
+HEALTHCHECK --interval=15s --timeout=3s --start-period=60s --retries=5 \
+  CMD curl -fsS http://localhost:8081/api/actuator/health/readiness | grep -q UP || exit 1
+ENTRYPOINT ["java", "-jar", "app.jar"]

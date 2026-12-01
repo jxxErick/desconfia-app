@@ -1,0 +1,64 @@
+name: scam-radar
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scamradar
+      POSTGRES_USER: scamradar
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: America/Sao_Paulo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scamradar -d scamradar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/scamradar
+      DB_USER: scamradar
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      TZ: America/Sao_Paulo
+    volumes:
+      - files:/data
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # 0.0.0.0 = phones on the home Wi-Fi can reach it (firewall: private network only)
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8050}:80"
+
+  backup:
+    build: ./infra/backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGDATABASE: scamradar
+      PGUSER: scamradar
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-30}
+      TZ: America/Sao_Paulo
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+      - files:/data:ro
+
+volumes:
+  pgdata:
+  files:

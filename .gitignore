@@ -22,3 +22,7 @@ frontend/playwright-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local env files (only the example is versioned)
+.env.*
+!.env.example
