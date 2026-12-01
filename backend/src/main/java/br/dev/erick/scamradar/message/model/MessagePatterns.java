@@ -2,16 +2,13 @@ package br.dev.erick.scamradar.message.model;
 
 import br.dev.erick.scamradar.analysis.spi.ScamType;
 import br.dev.erick.scamradar.analysis.spi.Severity;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
+import br.dev.erick.scamradar.shared.catalog.YamlCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /** The versioned catalog of text patterns (message/message-patterns.yml), compiled once. */
 public final class MessagePatterns {
@@ -25,18 +22,10 @@ public final class MessagePatterns {
     }
 
     public static MessagePatterns load() {
-        try (InputStream yaml = MessagePatterns.class.getResourceAsStream(CATALOG)) {
-            if (yaml == null) {
-                throw new IllegalStateException("missing " + CATALOG);
-            }
-            Map<String, Entry> entries =
-                    YAMLMapper.builder().build().readValue(yaml, new TypeReference<Map<String, Entry>>() {});
-            return new MessagePatterns(entries.entrySet().stream()
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey, entry -> entry.getValue().compile(entry.getKey()))));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        Map<String, Entry> entries = YamlCatalog.read(CATALOG, new TypeReference<Map<String, Entry>>() {});
+        return new MessagePatterns(entries.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, entry -> entry.getValue().compile(entry.getKey()))));
     }
 
     public MessagePattern get(String code) {

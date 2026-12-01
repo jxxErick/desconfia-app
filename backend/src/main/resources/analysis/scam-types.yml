@@ -1,0 +1,100 @@
+# The scams the app explains (RF12, RF37). Used by the template explanation and, later, by the scam library.
+
+FAKE_RELATIVE:
+  title: Golpe do falso parente
+  howItWorks: "Alguém usa a foto e o jeito de falar de um parente, diz que trocou de número e logo pede um Pix ou o pagamento de uma conta."
+  signs: ["Número novo", "Pedido de dinheiro urgente", "Não pode falar por ligação"]
+  whatToDo:
+    - "Não faça o Pix agora."
+    - "Ligue para o número antigo da pessoa ou para alguém da família."
+    - "Faça uma pergunta que só a pessoa de verdade saberia responder."
+
+ACCOUNT_TAKEOVER:
+  title: Roubo de conta (WhatsApp, banco)
+  howItWorks: "O golpista pede o código que chegou por SMS ou a senha. Com ele, entra na sua conta e pede dinheiro aos seus contatos."
+  signs: ["Pede código de 6 dígitos", "Pede senha", "Diz que mandou o código por engano"]
+  whatToDo:
+    - "Nunca passe códigos que chegam por SMS, nem para quem diz ser do banco ou do WhatsApp."
+    - "Ative a confirmação em duas etapas no WhatsApp (Configurações > Conta)."
+    - "Se já passou o código, avise seus contatos e o guardião agora."
+
+PHISHING:
+  title: Link falso (phishing)
+  howItWorks: "A mensagem fala em nome de um banco, órgão ou loja e manda um link que imita o site oficial para roubar senha e cartão."
+  signs: ["Link com nome de marca, mas endereço diferente", "Ameaça de bloqueio", "Pede para atualizar dados"]
+  whatToDo:
+    - "Não clique no link."
+    - "Entre pelo app oficial ou digite você mesmo o endereço do site."
+    - "Se já digitou senha ou cartão, ligue para o banco pelo número do verso do cartão."
+
+FAKE_BANK_CALL:
+  title: Falsa central do banco
+  howItWorks: "Alguém se passa pela central de segurança do banco, cria pânico com uma compra suspeita e pede Pix de teste, dados ou o próprio cartão."
+  signs: ["Compra suspeita", "Pix de teste ou conta segura", "Motoboy para buscar o cartão"]
+  whatToDo:
+    - "Desligue ou pare de responder."
+    - "Ligue você mesmo para o número que está no verso do cartão."
+    - "Banco nunca pede senha, Pix de teste nem manda buscar cartão."
+
+BOLETO_FRAUD:
+  title: Boleto adulterado
+  howItWorks: "O boleto parece da empresa certa, mas os números foram trocados para o dinheiro ir para outra conta."
+  signs: ["Banco do código diferente do banco do logo", "Dígitos que não batem", "Valor diferente do combinado"]
+  whatToDo:
+    - "Não pague este boleto."
+    - "Peça a segunda via pelo site ou app oficial da empresa."
+    - "Na hora de pagar, confira o nome do beneficiário no app do banco."
+
+PIX_FRAUD:
+  title: Pix para a pessoa errada
+  howItWorks: "O código Pix ou a chave mandada não é da empresa: o dinheiro vai para uma pessoa física ou para outro nome."
+  signs: ["Chave de CPF ou telefone em nome de empresa", "Recebedor com outro nome", "Código alterado"]
+  whatToDo:
+    - "Não pague este Pix."
+    - "Confira no app do banco o nome de quem recebe antes de confirmar."
+    - "Pague só pelos canais oficiais da empresa."
+
+FAKE_DELIVERY_FEE:
+  title: Taxa falsa de entrega
+  howItWorks: "Uma mensagem em nome dos Correios ou de transportadora diz que a encomenda está retida e cobra uma taxa por link ou Pix."
+  signs: ["Encomenda taxada ou retida", "Taxa pequena", "Link que não é do site oficial"]
+  whatToDo:
+    - "Não pague a taxa pelo link."
+    - "Consulte o rastreio no site ou app oficial dos Correios ou da loja."
+    - "Taxa de importação de verdade aparece no Minhas Importações dos Correios."
+
+FAKE_PRIZE:
+  title: Prêmio ou dinheiro a receber falso
+  howItWorks: "Promete prêmio, sorteio ou dinheiro esquecido e pede um pagamento, seus dados ou um clique para \"liberar\"."
+  signs: ["Prêmio que você não concorreu", "Pede taxa ou frete", "Valores a receber por link"]
+  whatToDo:
+    - "Não pague nada para receber prêmio."
+    - "Valores a receber só se consultam no site oficial do Banco Central (gov.br)."
+    - "Desconfie de qualquer \"liberação\" que peça dinheiro antes."
+
+EASY_MONEY:
+  title: Dinheiro fácil (tarefas e investimentos)
+  howItWorks: "Oferece ganho alto por tarefas simples ou investimento garantido. Paga um pouco no começo e depois pede depósitos que nunca voltam."
+  signs: ["Ganho alto e fácil", "Rendimento garantido", "Depósito para liberar saque"]
+  whatToDo:
+    - "Não faça depósito para liberar saque."
+    - "Empresas de verdade não cobram para você trabalhar."
+    - "Desconfie de qualquer lucro garantido."
+
+FAKE_STORE:
+  title: Loja falsa
+  howItWorks: "Um anúncio ou perfil com preço bom demais aceita só Pix e some depois do pagamento."
+  signs: ["Preço muito abaixo do normal", "Só aceita Pix", "Pressa para pagar"]
+  whatToDo:
+    - "Compre só em lojas e sites conhecidos."
+    - "Desconfie de quem aceita só Pix."
+    - "Procure o CNPJ e reclamações da loja antes de pagar."
+
+GENERIC:
+  title: Mensagem suspeita
+  howItWorks: "A mensagem tem sinais comuns de golpe: pressa, pedido de dinheiro ou de dados."
+  signs: ["Pressa", "Pedido de dinheiro", "Pedido de dados"]
+  whatToDo:
+    - "Não pague nem passe dados agora."
+    - "Confirme por outro caminho: ligue para a pessoa ou entre no app oficial."
+    - "Na dúvida, pergunte para o guardião."

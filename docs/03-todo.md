@@ -40,16 +40,16 @@
 *Pronto quando:* colo "Oi mãe, troquei de número… me faz um Pix?" e vejo o Golpômetro subir ao vivo até "Golpe provável", com os trechos grifados e o que fazer.
 
 - [x] **T2.1** `analysis.spi` (records e interfaces) + `SignalDetectorContract`, o teste abstrato que todo detector herda **(RNF05)**
-- [ ] **T2.2** `intake`: `PlainTextExtractor`; a tokenização (URL, telefone, e-mail, dígitos, valores, com spans) fica no `analysis.spi.Tokenizer` para os detectores e os testes de contrato usarem
-- [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
+- [x] **T2.2** `intake`: `PlainTextExtractor`; a tokenização (URL, telefone, e-mail, dígitos, valores, com spans) fica no `analysis.spi.Tokenizer` para os detectores e os testes de contrato usarem
+- [x] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
 - [x] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, pedido de dados, número novo, urgência, marca citada, dinheiro fácil, prêmio, falsa central, pedido de pagamento, número estrangeiro) **(RF08)**
 - [x] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
 - [x] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
 - [x] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
 - [ ] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
-- [ ] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
-- [ ] **T2.10** Flyway V2 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
-- [ ] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**
+- [x] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
+- [x] **T2.10** Flyway V3 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
+- [x] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**
 - [ ] **T2.12** Front: Golpômetro, texto grifado, cards de sinal, `FindingHostComponent`, histórico **(RF11)**
 - [ ] **T2.13** Corpus inicial (≥ 60 mensagens, golpes e legítimas) + `CorpusBenchmarkTest` com relatório de precisão e recall
 

@@ -5,15 +5,12 @@ import br.dev.erick.scamradar.brand.BrandInfo;
 import br.dev.erick.scamradar.brand.BrandMention;
 import br.dev.erick.scamradar.brand.Brands;
 import br.dev.erick.scamradar.brand.model.BrandDefinition;
+import br.dev.erick.scamradar.shared.catalog.YamlCatalog;
 import br.dev.erick.scamradar.shared.text.TextNormalizer;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /** The versioned catalog (brand/brands.yml) in memory: the seed of the table and the brands of unit tests. */
 public final class CatalogBrands implements Brands {
@@ -34,15 +31,8 @@ public final class CatalogBrands implements Brands {
 
     /** The catalog entries, aliases already folded. */
     public static List<BrandDefinition> definitions() {
-        try (InputStream yaml = CatalogBrands.class.getResourceAsStream(CATALOG)) {
-            if (yaml == null) {
-                throw new IllegalStateException("missing " + CATALOG);
-            }
-            List<Entry> entries = YAMLMapper.builder().build().readValue(yaml, new TypeReference<List<Entry>>() {});
-            return entries.stream().map(Entry::toDefinition).toList();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        List<Entry> entries = YamlCatalog.read(CATALOG, new TypeReference<List<Entry>>() {});
+        return entries.stream().map(Entry::toDefinition).toList();
     }
 
     public List<BrandDefinition> entries() {

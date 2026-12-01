@@ -1,0 +1,104 @@
+package br.dev.erick.scamradar.analysis.service;
+
+import br.dev.erick.scamradar.analysis.config.AnalysisProperties;
+import br.dev.erick.scamradar.analysis.model.DetectorReport;
+import br.dev.erick.scamradar.analysis.model.DetectorResult;
+import br.dev.erick.scamradar.analysis.model.DetectorRunStatus;
+import br.dev.erick.scamradar.analysis.spi.Detection;
+import br.dev.erick.scamradar.analysis.spi.Evidence;
+import br.dev.erick.scamradar.analysis.spi.SignalDetector;
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+/**
+ * Runs every applicable detector in parallel on virtual threads, each with its own timeout (RF07). A detector that
+ * throws or takes too long becomes "not checked"; the others carry on. Results are handed over as they arrive.
+ */
+@Component
+public class DetectorRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DetectorRunner.class);
+
+    private final List<SignalDetector> detectors;
+    private final AnalysisProperties properties;
+    private final AnalysisWorkers workers;
+
+    public DetectorRunner(List<SignalDetector> detectors, AnalysisProperties properties, AnalysisWorkers workers) {
+        this.detectors = List.copyOf(detectors);
+        this.properties = properties;
+        this.workers = workers;
+    }
+
+    public DetectorReport run(Evidence evidence, Consumer<DetectorResult> onResult) {
+        List<CompletableFuture<DetectorResult>> running = detectors.stream()
+                .filter(detector -> supports(detector, evidence))
+                .map(detector -> start(detector, evidence, onResult))
+                .toList();
+        return new DetectorReport(running.stream().map(CompletableFuture::join).toList());
+    }
+
+    public List<String> detectorIds() {
+        return detectors.stream().map(SignalDetector::id).toList();
+    }
+
+    private CompletableFuture<DetectorResult> start(
+            SignalDetector detector, Evidence evidence, Consumer<DetectorResult> onResult) {
+        long started = System.nanoTime();
+        Duration timeout =
+                detector.requiresNetwork() ? properties.networkDetectorTimeout() : properties.detectorTimeout();
+        return CompletableFuture.supplyAsync(() -> detector.detect(evidence), workers.executor())
+                .orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
+                .handle((detection, error) -> result(detector, detection, error, started))
+                .whenComplete((result, ignored) -> deliver(onResult, result));
+    }
+
+    private static DetectorResult result(
+            SignalDetector detector, @Nullable Detection detection, @Nullable Throwable error, long started) {
+        long millis = Duration.ofNanos(System.nanoTime() - started).toMillis();
+        if (error == null) {
+            return new DetectorResult(
+                    detector.id(), DetectorRunStatus.OK, millis, detection == null ? Detection.nothing() : detection);
+        }
+        Throwable cause = error.getCause() != null ? error.getCause() : error;
+        if (cause instanceof TimeoutException) {
+            log.warn("Detector {} timed out after {} ms", detector.id(), millis);
+            return new DetectorResult(detector.id(), DetectorRunStatus.TIMEOUT, millis, Detection.nothing());
+        }
+        log.warn("Detector {} failed: {}", detector.id(), cause.getClass().getSimpleName());
+        return new DetectorResult(detector.id(), DetectorRunStatus.ERROR, millis, Detection.nothing());
+    }
+
+    private static boolean supports(SignalDetector detector, Evidence evidence) {
+        try {
+            return detector.supports(evidence);
+        } catch (RuntimeException e) {
+            log.warn(
+                    "Detector {} failed on supports(): {}",
+                    detector.id(),
+                    e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private static synchronized void deliver(Consumer<DetectorResult> onResult, @Nullable DetectorResult result) {
+        if (result == null) {
+            return;
+        }
+        try {
+            onResult.accept(result);
+        } catch (RuntimeException e) {
+            log.warn(
+                    "Could not record the result of {}: {}",
+                    result.detectorId(),
+                    e.getClass().getSimpleName());
+        }
+    }
+}

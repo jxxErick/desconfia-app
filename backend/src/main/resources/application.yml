@@ -68,3 +68,8 @@ scamradar:
     minimum-banks: 100
   jobs:
     enabled: ${JOBS_ENABLED:true}
+  analysis:
+    detector-timeout: 2s
+    network-detector-timeout: 4s
+    retention-days: 90
+    live-updates-timeout: 3m
