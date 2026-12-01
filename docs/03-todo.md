@@ -31,10 +31,10 @@
 - [x] **T1.2** Concessionária/tributo (48): segmento, identificador de valor (módulo 10 × 11), DV por bloco **(RF16)**
 - [x] **T1.3** `BankService`: carga do `ParticipantesSTR.csv` do BCB (cópia no classpath + atualização semanal pelo `BankListUpdater`) **(RF15)**
 - [x] **T1.4** `payment/parser` + `model`: `TlvReader` (aninhado), `Crc16` (CCITT-FALSE), `BrCode`, `PixKey` selado (CPF, CNPJ numérico e alfanumérico, telefone, e-mail, aleatória) **(RF19)**
-- [ ] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito sempre falha; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
-- [ ] **T1.6** PIT em `payment` (meta ≥ 80%)
+- [x] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito sempre falha; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
+- [x] **T1.6** PIT em `payment` (meta ≥ 80%; deu 95%, roda toda semana no CI)
 - [x] **T1.7** `POST /api/payment/boleto/inspect` e `POST /api/payment/pix/inspect`
-- [ ] **T1.8** Front: `BoletoXrayComponent` (linha em blocos coloridos), `PixXrayComponent` ("você pagaria R$ X para NOME em CIDADE"), detecção do tipo ao colar **(RF01 parte)**
+- [x] **T1.8** Front: `BoletoXrayComponent` (linha em blocos coloridos), `PixXrayComponent` ("você pagaria R$ X para NOME em CIDADE"), detecção do tipo ao colar **(RF01 parte)**
 
 ## Marco 2 — Pipeline de análise + mensagens
 *Pronto quando:* colo "Oi mãe, troquei de número… me faz um Pix?" e vejo o Golpômetro subir ao vivo até "Golpe provável", com os trechos grifados e o que fazer.
