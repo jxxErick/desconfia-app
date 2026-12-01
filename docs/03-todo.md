@@ -1,0 +1,117 @@
+# Desconfia — Plano de tarefas
+
+> **Versão:** 0.1 · **Data:** 01/12/2026
+> **Base:** [01-requirements.md](01-requirements.md) · [02-design.md](02-design.md) · [04-code-standards.md](04-code-standards.md)
+>
+> Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · **(RFxx)** = requisito atendido
+> Cada marco termina com algo **usável**. Um commit por passo, **direto na `master`** (decisão do Erick em 01/12/2026), com push a cada commit.
+> **MVP = Marcos 0–4:** a mãe já compartilha uma mensagem do WhatsApp, vê o veredito e o Erick responde.
+> O **Marco 1** vem cedo de propósito: o raio-X de boleto e Pix é o coração determinístico e o que mais exercita testes.
+
+---
+
+## Marco 0 — Fundação
+*Pronto quando:* `docker compose up -d` sobe o Desconfia vazio na porta 8050, com login, e `mvn verify` roda os testes de arquitetura.
+
+- [ ] **T0.1** Repo **privado** `desconfia-app`, `.gitignore` (sem `.env`), `README.md`, commits direto na `master`
+- [ ] **T0.2** Backend Spring Boot 4.2 (Web, Validation, Data JPA, Flyway, Security, Actuator) + Spring Modulith 2.2, pacote `br.dev.erick.scamradar`, código em Java 21 (o JDK local é o 23) rodando no JRE 25 da imagem, threads virtuais ligadas
+- [ ] **T0.3** Esqueleto dos 12 módulos (`package-info.java` com `@ApplicationModule`, `@NamedInterface("spi")` no `analysis/spi`, `@NullMarked`), `ModularityTest` com `verify()` e `Documenter` gerando os diagramas em `docs/modules/`
+- [ ] **T0.4** ArchUnit: controller não acessa repository; sem ciclos; `payment` e `analysis.spi` sem Spring/JPA; sufixos `*Controller`, `*Service`, `*Detector`
+- [ ] **T0.5** Qualidade: Spotless (palantir-java-format) e JaCoCo com metas; (S) Error Prone + NullAway se compilar limpo com Java 25
+- [ ] **T0.6** `shared/`: Problem Details em pt-BR, `TextNormalizer` (sem acento e caixa), `Clock` injetável, `FileStore` (volume `/data`), `SafeHttpClient` (anti-SSRF) com testes
+- [ ] **T0.7** `identity/`: setup do guardião no 1º acesso, login, logout, CSRF, remember-me, limite de tentativas **(RF31 parte)**
+- [ ] **T0.8** Front Angular 22.3 (standalone, zoneless, Material 3, Atkinson Hyperlegible, claro/escuro), shell responsivo (sidebar no PC, barra inferior no celular), login, tela "Analisar" vazia
+- [ ] **T0.9** Dockerfiles, `docker-compose.yml` (`name: scam-radar`, porta 8050), nginx (SSE sem buffer, CSP), `.env.example`, serviço `backup` **(RF45)**
+- [ ] **T0.10** CI no GitHub Actions: `mvn -B verify` + `npm test` + `ng build`
+
+## Marco 1 — Raio-X de boleto e Pix
+*Pronto quando:* colo uma linha digitável ou um Pix copia e cola e vejo banco, valor, vencimento, recebedor e DVs; mudar um dígito vira alerta vermelho.
+
+- [ ] **T1.1** `payment/boleto`: `BoletoLine` (47) ↔ `Barcode44`, `CheckDigits` (módulos 10 e 11), `DueDateFactor` (virada de 22/02/2025), `Money`, com boletos reais anonimizados nos testes **(RF15)**
+- [ ] **T1.2** Concessionária/tributo (48): segmento, identificador de valor (módulo 10 × 11), DV por bloco **(RF16)**
+- [ ] **T1.3** `payment/bank`: carga do `ParticipantesSTR.csv` do BCB (cópia no classpath + atualização semanal) **(RF15)**
+- [ ] **T1.4** `payment/pix`: `TlvReader` (aninhado), `Crc16` (CCITT-FALSE), `BrCode`, `PixKey` selado (CPF, CNPJ numérico e alfanumérico, telefone, e-mail, aleatória) **(RF19)**
+- [ ] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito sempre falha; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
+- [ ] **T1.6** PIT em `payment` (meta ≥ 80%)
+- [ ] **T1.7** `POST /api/payment/boleto/inspect` e `POST /api/payment/pix/inspect`
+- [ ] **T1.8** Front: `BoletoXrayComponent` (linha em blocos coloridos), `PixXrayComponent` ("você pagaria R$ X para NOME em CIDADE"), detecção do tipo ao colar **(RF01 parte)**
+
+## Marco 2 — Pipeline de análise + mensagens
+*Pronto quando:* colo "Oi mãe, troquei de número… me faz um Pix?" e vejo o Golpômetro subir ao vivo até "Golpe provável", com os trechos grifados e o que fazer.
+
+- [ ] **T2.1** `analysis.spi` (records e interfaces) + `SignalDetectorContract`, o teste abstrato que todo detector herda **(RNF05)**
+- [ ] **T2.2** `intake`: `PlainTextExtractor` + tokenização (URL, telefone, e-mail, dígitos, valores) com spans
+- [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
+- [ ] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, número novo, urgência, marca citada, dinheiro fácil, pedido de pagamento, número estrangeiro) **(RF08)**
+- [ ] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
+- [ ] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
+- [ ] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
+- [ ] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
+- [ ] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
+- [ ] **T2.10** Flyway V2 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
+- [ ] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**
+- [ ] **T2.12** Front: Golpômetro, texto grifado, cards de sinal, `FindingHostComponent`, histórico **(RF11)**
+- [ ] **T2.13** Corpus inicial (≥ 60 mensagens, golpes e legítimas) + `CorpusBenchmarkTest` com relatório de precisão e recall
+
+## Marco 3 — Links
+*Pronto quando:* um link `itau-seguranca-app.com` registrado há 3 dias vira "Golpe provável: fala em nome do Itaú, mas o link não é do Itaú".
+
+- [ ] **T3.1** Extração e normalização de URL + domínio registrável pela Public Suffix List **(RF21)**
+- [ ] **T3.2** `DomainRegistry` por RDAP (registro.br + bootstrap da IANA), cache em `domain_info`, `@Retryable`/`@ConcurrencyLimit`, WireMock nos testes **(RF22)**
+- [ ] **T3.3** Detectores: domínio novo, imitação de marca (nome + Damerau-Levenshtein), punycode, encurtador, TLD de risco, IP, `http`, hospedagem gratuita, gov.br falso **(RF23, RF24)**
+- [ ] **T3.4** (S) `UrlReputation` com Google Safe Browsing (chave opcional) **(RF25)**
+- [ ] **T3.5** `LinkXrayComponent` (idade do domínio, "parece com itau.com.br")
+- [ ] **T3.6** Teste com servidor-armadilha garantindo que nenhuma URL do usuário recebe `GET` **(RF27)**
+
+## Marco 4 — Modo família + celular
+*Pronto quando:* no Android da mãe, ela compartilha a mensagem do WhatsApp, vê o veredito e toca "Perguntar pro Erick"; chega e-mail para você, você responde "É golpe" e ela vê a resposta.
+
+- [ ] **T4.1** Convites de uso único (hash SHA-256, 7 dias) e papel `PROTECTED` **(RF31)**
+- [ ] **T4.2** `family`: pedido de ajuda manual e automático (≥ Suspeito, configurável) **(RF32)**
+- [ ] **T4.3** Caixa do guardião com respostas rápidas + nota; resposta visível para o protegido **(RF33)**
+- [ ] **T4.4** `notification`: `NotificationChannel` + `EmailChannel` (GreenMail nos testes), acionados por `@ApplicationModuleListener` **(RF34)**
+- [ ] **T4.5** Registro de publicação de eventos do Modulith (entrega garantida, reenvio ao reiniciar) **(RNF07)**
+- [ ] **T4.6** PWA: manifest, service worker, instalação, `share_target` → `/api/share-target` (spike do cookie de sessão) **(RF04)**
+- [ ] **T4.7** Túnel HTTPS conforme a decisão de hospedagem + teste num Android de verdade
+- [ ] **T4.8** Acessibilidade: letra grande, alto contraste, "Ouvir explicação" **(RF40, RNF03)**
+
+## Marco 5 — Arquivos: print, PDF e QR
+*Pronto quando:* mando o PDF de um boleto adulterado (linha ≠ código de barras) e recebo CRÍTICO; mando o print de um QR e vejo quem recebe.
+
+- [ ] **T5.1** Upload seguro (tipo pelos bytes, 10 MB, PDF até 5 páginas) **(RF02, RNF04)**
+- [ ] **T5.2** `ImageExtractor` e `PdfExtractor`: ZXing (QR + ITF) e PDFBox (texto + página renderizada) **(RF03)**
+- [ ] **T5.3** `BOLETO_BARCODE_MISMATCH` **(RF18)**
+- [ ] **T5.4** (S) `OcrProvider`: spike Tesseract local × visão do Claude, decidido pelo acerto em 20 prints reais **(RF05)**
+- [ ] **T5.5** Front: câmera e galeria (`<input capture>`), prévia do arquivo
+
+## Marco 6 — IA
+*Pronto quando:* mensagens que os detectores não pegam ganham sinais da IA, a explicação vem em linguagem simples, e sem token tudo continua funcionando.
+
+- [ ] **T6.1** `ai`: `ClaudeCodeClient` (mesmo esquema do Finanças), timeout, `@ConcurrencyLimit(1)`, limite diário
+- [ ] **T6.2** `AiContextDetector` com schema, trecho literal obrigatório e teto p ≤ 0,5 **(RF28)**
+- [ ] **T6.3** `AiExplanationWriter` com plano B no modelo de texto **(RF29)**
+- [ ] **T6.4** Defesa contra prompt injection + mensagens "que tentam mandar na IA" no corpus
+- [ ] **T6.5** Liga/desliga e aviso "analisado também pela IA" **(RF30)**
+
+## Marco 7 — Escola anti-golpe
+*Pronto quando:* a mãe joga 10 cartas do "Golpe ou não?" e entende cada uma.
+
+- [ ] **T7.1** Biblioteca `scam_type` (carga com ~12 golpes) ligada aos sinais **(RF37)**
+- [ ] **T7.2** Quiz de deslizar, com botões e teclado como alternativa, e sequência de acertos **(RF38)**
+- [ ] **T7.3** Caso real → carta: `PiiMasker` (telefone, CPF/CNPJ, chave, e-mail, valores, nomes) + aprovação do guardião **(RF39)**
+
+## Marco 8 — Painel e afinação
+*Pronto quando:* o painel mostra os golpes evitados no mês e o benchmark do corpus roda no CI com metas.
+
+- [ ] **T8.1** Painel do guardião **(RF41)**
+- [ ] **T8.2** Detectores: ligar/desligar e peso **(RF43)**
+- [ ] **T8.3** Retenção: job que limpa o conteúdo bruto **(RF44)**
+- [ ] **T8.4** Métricas por detector (Actuator/Micrometer) **(RNF08)**
+- [ ] **T8.5** Benchmark no CI: recall de golpe ≥ 90%, falso positivo ≤ 10%
+
+## Backlog (Could)
+
+- Web Push **(RF35)** · bot do Telegram **(RF36)** · QR pela câmera ao vivo **(RF06)** · expandir encurtador com `HEAD` **(RF26)**
+- Atalho do iPhone (app Atalhos → `POST` na API) para quem não tem Android
+- "Golpe de treino": o guardião manda um golpe simulado, com consentimento, para ver se a família desconfia
+- Links oficiais de denúncia por tipo de golpe

@@ -1,0 +1,484 @@
+# Desconfia — Design
+
+> **Versão:** 0.1 · **Data:** 01/12/2026 · **Status:** rascunho para revisão
+> **Base:** [01-requirements.md](01-requirements.md) · **Padrões:** [04-code-standards.md](04-code-standards.md) · **Plano:** [03-todo.md](03-todo.md)
+
+---
+
+## 1. Visão geral
+
+```mermaid
+flowchart LR
+    pwa["Angular PWA<br/>celular e PC"] -->|REST + SSE| analysis["analysis<br/>pipeline · pontuação · veredito"]
+    intake["intake<br/>texto · imagem · PDF · QR"] -. implementa SPI .-> analysis
+    message["message<br/>linguagem · telefone"] -. implementa SPI .-> analysis
+    link["link<br/>domínio · RDAP · imitação"] -. implementa SPI .-> analysis
+    payment["payment<br/>boleto · Pix · bancos"] -. implementa SPI .-> analysis
+    ai["ai<br/>Claude, opcional"] -. implementa SPI .-> analysis
+    message --> brand["brand<br/>marcas oficiais"]
+    link --> brand
+    payment --> brand
+    analysis == AnalysisCompleted ==> family["family<br/>pedidos de ajuda · painel"]
+    analysis == AnalysisCompleted ==> education["education<br/>biblioteca · quiz"]
+    family --> notification["notification<br/>e-mail, depois push"]
+    family --> identity["identity<br/>login · papéis · convites"]
+```
+
+Setas pontilhadas: o módulo **implementa** uma interface do `analysis` (inversão de dependência). Setas grossas: **eventos**. O `analysis` não conhece nenhum detector concreto.
+
+## 2. Stack
+
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Linguagem | **Java 21** no código, **JRE 25** na imagem | Records, sealed, pattern matching, virtual threads; igual ao provas-app (o JDK local é o 23) |
+| Backend | **Spring Boot 4.2.0** (Web MVC, Validation, Data JPA, Security, Actuator) | Versão atual (Maven Central em 01/12/2026); Spring 7 traz resiliência nativa e JSpecify |
+| Módulos | **Spring Modulith 2.2.0** | Fronteiras verificadas por teste, eventos com entrega garantida, diagramas gerados |
+| Banco | **PostgreSQL 17** + Flyway | Padrão da casa; `jsonb` para os achados |
+| Leitura de códigos | **ZXing 3.5.4** (QR e ITF), **PDFBox 3** | Já usados no provas-app |
+| Domínios | Guava `InternetDomainName` (Public Suffix List) | `banco.itau.com.br` → `itau.com.br` sem gambiarra |
+| API docs | springdoc-openapi 3.2.1 | Contrato para o front |
+| IA | Claude Code CLI na imagem da API (mesmo esquema do financas-app) | Usa a assinatura, sem cobrar API à parte |
+| Frontend | **Angular 22.3** + Angular Material 3, PWA | Zoneless, OnPush e Signal Forms por padrão; mesma base dos outros apps |
+| Testes | JUnit, AssertJ, Mockito, **Testcontainers 2.0.5**, **ArchUnit 1.5.1**, jqwik, PIT, WireMock, GreenMail, Vitest, Playwright | Ver §16 |
+| Infra | Docker Compose `scam-radar`, nginx, porta **8050** | 8060 e 8070 já são do Provas e do Finanças |
+
+## 3. Arquitetura: monólito modular, camadas simples por dentro
+
+**Decisão:** um único deploy, dividido em **módulos por funcionalidade**. Cada módulo é um pacote direto sob `br.dev.erick.scamradar`; o Spring Modulith trata cada um como módulo e um teste (`ApplicationModules.of(...).verify()`) quebra o build se alguém atravessar a fronteira.
+
+**Dentro do módulo:** as camadas de sempre (`controller → service → repository`, `model`, `dto`). Quando o módulo tem mais de um assunto (ex.: `payment` tem boleto e Pix), uma subpasta por assunto. **Não** usamos `domain/application/infrastructure` nem `ports/adapters` em todo lugar: interface só onde existe mais de uma implementação real ou uma borda externa (rede, IA, e-mail, OCR).
+
+| Módulo | Responsabilidade | Pode depender de |
+|---|---|---|
+| `shared` | Problem Details, normalização de texto, `Clock`, arquivos, `SafeHttpClient` (anti-SSRF) | — |
+| `identity` | Usuários, login, papéis, convites | `shared` |
+| `analysis` | Pipeline, SPI, regras de combinação, pontuação, veredito, histórico, SSE | `shared` |
+| `intake` | Extratores: texto, imagem, PDF, QR/código de barras, OCR | `analysis::spi`, `shared` |
+| `message` | Detectores de linguagem e telefone, catálogo de padrões | `analysis::spi`, `brand`, `shared` |
+| `link` | URLs, domínio registrável, RDAP, imitação de marca, reputação | `analysis::spi`, `brand`, `shared` |
+| `payment` | Boleto (cobrança e concessionária), Pix/BR Code, cadastro de bancos, detectores | `analysis::spi`, `brand`, `shared` |
+| `brand` | Marcas e órgãos oficiais: nomes, apelidos, domínios, telefones | `shared` |
+| `ai` | Cliente do Claude, detector de contexto, redator da explicação | `analysis::spi`, `shared` |
+| `family` | Pedidos de ajuda, respostas do guardião, painel | `analysis`, `identity`, `notification`, `shared` |
+| `education` | Biblioteca, quiz, anonimização de casos | `analysis`, `shared` |
+| `notification` | Canais de notificação (e-mail; depois push e Telegram) | `shared` |
+
+Como o Modulith enxerga: tipos na **raiz** do pacote do módulo são a API pública; subpacotes são internos. A exceção é `analysis/spi`, exposta como *named interface* para os detectores implementarem.
+
+```
+br.dev.erick.scamradar
+├── ScamRadarApplication.java
+├── analysis/
+│   ├── package-info.java              @ApplicationModule(allowedDependencies = "shared") · @NullMarked
+│   ├── AnalysisCompleted.java         evento público
+│   ├── AnalysisQueries.java           leitura para outros módulos (family, education)
+│   ├── spi/                           @NamedInterface("spi"): o que os detectores implementam
+│   │   ├── SignalDetector.java · ContentExtractor.java · ExplanationWriter.java
+│   │   └── Evidence.java · Token.java · Span.java · Signal.java · Severity.java · Finding.java · ScamType.java
+│   ├── controller/   AnalysisController · AnalysisEventsController (SSE) · ShareTargetController
+│   ├── service/      AnalysisService · DetectorRunner · CombinationRuleEngine
+│   ├── scoring/      RiskScoringPolicy · NoisyOrScoringPolicy · VerdictBands
+│   ├── model/        Analysis · AnalysisSignal · AnalysisFinding · DetectorRun · Verdict
+│   ├── repository/   AnalysisRepository
+│   └── dto/          AnalysisResponse · SignalResponse · CreateAnalysisRequest
+├── payment/
+│   ├── package-info.java              allowedDependencies = {"analysis::spi", "brand", "shared"}
+│   ├── boleto/       BoletoLine · Barcode44 · CollectionSlip · DueDateFactor · CheckDigits · BoletoInspector
+│   ├── pix/          BrCode · TlvReader · Crc16 · PixKey (sealed) · PixInspector
+│   ├── bank/         BankDirectory · BcbParticipantsLoader
+│   ├── detector/     BoletoCheckDigitDetector · BoletoBankMismatchDetector · PixReceiverMismatchDetector · …
+│   ├── controller/   PaymentInspectController
+│   └── dto/
+└── … demais módulos no mesmo formato
+```
+
+## 4. Pipeline de análise
+
+```mermaid
+sequenceDiagram
+    participant W as Front (PWA)
+    participant C as AnalysisController
+    participant S as AnalysisService
+    participant X as ContentExtractors
+    participant D as SignalDetectors
+    participant P as RiskScoringPolicy
+    participant E as ExplanationWriters
+    W->>C: POST /api/analyses (texto e/ou arquivos)
+    C->>S: submit(request)
+    S-->>W: 202 {id}
+    W->>C: GET /api/analyses/{id}/events (SSE)
+    S->>X: extract → Evidence
+    loop cada detector, em paralelo (thread virtual + timeout)
+        S->>D: detect(evidence)
+        D-->>S: sinais + achados
+        S-->>W: event: signal
+    end
+    S->>S: regras de combinação
+    S->>P: assess(sinais) → score + veredito
+    S-->>W: event: verdict
+    S->>E: explicação (modelo de texto na hora; IA depois, se ligada)
+    S-->>W: event: explanation
+    S->>S: salva + publica AnalysisCompleted
+```
+
+### 4.1 Contratos (SPI do `analysis`)
+
+```java
+/** One independent check. A new check is a new @Component; the pipeline never changes. */
+public interface SignalDetector {
+
+    String id();                                    // e.g. "PIX_RECEIVER_MISMATCH"
+
+    default boolean requiresNetwork() {
+        return false;
+    }
+
+    boolean supports(Evidence evidence);            // cheap pre-check (e.g. "has links")
+
+    Detection detect(Evidence evidence);            // never null; Detection.nothing() when clean
+}
+
+public record Evidence(String text, List<Token> tokens, List<DecodedCode> codes) {
+
+    public List<Token> tokens(TokenKind kind) {
+        return tokens.stream().filter(token -> token.kind() == kind).toList();
+    }
+}
+
+public record Token(TokenKind kind, String value, Span span) {}
+
+public enum TokenKind { URL, PHONE, EMAIL, DIGITS, MONEY }
+
+public record DecodedCode(CodeFormat format, String payload) {}       // QR, ITF barcode
+
+public record Span(int start, int end) {
+    public Span {
+        if (start < 0 || end < start) throw new IllegalArgumentException("invalid span");
+    }
+}
+
+public record Signal(String code, Severity severity, double confidence,
+                     String title, String why, @Nullable Span span, ScamType scamType) {}
+
+public record Detection(List<Signal> signals, List<Finding> findings) {
+    public static Detection nothing() {
+        return new Detection(List.of(), List.of());
+    }
+}
+
+/** Structured x-ray (boleto, pix, link). Stored as jsonb and rendered on the front by kind(). */
+public interface Finding {
+    String kind();
+}
+```
+
+`Finding` **não** é `sealed` de propósito: se fosse, o `analysis` teria que conhecer `BoletoFinding`, `PixFinding`… e a dependência inverteria. Cada módulo cria o seu `record` e o front escolhe o componente pelo `kind`.
+
+Outros pontos de extensão: `ContentExtractor` (um por tipo de entrada), `ExplanationWriter` (modelo de texto e IA, por prioridade), `RiskScoringPolicy`, `NotificationChannel`, `DomainRegistry`, `UrlReputation`, `OcrProvider`.
+
+### 4.2 Execução (`DetectorRunner`)
+
+- Recebe `List<SignalDetector>` do Spring (todos os `@Component` que implementam a interface) e filtra pelos ligados em `detector_setting`.
+- Roda os que dão `supports(evidence)` em paralelo num executor de **threads virtuais**, cada um com timeout (2 s; 4 s se `requiresNetwork()`).
+- Exceção ou timeout → `DetectorRun(status = ERROR | TIMEOUT)` e o detector aparece como "não verificado"; o resto segue.
+- Cada resultado vai para o SSE assim que chega.
+
+### 4.3 Regras de combinação (`combination-rules.yml`)
+
+```yaml
+- id: FAKE_RELATIVE_MONEY
+  when: [MSG_NEW_NUMBER, MSG_PAYMENT_REQUEST]
+  then: { severity: CRITICAL, scamType: FAKE_RELATIVE, title: "Pedido de dinheiro de \"número novo\"" }
+- id: BRAND_LINK_OFF_DOMAIN
+  when: [MSG_BRAND_MENTION, LINK_LOOKALIKE]
+  then: { severity: CRITICAL, scamType: PHISHING, title: "Fala em nome de {brand}, mas o link não é de {brand}" }
+- id: URGENT_PAYMENT
+  when: [MSG_URGENCY, MSG_PAYMENT_REQUEST]
+  then: { severity: HIGH, scamType: GENERIC, title: "Pressa + pedido de pagamento" }
+```
+
+Mudar regra = editar YAML (e o teste do corpus diz se piorou). O motor só sabe ler "quando todos estes códigos aparecem, gere este sinal".
+
+## 5. Pontuação e veredito (`NoisyOrScoringPolicy`)
+
+Cada sinal vira uma "probabilidade" `pᵢ = base(severidade) × confiança × peso do detector`, e as evidências se somam como independentes (**noisy-OR**):
+
+```
+score = 100 × (1 − Π (1 − pᵢ))
+base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
+```
+
+| Regra | Por quê |
+|---|---|
+| CRÍTICO com confiança ≥ 0,8 → score no mínimo 85 | Pedir o código do WhatsApp é golpe, ponto |
+| Sinais da IA são combinados antes e limitados a p = 0,5 | A IA sozinha leva no máximo a "Suspeito"; resiste a prompt injection |
+| 0–24 "Nenhum sinal de golpe encontrado" · 25–59 "Suspeito" · 60–100 "Golpe provável" | Faixas em `VerdictBands`, não espalhadas pelo código |
+| "Não deu para analisar" quando não há conteúdo ou metade dos detectores aplicáveis falhou | Melhor admitir do que fingir |
+| **Monotônico:** sinal novo nunca baixa o score | Testado por propriedade (jqwik) |
+
+**Exemplo ponta a ponta:** "Oi mãe, troquei de número 🙏 salva esse. Tô precisando pagar um boleto urgente hoje, consegue fazer um Pix pra mim?"
+
+| Sinal | p |
+|---|---|
+| `MSG_NEW_NUMBER` (ALTO × 0,9) | 0,54 |
+| `MSG_URGENCY` (MÉDIO × 0,8) | 0,28 |
+| `MSG_PAYMENT_REQUEST` (MÉDIO × 0,9) | 0,315 |
+| `FAKE_RELATIVE_MONEY` (regra, CRÍTICO × 0,9) | 0,81 |
+
+`score = 100 × (1 − 0,46 × 0,72 × 0,685 × 0,19) ≈ 96` → **Golpe provável**, com os três trechos grifados e "Ligue para o número antigo do seu filho antes de qualquer Pix".
+
+## 6. Detectores (primeira leva)
+
+| Código | Módulo | Detecta | Severidade | Rede |
+|---|---|---|---|---|
+| `MSG_CREDENTIAL_REQUEST` | message | Pede senha, código de SMS/WhatsApp, dados do cartão | CRÍTICO | — |
+| `MSG_NEW_NUMBER` | message | "troquei de número", "salva meu novo" | ALTO | — |
+| `MSG_URGENCY` | message | Urgência, ameaça, prazo curto, bloqueio | MÉDIO | — |
+| `MSG_BRAND_MENTION` | message | Cita banco, órgão ou loja (catálogo `brand`) | INFO (alimenta regras) | — |
+| `MSG_EASY_MONEY` | message | Prêmio, renda fácil, tarefa paga, "valores a receber" | ALTO | — |
+| `MSG_PAYMENT_REQUEST` | message | Pede Pix, transferência ou boleto | MÉDIO | — |
+| `PHONE_FOREIGN` | message | Número estrangeiro (+1, +44…) num assunto daqui | MÉDIO | — |
+| `LINK_YOUNG_DOMAIN` | link | Domínio com menos de 30 dias (ALTO) ou de 180 (BAIXO) | ALTO | RDAP |
+| `LINK_LOOKALIKE` | link | Nome de marca em domínio não oficial; edição ≤ 1–2 letras de um oficial | ALTO | — |
+| `LINK_PUNYCODE` | link | `xn--`, mistura de alfabetos | ALTO | — |
+| `LINK_SHORTENER` · `LINK_RISKY_TLD` · `LINK_RAW_IP` · `LINK_NO_TLS` · `LINK_FREE_HOSTING` | link | Encurtador, TLD de risco, IP, `http`, `*.vercel.app` e afins | BAIXO | — |
+| `LINK_FLAGGED` | link | Listado no Google Safe Browsing | CRÍTICO | API |
+| `BOLETO_CHECK_DIGIT` | payment | DV de campo ou geral inválido | ALTO | — |
+| `BOLETO_BANK_MISMATCH` | payment | Banco do código ≠ banco citado/no logo | ALTO | — |
+| `BOLETO_BARCODE_MISMATCH` | payment | Código de barras ≠ linha digitável | CRÍTICO | — |
+| `BOLETO_AMOUNT_MISMATCH` | payment | Valor da linha ≠ valor citado | ALTO | — |
+| `BOLETO_OVERDUE` | payment | Vencido | INFO | — |
+| `PIX_CRC_INVALID` | payment | CRC16 não confere | ALTO | — |
+| `PIX_RECEIVER_MISMATCH` | payment | Recebedor ≠ marca citada | ALTO | — |
+| `PIX_PERSONAL_KEY_FOR_BRAND` | payment | Chave CPF/telefone/e-mail cobrando em nome de empresa | ALTO | — |
+| `PIX_AMOUNT_MISMATCH` | payment | Valor do QR ≠ valor citado | MÉDIO | — |
+| `PIX_UNKNOWN_PSP_URL` | payment | QR dinâmico apontando para domínio desconhecido | MÉDIO | — |
+| `AI_CONTEXT` | ai | O que os outros não pegam (golpe novo, contexto) | até ALTO, com teto | IA |
+
+Padrões de texto ficam em `message-patterns.yml` (regex sobre texto normalizado sem acento e em minúsculas, com id, tipo de golpe, severidade e explicação). Adicionar padrão = editar YAML + rodar o corpus.
+
+## 7. Boleto e Pix: regras de domínio
+
+### 7.1 Boleto de cobrança (linha de 47, código de barras de 44)
+
+| Campo da linha | Conteúdo |
+|---|---|
+| 1 `AAABC.CCCCX` | banco (3) · moeda (9 = real) · posições 1–5 do campo livre · DV (módulo 10) |
+| 2 `DDDDD.DDDDDY` | campo livre 6–15 · DV (módulo 10) |
+| 3 `EEEEE.EEEEEZ` | campo livre 16–25 · DV (módulo 10) |
+| 4 `K` | DV geral do código de barras (módulo 11) |
+| 5 `UUUUVVVVVVVVVV` | fator de vencimento (4) · valor em centavos (10) |
+
+**Fator de vencimento:** dias desde 07/10/1997. Chegou a 9999 em 21/02/2025 e **recomeçou em 1000 em 22/02/2025**. O mesmo fator vale para duas datas (1000 = 03/07/2000 ou 22/02/2025), então `DueDateFactor.resolve(factor, today)` escolhe a mais próxima de hoje. Fator `0000` = sem vencimento.
+
+```java
+// FEBRABAN restarted the factor at 1000 on 2025-02-22; pick the cycle closest to today
+static LocalDate resolve(int factor, LocalDate today) {
+    var firstCycle = FIRST_BASE.plusDays(factor);                 // 1997-10-07
+    var secondCycle = SECOND_BASE.plusDays(factor - 1000L);       // 2025-02-22
+    return closestTo(today, firstCycle, secondCycle);
+}
+```
+
+### 7.2 Boleto de concessionária e tributo (48 dígitos, começa com 8)
+
+Quatro blocos de 11 dígitos + DV. O 2º dígito é o **segmento** (prefeitura, saneamento, energia/gás, telecom, órgãos do governo, multas de trânsito…); o 3º é o **identificador de valor**: 6 ou 7 → DVs em módulo 10; 8 ou 9 → módulo 11. Valor nas posições 5–15.
+
+### 7.3 Bancos
+
+`ParticipantesSTR.csv` do Banco Central (ISPB, nome, código COMPE) carregado na subida e atualizado toda semana, com uma cópia no classpath para funcionar offline. Isso transforma `341` em "Itaú Unibanco" e alimenta o `BOLETO_BANK_MISMATCH`.
+
+### 7.4 Código de barras × linha digitável
+
+O ZXing lê o código ITF (Interleaved 2 of 5) da imagem ou da página do PDF renderizada → 44 dígitos → convertido para a linha e comparado com a linha impressa (texto do PDF ou OCR). Diferença = **boleto adulterado** (CRÍTICO).
+
+### 7.5 Pix (BR Code, padrão EMV)
+
+| ID | Campo | Uso no raio-X |
+|---|---|---|
+| 00 | Versão do payload (`01`) | validação |
+| 01 | Método de iniciação (`12` = uso único) | estático × dinâmico |
+| 26 | Conta do recebedor: `00` = `br.gov.bcb.pix`, `01` = chave, `02` = descrição, `25` = URL (dinâmico) | tipo de chave; domínio do PSP |
+| 52 · 53 · 58 | MCC · moeda (`986`) · país (`BR`) | validação |
+| 54 | Valor (opcional) | comparar com o citado |
+| 59 · 60 | Nome · cidade do recebedor | **quem recebe de verdade** |
+| 62 | Dados adicionais: `05` = txid | exibir |
+| 63 | CRC16-CCITT-FALSE (polinômio 0x1021, inicial 0xFFFF) sobre todo o payload, incluindo `6304` | adulteração |
+
+Tipo da chave com `sealed` + `switch` exaustivo (detalhes no [04](04-code-standards.md#4-java)): CPF (11 dígitos com DV), **CNPJ numérico ou alfanumérico** (desde jul/2026 as 12 primeiras posições podem ter letras; o DV continua em módulo 11 com o valor do caractere = código ASCII − 48), telefone (`+55…`), e-mail, aleatória (UUID).
+
+## 8. Links
+
+- **Extração:** URLs com e sem esquema, removendo pontuação colada no fim.
+- **Domínio:** `InternetDomainName` (Public Suffix List). Para o RDAP usa o domínio sob o sufixo de registro (`itau.com.br`); para "quem é o site", o domínio privado de topo (`fulano.vercel.app` conta como site próprio, e hospedagem gratuita falando em nome de banco já é sinal).
+- **Idade (RDAP):** `.br` → `https://rdap.registro.br/domain/{domínio}`; o resto → servidor indicado no bootstrap da IANA (`https://data.iana.org/rdap/dns.json`, em cache por 24 h). Data de criação = evento `registration`. Resultado guardado em `domain_info` por 7 dias. Cliente com `@ConcurrencyLimit` e `@Retryable` do Spring 7 e timeout de 3 s.
+- **Imitação:** o rótulo contém o nome de uma marca mas o domínio não está na lista oficial dela; ou distância Damerau-Levenshtein ≤ 1 (até 5 letras) / ≤ 2 (mais longos) de um domínio oficial; ou punycode/homóglifos.
+- **Nunca abrir a página.** A única chamada a um endereço vindo do usuário é o `HEAD` opcional em encurtador (RF26), pelo `SafeHttpClient`: só `http/https`, resolve o DNS e bloqueia IP privado, loopback, link-local e multicast, não segue redirect, timeout de 3 s, sem corpo.
+- **Reputação (opcional):** Google Safe Browsing com chave própria (gratuita para uso não comercial).
+
+## 9. IA
+
+- **Cliente:** o mesmo esquema do financas-app: `claude -p` com `--json-schema` na imagem da API, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`, se preenchida). Timeout de 60 s, `@ConcurrencyLimit(1)`, limite diário configurável, liga/desliga.
+- **Dois usos:** `AiContextDetector` (um `SignalDetector` como os outros) e `AiExplanationWriter` (um `ExplanationWriter` com prioridade sobre o `TemplateExplanationWriter`; se a IA falhar, fica o modelo de texto).
+- **Saída validada:** `{ scamType, confidence, signals: [{ code, severity, quote, why }], explanation, whatToDo[] }`. O `quote` precisa ser **trecho literal** da mensagem; o span é calculado por nós e citação que não existe é descartada (anti-alucinação).
+- **Prompt injection:** a mensagem vai como dado, entre delimitadores. O prompt avisa que o conteúdo pode tentar dar ordens à IA, e se tentar, isso vira sinal ("mensagem tenta instruir robôs"). A IA só **adiciona** sinais (com teto) e nunca remove nem baixa o score. A saída é sempre exibida como texto, nunca como HTML.
+- **O que sai de casa:** só o texto da mensagem (e a imagem, se o OCR por IA estiver ligado). A tela mostra "🤖 analisado também pela IA".
+
+## 10. Eventos entre módulos
+
+| Evento | Publicado por | Ouvido por | Efeito |
+|---|---|---|---|
+| `AnalysisCompleted(analysisId, userId, verdict, score, scamType)` | analysis | family | Cria pedido de ajuda automático se o protegido tiver `auto_help` e o veredito for ≥ Suspeito |
+| `AnalysisCompleted` | analysis | education | Marca a análise como candidata a carta do quiz (só vira carta depois de anonimizada e aprovada) |
+| `HelpRequested(helpRequestId, guardianId)` | family | family (`HelpRequestNotifier`) | Chama `notification.Notifier` → e-mail ao guardião |
+| `HelpAnswered(helpRequestId, answer)` | family | family (`HelpRequestNotifier`) | Avisa o protegido (se ele quiser) |
+
+Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **registro de publicação** do Modulith grava cada evento no banco e reenvia os pendentes ao reiniciar, então um e-mail não se perde se o container cair no meio.
+
+## 11. Modelo de dados
+
+| Tabela | Campos principais |
+|---|---|
+| `app_user` | id, name, email, role (`GUARDIAN`/`PROTECTED`), password_hash, auto_help, large_text, created_at |
+| `invite` | id, token_hash (SHA-256), name, role, expires_at, used_at |
+| `analysis` | id (uuid), user_id, source (`PASTE`/`SHARE`/`UPLOAD`), content_text, content_sha256, score, verdict, scam_type, explanation, ai_used, created_at, purge_at |
+| `analysis_signal` | id, analysis_id, detector_id, code, severity, confidence, title, why, span_start, span_end, scam_type |
+| `analysis_finding` | id, analysis_id, kind, payload (`jsonb`) |
+| `analysis_file` | id, analysis_id, path, mime, size, sha256 |
+| `detector_run` | analysis_id, detector_id, status (`OK`/`SKIPPED`/`TIMEOUT`/`ERROR`), millis |
+| `help_request` | id, analysis_id, requester_id, guardian_id, status (`OPEN`/`ANSWERED`), answer (`SCAM`/`SAFE`/`CALL_ME`), note, created_at, answered_at |
+| `brand` | id, name, aliases `text[]`, official_domains `text[]`, official_phones `text[]`, category, active |
+| `bank` | code, ispb, short_name, full_name, updated_at |
+| `domain_info` | domain, registered_at, rdap_server, status, fetched_at |
+| `scam_type` | code, title, how_it_works, signs, what_to_do |
+| `quiz_card` | id, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), approved_at |
+| `quiz_answer` | user_id, card_id, said_scam, correct, answered_at |
+| `detector_setting` | detector_id, enabled, weight |
+| `setting` | key, value |
+| `event_publication` | registro de eventos do Spring Modulith (schema conforme a versão, criado pelo Flyway) |
+
+## 12. API REST
+
+| Método e rota | Para quê |
+|---|---|
+| `POST /api/analyses` (JSON ou multipart) | Cria a análise → `202 {id}` |
+| `GET /api/analyses/{id}/events` | SSE: `signal`, `verdict`, `explanation`, `done` |
+| `GET /api/analyses/{id}` · `DELETE /api/analyses/{id}` | Resultado completo · apagar |
+| `GET /api/analyses?cursor=` | Histórico (paginação por cursor) |
+| `POST /api/share-target` | Recebe o compartilhamento do Android → `303` para `/resultado/{id}` |
+| `POST /api/payment/boleto/inspect` · `POST /api/payment/pix/inspect` | Raio-X instantâneo enquanto cola |
+| `POST /api/analyses/{id}/help-requests` | Pedir ajuda |
+| `GET /api/help-requests?status=` · `POST /api/help-requests/{id}/answer` | Caixa do guardião |
+| `GET /api/library/scam-types` · `GET /api/quiz/next` · `POST /api/quiz/{cardId}/answers` | Educação |
+| `GET /api/dashboard?months=` | Painel |
+| `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
+| `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |
+
+Erros sempre em Problem Details (RFC 9457) com `title` e `detail` em pt-BR.
+
+## 13. Frontend
+
+**Base:** Angular 22.3, standalone, zoneless e OnPush (padrões do 22), signals, Signal Forms, `@if`/`@for`, rotas lazy por feature, Material 3 só onde ajuda (diálogos, menus, formulários). Os componentes visuais do raio-X são **SVG próprios**, sem biblioteca de gráfico (como o `line-chart` do cartao-app).
+
+```
+frontend/src/app/
+├── core/          auth, interceptors (erro → aviso em pt-BR), shell, guards por papel
+├── shared/ui/     golpometer · highlighted-text · signal-card · finding-host · swipe-deck · speak-button
+├── features/
+│   ├── analyze/   analyze.page · result.page · analysis.store · analysis.api
+│   │   └── findings/   boleto-xray · pix-xray · link-xray
+│   ├── history/
+│   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page
+│   ├── learn/     library.page · quiz.page
+│   ├── dashboard/
+│   └── settings/  brands · detectors · ai · retention
+└── app.routes.ts
+```
+
+| Tela | Quem | O que tem |
+|---|---|---|
+| Analisar | todos | Caixa grande "Cole aqui a mensagem, o link, o boleto ou o Pix", botões Foto · PDF · QR, tipo detectado ao colar |
+| Resultado | todos | Golpômetro, mensagem grifada, sinais, raio-X (boleto/Pix/link), o que fazer, 🔊 Ouvir, 🙋 Perguntar pro guardião |
+| Histórico | todos | Lista com a cor do veredito |
+| Pedidos de ajuda | guardião | Caixa com respostas de um toque e nota |
+| Minhas respostas | protegido | O que o guardião respondeu |
+| Golpe ou não? | todos | Cartas de deslizar, sequência de acertos |
+| Biblioteca | todos | Golpes, sinais, o que fazer |
+| Painel | guardião | Por mês, veredito, tipo de golpe, marcas imitadas, golpes evitados |
+| Configurações | guardião | Membros e convites, marcas, detectores, IA, retenção |
+
+**Componentes que fazem a diferença:**
+
+- `GolpometerComponent`: meia-lua em SVG com ponteiro animado e as três faixas de cor.
+- `HighlightedTextComponent`: quebra o texto pelos spans e grifa cada trecho com a cor da severidade; toque mostra o porquê (`<mark>` + `aria-describedby`).
+- `FindingHostComponent`: registro `kind → componente` (`BOLETO → BoletoXray`, `PIX → PixXray`, `LINK → LinkXray`) com `NgComponentOutlet`. Achado novo = componente novo + uma linha no registro (OCP também no front).
+- `BoletoXrayComponent`: os 47 dígitos em blocos coloridos (banco, moeda, DVs, vencimento, valor) com legenda.
+- `PixXrayComponent`: um "recibo" com "Você pagaria **R$ X** para **NOME** em **CIDADE**", tipo de chave e selo do CRC.
+- `SwipeDeckComponent`: cartas com arrastar (pointer events) e botões/teclado como alternativa.
+- `SpeakButtonComponent`: `speechSynthesis` com voz pt-BR.
+
+**PWA:** `@angular/pwa` + `manifest.webmanifest` com `share_target` (`POST` multipart para `/api/share-target`, campos `title`, `text`, `url`, `files`). Funciona no Chrome do Android com o app instalado; iPhone não suporta. Se o servidor estiver fora, o service worker mostra "o Desconfia está fora do ar, mande um print para o Erick".
+
+**Identidade visual:** fonte **Atkinson Hyperlegible** (feita para baixa visão), alvos de toque grandes, verde "nenhum sinal", âmbar "suspeito", vermelho "golpe provável", azul do guardião; tema claro e escuro; modo "letra grande" por usuário.
+
+## 14. Infraestrutura
+
+- **Compose `scam-radar`:** `db` (postgres:17), `api` (JRE 25 glibc + Claude Code CLI; Tesseract se o spike do OCR escolher), `web` (nginx com o Angular e proxy de `/api`; `proxy_buffering off` na rota de SSE), `backup` (`pg_dump` na subida e a cada 24 h, guarda 30, igual ao provas-app), `tunnel` (profile opcional: Cloudflare Tunnel ou Tailscale Funnel, conforme a decisão).
+- **Porta 8050** na rede de casa; HTTPS pelo túnel para o celular fora de casa e para o PWA.
+- `.env.example` com `DB_PASSWORD`, `MAIL_*`, `CLAUDE_CODE_OAUTH_TOKEN`, `SAFE_BROWSING_KEY` (vazias).
+- **CI (GitHub Actions):** `mvn -B verify` (testes, ArchUnit, Modulith, Spotless, JaCoCo) + `npm ci && npm test && ng build`; Playwright nos fluxos principais.
+
+## 15. Segurança e privacidade
+
+- Sessão por cookie `HttpOnly`/`Secure`/`SameSite=Lax`, CSRF, limite de tentativas de login (padrão do cartao-app).
+- O `POST /api/share-target` é uma navegação iniciada pelo sistema e não traz token CSRF: aceita só multipart, exige sessão, tem limites de tamanho e não altera nada além de criar a análise. **Spike no Marco 4** para confirmar o comportamento do cookie.
+- **Autorização no serviço**, não só na rota: protegido só enxerga o que é dele; guardião enxerga a família.
+- **Anti-SSRF:** `SafeHttpClient` (§8). Os servidores RDAP e o Safe Browsing são endereços fixos ou vindos do bootstrap oficial da IANA.
+- **Uploads:** tipo conferido pelos bytes (assinatura do arquivo), tamanho máximo, nome gerado (uuid), fora da pasta pública, PDF com no máximo 5 páginas.
+- **Dados:** conteúdo bruto com retenção (padrão 90 dias); SHA-256 do conteúdo para reaproveitar análise repetida; backups como nos outros apps.
+- **XSS:** texto analisado e saída da IA sempre como texto, nunca `innerHTML`; CSP no nginx.
+- **Logs:** ids e códigos de sinal, nunca o texto da mensagem, chave Pix, CPF ou e-mail.
+
+## 16. Estratégia de testes
+
+| Nível | O quê | Ferramentas |
+|---|---|---|
+| Unitário (a maioria) | Parsers (boleto, Pix, CPF/CNPJ, URL), detectores, pontuação, regras | JUnit, AssertJ |
+| Propriedade | Boleto válido gerado sempre passa; trocar 1 dígito sempre falha um DV; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`; score monotônico | jqwik |
+| Contrato | `SignalDetectorContract`: todo detector herda (não lança, span dentro do texto, determinístico) | JUnit (classe abstrata) |
+| Fatia | Controllers e repositórios com Postgres de verdade | `@WebMvcTest`, `@DataJpaTest` + Testcontainers |
+| Módulo | Fronteiras e eventos | `ApplicationModules.verify()`, `@ApplicationModuleTest` + `Scenario` |
+| Arquitetura | Controller não acessa repository; sem ciclos; `payment` e `analysis.spi` sem Spring/JPA; nomes | ArchUnit |
+| Integração externa | RDAP, Safe Browsing, Claude (fake), SMTP | WireMock, fakes, GreenMail |
+| Corpus | Mensagens rotuladas (golpe/legítima) em `src/test/resources/corpus/`; relatório de precisão e recall; CI falha se o recall de golpe < 90% ou falso positivo > 10% | JUnit parametrizado |
+| Mutação | `payment` e `analysis.scoring` ≥ 80% | PIT |
+| Front | Componentes e stores; fluxos "colar → veredito" e "pedir ajuda → responder" | Vitest, Playwright |
+
+## 17. Decisões (ADR resumido)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 01 | Monólito modular (Spring Modulith), não microsserviços | Uma família, um servidor; fronteiras garantidas por teste, sem custo de rede |
+| 02 | Camadas simples dentro de cada módulo, não hexagonal completa | Preferência do Erick (customer-api); interfaces só nas bordas e nos pontos de extensão |
+| 03 | Detectores como plug-ins (`List<SignalDetector>`) | Open/closed de verdade: detector novo não mexe no pipeline |
+| 04 | IA é um detector com teto, nunca o juiz | Explicável e resistente a prompt injection |
+| 05 | Pontuação noisy-OR com faixas | Explicável, monotônica, fácil de testar |
+| 06 | Nunca abrir links suspeitos | Segurança: só RDAP, Safe Browsing e `HEAD` opcional |
+| 07 | Postgres + `jsonb` para achados | Cada tipo de raio-X tem formato próprio |
+| 08 | Catálogos em YAML versionado (padrões, regras, marcas iniciais) | Ajustar regra sem mexer em código; o corpus diz se piorou |
+| 09 | PWA, não app nativo | Um código só; Share Target no Android |
+| 10 | SSE, não WebSocket | O fluxo é só servidor → cliente; mais simples e passa por proxy |
+
+## 18. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Falso negativo dá falsa segurança | Nunca dizer "seguro"; botão de ajuda sempre visível; corpus no CI |
+| Falso positivo irrita e faz ignorar | Corpus com mensagens legítimas (banco, Correios e lojas de verdade); pesos ajustáveis |
+| Golpes mudam rápido | Catálogo em YAML editável, IA para o que é novo, casos reais viram padrões |
+| Prompt injection na mensagem analisada | IA com teto, saída validada, conteúdo como dado |
+| PC desligado = mãe sem resposta | Decisão de hospedagem (VPS) e aviso offline no service worker |
+| Share Target exige HTTPS e Android | Túnel HTTPS; no iPhone, colar ou print |
+| RDAP lento ou fora | Cache, timeout e "não verificado" |
+| OCR ruim em print | OCR é Should; spike Tesseract × visão do Claude; dá para colar o texto |
+| Escopo grande | Marcos que terminam usáveis; MVP = Marcos 0–4 |
