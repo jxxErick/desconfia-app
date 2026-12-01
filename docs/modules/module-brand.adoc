@@ -2,4 +2,10 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.brand`
+|Spring components
+|_Services_
+
+* `b.d.e.s.b.Brands` (via `b.d.e.s.b.service.BrandService`)
+|Events listened to
+|* `org.springframework.boot.context.event.ApplicationReadyEvent` 
 |===

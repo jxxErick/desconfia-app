@@ -56,3 +56,19 @@
   scamType: FAKE_BANK_CALL
   title: "Falsa central com pressa"
   why: "Falsa central do banco sempre tem pressa. Desligue e ligue você mesmo para o número que está no verso do cartão."
+
+- id: BRAND_ON_FREE_HOSTING
+  when: [MSG_BRAND_MENTION, LINK_FREE_HOSTING]
+  severity: HIGH
+  confidence: 0.85
+  scamType: PHISHING
+  title: "Fala em nome de {brand}, mas o site é de hospedagem gratuita"
+  why: "{brand} tem site próprio. Página de {brand} em hospedagem gratuita é armadilha para roubar dados."
+
+- id: BRAND_WITH_SHORT_LINK
+  when: [MSG_BRAND_MENTION, LINK_SHORTENER]
+  severity: MEDIUM
+  confidence: 0.8
+  scamType: PHISHING
+  title: "Fala em nome de {brand} com link encurtado"
+  why: "O link encurtado esconde para onde ele leva. Entre no app ou site de {brand} digitando o endereço você mesmo."

@@ -1,0 +1,69 @@
+# Lists used by the link detectors (RF24). A host matches an entry and any subdomain of it.
+
+# Link shorteners hide where the link really goes (LINK_SHORTENER)
+shorteners:
+  - bit.ly
+  - tinyurl.com
+  - cutt.ly
+  - is.gd
+  - rb.gy
+  - t.ly
+  - ow.ly
+  - shorturl.at
+  - tiny.cc
+  - s.id
+  - goo.su
+  - encurtador.com.br
+  - encurta.net
+  - l1nk.dev
+  - bit.do
+  - shre.ink
+  - abre.ai
+
+# Top-level domains used a lot by phishing because they are cheap (LINK_RISKY_TLD)
+riskyTlds:
+  - xyz
+  - top
+  - online
+  - site
+  - icu
+  - buzz
+  - click
+  - live
+  - shop
+  - store
+  - vip
+  - club
+  - cfd
+  - sbs
+  - rest
+  - monster
+  - lol
+  - tk
+  - ml
+  - ga
+  - cf
+  - gq
+
+# Free hosting: anyone can put up a page in seconds (LINK_FREE_HOSTING)
+freeHosting:
+  - vercel.app
+  - netlify.app
+  - github.io
+  - web.app
+  - firebaseapp.com
+  - pages.dev
+  - workers.dev
+  - herokuapp.com
+  - onrender.com
+  - glitch.me
+  - 000webhostapp.com
+  - wixsite.com
+  - weebly.com
+  - blogspot.com
+  - wordpress.com
+  - sites.google.com
+  - ngrok.io
+  - ngrok-free.app
+  - repl.co
+  - square.site

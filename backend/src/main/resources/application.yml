@@ -73,3 +73,13 @@ scamradar:
     network-detector-timeout: 4s
     retention-days: 90
     live-updates-timeout: 3m
+  link:
+    # registration date of linked domains (RF22); only the domain name leaves the machine
+    rdap-enabled: ${RDAP_ENABLED:true}
+    registro-br: https://rdap.registro.br/
+    iana-bootstrap: https://data.iana.org/rdap/dns.json
+    rdap-timeout: 1500ms
+    cache-days: 7
+    # optional (RF25): sends the links to Google Safe Browsing
+    safe-browsing-key: ${SAFE_BROWSING_KEY:}
+    safe-browsing-url: https://safebrowsing.googleapis.com/v4/threatMatches:find

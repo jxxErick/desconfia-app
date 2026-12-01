@@ -47,10 +47,16 @@ skinparam {
 </style>
 
 rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh>> {
-  component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
   component "==Payment\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Payment
+  component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
+  component "==Analysis\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Analysis
+  component "==Brand\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Brand
 }
 
+Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Brand --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Payment --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Payment --> Desconfia.Desconfia.Brand <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Payment --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 
 @enduml
