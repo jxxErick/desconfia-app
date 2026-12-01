@@ -2,4 +2,13 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.shared`
+|Spring components
+|_Services_
+
+* `b.d.e.s.s.SettingStore`
+
+_Others_
+
+* `b.d.e.s.s.FileStore`
+* `b.d.e.s.s.SafeHttpClient`
 |===
