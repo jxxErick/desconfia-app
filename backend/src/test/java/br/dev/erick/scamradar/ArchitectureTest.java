@@ -69,17 +69,12 @@ class ArchitectureTest {
             .haveSimpleNameEndingWith("Detector");
 
     @ArchTest
-    static final ArchRule entitiesLiveInModel = classes()
-            .that()
-            .areAnnotatedWith(Entity.class)
-            .should()
-            .resideInAPackage("..model..");
+    static final ArchRule entitiesLiveInModel =
+            classes().that().areAnnotatedWith(Entity.class).should().resideInAPackage("..model..");
 
     @ArchTest
-    static final ArchRule constructorInjectionOnly = noFields()
-            .should()
-            .beAnnotatedWith(Autowired.class)
-            .because("dependencies come through the constructor");
+    static final ArchRule constructorInjectionOnly =
+            noFields().should().beAnnotatedWith(Autowired.class).because("dependencies come through the constructor");
 
     @ArchTest
     static final ArchRule noStandardStreams = GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
