@@ -1,0 +1,29 @@
+.paste-box {
+  width: 100%;
+  min-height: 11rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 2px solid var(--app-border);
+  border-radius: var(--app-radius);
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    border-color: var(--app-primary);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  button {
+    font-size: 1.05rem;
+  }
+}

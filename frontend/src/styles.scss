@@ -1,0 +1,134 @@
+@use '@angular/material' as mat;
+@use '@fontsource-variable/atkinson-hyperlegible-next';
+@use 'material-symbols/rounded';
+
+// Light/dark follow the OS unless the user picks one (html.theme-light / html.theme-dark).
+// Atkinson Hyperlegible was designed for low vision readers (docs/02-design.md §13).
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: 'Atkinson Hyperlegible Next Variable',
+      density: 0,
+    )
+  );
+}
+
+html.theme-light {
+  color-scheme: light;
+}
+
+html.theme-dark {
+  color-scheme: dark;
+}
+
+// "Letra grande": everything sized in rem grows with it.
+html.large-text {
+  font-size: 125%;
+}
+
+:root {
+  --app-bg: var(--mat-sys-surface-container-lowest);
+  --app-surface: var(--mat-sys-surface);
+  --app-surface-2: var(--mat-sys-surface-container);
+  --app-border: var(--mat-sys-outline-variant);
+  --app-text: var(--mat-sys-on-surface);
+  --app-muted: var(--mat-sys-on-surface-variant);
+  --app-primary: var(--mat-sys-primary);
+  --app-radius: 16px;
+  --app-gap: 16px;
+
+  // Verdict colors: only used for that meaning (green, amber, red, grey)
+  --verdict-clear: light-dark(#047857, #34d399);
+  --verdict-clear-bg: light-dark(#e7f6ef, #0f2f24);
+  --verdict-suspicious: light-dark(#a15c07, #fbbf24);
+  --verdict-suspicious-bg: light-dark(#fef3dc, #3a2b0c);
+  --verdict-scam: light-dark(#b91c1c, #f87171);
+  --verdict-scam-bg: light-dark(#fdecec, #3a1717);
+  --verdict-unknown: light-dark(#475569, #94a3b8);
+  --verdict-unknown-bg: light-dark(#eef2f6, #1e2632);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--app-primary);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+.page {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 6rem;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 1.25rem;
+}
+
+.field-error {
+  color: var(--mat-sys-error);
+  font-size: 0.875rem;
+}
+
+.form-error {
+  background: var(--verdict-scam-bg);
+  color: var(--verdict-scam);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+// Big touch targets on phones
+.mat-mdc-button-base {
+  min-height: 48px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

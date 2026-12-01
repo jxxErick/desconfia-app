@@ -1,0 +1,54 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <a routerLink="/" class="brand" aria-label="Desconfia, início">
+    <mat-icon aria-hidden="true">shield</mat-icon>
+    <span>Desconfia</span>
+  </a>
+  <span class="spacer"></span>
+  <button
+    mat-button
+    [matMenuTriggerFor]="account"
+    class="account"
+    aria-label="Conta e preferências"
+  >
+    <mat-icon>account_circle</mat-icon>
+    <span class="account-name">{{ user()?.name }}</span>
+  </button>
+  <mat-menu #account="matMenu">
+    <button mat-menu-item (click)="toggleLargeText()">
+      <mat-icon>text_increase</mat-icon>
+      <span>Letra grande: {{ theme.largeText() ? 'ligada' : 'desligada' }}</span>
+    </button>
+    <button mat-menu-item (click)="theme.cycleTheme()">
+      <mat-icon>contrast</mat-icon>
+      <span>Tema: {{ themeLabel() }}</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+</header>
+
+<nav class="sidebar" aria-label="Seções">
+  @for (item of items(); track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
+      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </a>
+  }
+</nav>
+
+<main id="conteudo" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<nav class="bottombar" aria-label="Seções">
+  @for (item of items(); track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="active" class="tab-link">
+      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </a>
+  }
+</nav>

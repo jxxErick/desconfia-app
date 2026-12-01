@@ -1,0 +1,52 @@
+<main class="auth-page">
+  <form class="auth-card card" (submit)="signIn($event)" novalidate>
+    <div class="brand">
+      <mat-icon aria-hidden="true">shield</mat-icon>
+      <h1>Desconfia</h1>
+    </div>
+    <p class="muted">Raio-X de golpes para a família. Entre para continuar.</p>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field>
+      <mat-label>Usuário</mat-label>
+      <input
+        matInput
+        [formField]="loginForm.username"
+        autocomplete="username"
+        autocapitalize="none"
+      />
+      @if (loginForm.username().touched() && loginForm.username().invalid()) {
+        <mat-hint class="field-error">{{ loginForm.username().errors()[0].message }}</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Senha</mat-label>
+      <input
+        matInput
+        [formField]="loginForm.password"
+        [type]="showPassword() ? 'text' : 'password'"
+        autocomplete="current-password"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="showPassword.update((shown) => !shown)"
+        [attr.aria-label]="showPassword() ? 'Esconder senha' : 'Mostrar senha'"
+      >
+        <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (loginForm.password().touched() && loginForm.password().invalid()) {
+        <mat-hint class="field-error">{{ loginForm.password().errors()[0].message }}</mat-hint>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="loginForm().submitting()">
+      {{ loginForm().submitting() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+</main>

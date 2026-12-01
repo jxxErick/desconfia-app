@@ -1,0 +1,24 @@
+<section class="page">
+  <h1 class="page-title">Olá, {{ firstName() }}! Recebeu algo estranho?</h1>
+  <p class="muted">
+    Cole aqui a mensagem, o link, a linha do boleto ou o Pix copia e cola. O Desconfia mostra o que
+    é suspeito, por quê e o que fazer.
+  </p>
+
+  <label class="visually-hidden" for="content">Conteúdo para analisar</label>
+  <textarea
+    id="content"
+    class="paste-box"
+    rows="7"
+    placeholder="Cole aqui a mensagem, o link, o boleto ou o Pix"
+    [value]="content()"
+    (input)="onInput($event)"
+  ></textarea>
+
+  <div class="actions">
+    <button mat-flat-button type="button" [disabled]="!content().trim()">
+      <mat-icon>policy</mat-icon>
+      Analisar
+    </button>
+  </div>
+</section>
