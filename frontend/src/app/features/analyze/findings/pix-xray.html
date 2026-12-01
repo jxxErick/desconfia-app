@@ -25,7 +25,7 @@
       <div>
         <dt>Chave Pix</dt>
         <dd>
-          <span class="key">{{ xray().key }}</span>
+          <span class="mono">{{ xray().key }}</span>
           <span class="muted">{{ xray().keyLabel ?? 'formato desconhecido' }}</span>
           @if (xray().personalKey) {
             <span class="tag">chave de pessoa física</span>
@@ -37,7 +37,7 @@
       <div>
         <dt>QR dinâmico</dt>
         <dd>
-          O valor e o recebedor finais vêm de <span class="key">{{ xray().dynamicHost }}</span>
+          O valor e o recebedor finais vêm de <span class="mono">{{ xray().dynamicHost }}</span>
         </dd>
       </div>
     }
@@ -50,7 +50,7 @@
     @if (xray().txid) {
       <div>
         <dt>Identificador</dt>
-        <dd class="key">{{ xray().txid }}</dd>
+        <dd class="mono">{{ xray().txid }}</dd>
       </div>
     }
   </dl>

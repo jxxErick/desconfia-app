@@ -40,7 +40,7 @@ describe('FindingHostComponent', () => {
   });
 
   it('shows nothing for a kind it does not know yet', () => {
-    const element = render('LINK', {});
+    const element = render('SOMETHING_NEW', {});
 
     expect(element.children.length).toBe(0);
   });

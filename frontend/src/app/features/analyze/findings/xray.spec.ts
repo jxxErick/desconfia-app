@@ -3,8 +3,10 @@ import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { LinkXray } from '../link.models';
 import { BoletoXray, PixXray } from '../payment.models';
 import { BoletoXrayComponent } from './boleto-xray';
+import { LinkXrayComponent, describeAge } from './link-xray';
 import { PixXrayComponent } from './pix-xray';
 
 registerLocaleData(localePt);
@@ -105,6 +107,120 @@ describe('PixXrayComponent', () => {
 
     expect(text(element)).toContain('Código alterado');
     expect(text(element)).toContain('Não pague este Pix');
+  });
+});
+
+const LOOKALIKE: LinkXray = {
+  url: 'nubank.conta-segura.app/login',
+  host: 'nubank.conta-segura.app',
+  domain: 'conta-segura.app',
+  officialBrand: null,
+  imitatedBrand: 'Nubank',
+  imitatedDomain: 'nubank.com.br',
+  registeredOn: '2026-11-28',
+  ageDays: 3,
+  ageStatus: 'FOUND',
+  flags: [],
+};
+
+describe('LinkXrayComponent', () => {
+  it('shows that the end of the address is what counts', () => {
+    const element = render(LinkXrayComponent, LOOKALIKE);
+
+    expect(element.querySelector('.address-bar .prefix')?.textContent).toBe('nubank.');
+    expect(element.querySelector('.address-bar .site')?.textContent).toBe('conta-segura.app');
+    expect(text(element)).toContain('O que vale é o final do endereço: conta-segura.app');
+  });
+
+  it('names the imitated brand, its real site and the age of the copy', () => {
+    const element = render(LinkXrayComponent, LOOKALIKE);
+
+    expect(element.querySelector('.seal.bad')?.textContent).toContain('Parece Nubank, mas não é');
+    expect(element.querySelector('.facts dt')?.textContent).toBe('Site oficial de Nubank');
+    expect(element.querySelector('.facts dd')?.textContent).toBe('nubank.com.br');
+    expect(text(element)).toContain('criado há 3 dias (registrado em 28/11/2026)');
+    expect(element.querySelector('.tag.bad')?.textContent).toBe('site novinho');
+    expect(text(element)).toContain('Não clique');
+  });
+
+  it('trusts an official site without asking its age', () => {
+    const element = render(LinkXrayComponent, {
+      ...LOOKALIKE,
+      url: 'https://www.itau.com.br',
+      host: 'www.itau.com.br',
+      domain: 'itau.com.br',
+      officialBrand: 'Itaú',
+      imitatedBrand: null,
+      imitatedDomain: null,
+      registeredOn: null,
+      ageDays: null,
+      ageStatus: 'OFF',
+    });
+
+    expect(element.querySelector('.seal.ok')?.textContent).toContain('Site oficial de Itaú');
+    expect(text(element)).not.toContain('Idade do site');
+    expect(text(element)).toContain('O endereço é oficial');
+  });
+
+  it('lists the warning signs of an address made of numbers', () => {
+    const element = render(LinkXrayComponent, {
+      ...LOOKALIKE,
+      url: 'http://189.10.20.30/pix',
+      host: '189.10.20.30',
+      domain: null,
+      imitatedBrand: null,
+      imitatedDomain: null,
+      ageStatus: 'OFF',
+      flags: ['Endereço com números (IP) no lugar do nome', 'Sem cadeado (http)'],
+    });
+
+    expect(element.querySelector('.address-bar .site')?.textContent).toBe('189.10.20.30');
+    expect(element.querySelector('.hint')).toBeNull();
+    expect(element.querySelectorAll('.problems li')).toHaveLength(2);
+    expect(text(element)).toContain('Não clique');
+  });
+
+  it('stays calm about an old site with nothing wrong', () => {
+    const element = render(LinkXrayComponent, {
+      ...LOOKALIKE,
+      url: 'lojadaana.com.br',
+      host: 'lojadaana.com.br',
+      domain: 'lojadaana.com.br',
+      imitatedBrand: null,
+      imitatedDomain: null,
+      registeredOn: '2024-05-20',
+      ageDays: 925,
+    });
+
+    expect(text(element)).toContain('criado há 2 anos');
+    expect(element.querySelector('.tag')).toBeNull();
+    expect(element.querySelector('.seal')).toBeNull();
+    expect(text(element)).toContain('Não vimos nada de errado no endereço');
+  });
+
+  it('says when the registry could not be asked', () => {
+    const element = render(LinkXrayComponent, {
+      ...LOOKALIKE,
+      registeredOn: null,
+      ageDays: null,
+      ageStatus: 'UNKNOWN',
+    });
+
+    expect(text(element)).toContain('não deu para consultar agora');
+  });
+});
+
+describe('describeAge', () => {
+  it.each([
+    [0, 'criado hoje'],
+    [1, 'criado ontem'],
+    [3, 'criado há 3 dias'],
+    [59, 'criado há 59 dias'],
+    [90, 'criado há 3 meses'],
+    [729, 'criado há 24 meses'],
+    [800, 'criado há 2 anos'],
+  ])('%i days is "%s"', (days, words) => {
+    expect(describeAge(days)).toBe(words);
   });
 });
 

@@ -1,0 +1,70 @@
+<section class="card" [attr.aria-labelledby]="titleId">
+  <p class="eyebrow"><mat-icon aria-hidden="true">link</mat-icon> Raio-X do link</p>
+  <h2 [id]="titleId" class="where">Este link leva para</h2>
+  <p class="address-bar mono">
+    <mat-icon aria-hidden="true">language</mat-icon>
+    <span
+      ><span class="prefix">{{ prefix() }}</span
+      ><strong class="site">{{ site() }}</strong></span
+    >
+  </p>
+  @if (prefix()) {
+    <p class="hint">
+      O que vale é o final do endereço: <strong>{{ site() }}</strong>. O começo, o dono desse site
+      escreve o que quiser.
+    </p>
+  }
+
+  @if (xray().officialBrand; as brand) {
+    <div class="seal ok">
+      <mat-icon aria-hidden="true">verified</mat-icon> Site oficial de {{ brand }}
+    </div>
+  } @else if (xray().imitatedBrand; as brand) {
+    <div class="seal bad">
+      <mat-icon aria-hidden="true">gpp_bad</mat-icon> Parece {{ brand }}, mas não é
+    </div>
+  }
+
+  <dl class="facts">
+    @if (xray().imitatedBrand && xray().imitatedDomain) {
+      <div>
+        <dt>Site oficial de {{ xray().imitatedBrand }}</dt>
+        <dd class="mono">{{ xray().imitatedDomain }}</dd>
+      </div>
+    }
+    @if (age(); as age) {
+      <div>
+        <dt>Idade do site</dt>
+        <dd>
+          {{ age.text }}
+          @if (xray().registeredOn; as registeredOn) {
+            <span class="muted">(registrado em {{ registeredOn | date: 'dd/MM/yyyy' }})</span>
+          }
+          @if (age.tag) {
+            <span class="tag" [class.bad]="age.young">{{ age.tag }}</span>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+
+  @if (xray().flags.length) {
+    <ul class="problems" aria-label="Sinais no endereço">
+      @for (flag of xray().flags; track flag) {
+        <li><mat-icon aria-hidden="true">warning</mat-icon> {{ flag }}</li>
+      }
+    </ul>
+  }
+
+  <p class="note muted">
+    @if (xray().officialBrand) {
+      O endereço é oficial. Mesmo assim, nenhuma empresa pede senha ou código por mensagem.
+    } @else if (trouble()) {
+      Não clique. Para falar com a empresa, use o app dela ou digite o endereço oficial no
+      navegador.
+    } @else {
+      Não vimos nada de errado no endereço. Na dúvida, abra o app ou o site que você já conhece em
+      vez de clicar.
+    }
+  </p>
+</section>

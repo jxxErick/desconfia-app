@@ -1,0 +1,44 @@
+@use 'xray-parts';
+
+.where {
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin: 0 0 0.5rem;
+}
+
+// Looks like the browser's address bar, so the lesson carries over to the real one
+.address-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface-2);
+  font-size: 1.15rem;
+  font-weight: 400;
+
+  mat-icon {
+    flex: none;
+    color: var(--app-muted);
+  }
+
+  // the dark theme's muted color is almost the text color, so the opacity does the fading
+  .prefix {
+    color: var(--app-muted);
+    opacity: 0.8;
+  }
+
+  .site {
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+.hint {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}

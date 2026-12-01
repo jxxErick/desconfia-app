@@ -1,23 +1,8 @@
-:host {
-  display: block;
-  margin-top: 1rem;
-}
+@use 'xray-parts';
 
 .receipt {
   border-style: dashed;
   border-width: 2px;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0 0 0.25rem;
-  color: var(--app-muted);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
 }
 
 .who {
@@ -29,76 +14,4 @@
   strong {
     font-weight: 800;
   }
-}
-
-.seal {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.35rem 0.9rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-
-  &.ok {
-    background: var(--verdict-clear-bg);
-    color: var(--verdict-clear);
-  }
-
-  &.bad {
-    background: var(--verdict-scam-bg);
-    color: var(--verdict-scam);
-  }
-}
-
-.facts {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-
-  dt {
-    font-size: 0.85rem;
-    color: var(--app-muted);
-  }
-
-  dd {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.6rem;
-    align-items: baseline;
-  }
-}
-
-.key {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-weight: 700;
-  word-break: break-all;
-}
-
-.tag {
-  background: var(--verdict-suspicious-bg);
-  color: var(--verdict-suspicious);
-  border-radius: 999px;
-  padding: 0.1rem 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.problems {
-  list-style: none;
-  padding: 0;
-  margin: 1rem 0 0;
-  color: var(--verdict-scam);
-
-  li {
-    display: flex;
-    gap: 0.35rem;
-    align-items: flex-start;
-  }
-}
-
-.note {
-  margin: 1rem 0 0;
-  font-size: 0.9rem;
 }
