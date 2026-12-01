@@ -30,6 +30,13 @@ class BankServiceTest {
     Path folder;
 
     @Test
+    void readsEscapedQuotesInNames() {
+        var banks = ParticipantsCsv.parse("h\n1,X,123,Sim,RSFN,\"BANCO \"\"BOM\"\", S.A.\",01/01/2020\n");
+
+        assertThat(banks).extracting(Bank::fullName).containsExactly("BANCO \"BOM\", S.A.");
+    }
+
+    @Test
     void readsTheCentralBankFormat() {
         var banks = ParticipantsCsv.parse(CSV);
 

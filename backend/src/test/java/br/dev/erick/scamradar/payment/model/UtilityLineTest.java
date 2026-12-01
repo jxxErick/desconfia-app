@@ -52,6 +52,17 @@ class UtilityLineTest {
     }
 
     @Test
+    void currencyQuantitySlipsCarryNoAmountInReais() {
+        String withoutGeneral = "837" + "00000012345" + "1234" + "1234567890123456789012345";
+        String bars = withoutGeneral.substring(0, 3) + CheckDigits.mod10(withoutGeneral) + withoutGeneral.substring(3);
+
+        var line = UtilityLine.fromBarcode(new Barcode(bars));
+
+        assertThat(line.amountInReais()).isFalse();
+        assertThat(line.checks()).allMatch(DigitCheck::ok);
+    }
+
+    @Test
     void mustStartWithEight() {
         assertThatThrownBy(() -> new UtilityLine("9" + ENERGY.substring(1)))
                 .isInstanceOf(IllegalArgumentException.class);

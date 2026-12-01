@@ -94,6 +94,18 @@ class PixServiceTest {
     }
 
     @Test
+    void staticCodesCanBeReused() {
+        assertThat(inspect(PixCodeBuilder.BCB_EXAMPLE).singleUse()).isFalse();
+    }
+
+    @Test
+    void flagsAForeignCurrency() {
+        var xray = inspect(aPixCode().currency("840").build());
+
+        assertThat(xray.problems()).contains("A moeda do código não é o real.");
+    }
+
+    @Test
     void flagsABrokenAmount() {
         var xray = inspect(aPixCode().amount("12,50").build());
 
