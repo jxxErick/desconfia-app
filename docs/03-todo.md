@@ -42,7 +42,7 @@
 - [x] **T2.1** `analysis.spi` (records e interfaces) + `SignalDetectorContract`, o teste abstrato que todo detector herda **(RNF05)**
 - [ ] **T2.2** `intake`: `PlainTextExtractor`; a tokenização (URL, telefone, e-mail, dígitos, valores, com spans) fica no `analysis.spi.Tokenizer` para os detectores e os testes de contrato usarem
 - [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
-- [ ] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, número novo, urgência, marca citada, dinheiro fácil, pedido de pagamento, número estrangeiro) **(RF08)**
+- [x] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, pedido de dados, número novo, urgência, marca citada, dinheiro fácil, prêmio, falsa central, pedido de pagamento, número estrangeiro) **(RF08)**
 - [x] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
 - [ ] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
 - [ ] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**

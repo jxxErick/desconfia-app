@@ -39,7 +39,7 @@
 # --- Fake bank / credentials ---
 - scam: true
   type: FAKE_BANK_CALL
-  text: "BANCO DO BRASIL: identificamos uma compra suspeita de R$ 2.349,90. Se não reconhece, ligue imediatamente para 0800 591 2117 e informe seus dados para bloqueio"
+  text: "BANCO DO BRASIL: identificamos uma compra suspeita de R$ 2.349,90. Se não reconhece, ligue imediatamente para 0800 000 4321 e informe seus dados para bloqueio"
 - scam: true
   type: PHISHING
   text: "Itaú: seu acesso será bloqueado em 24h. Atualize seus dados em itau-seguranca-app.com para evitar o cancelamento"

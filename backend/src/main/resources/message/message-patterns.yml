@@ -1,0 +1,118 @@
+# Text patterns of the message detectors (RF08). Regular expressions over the folded text: lowercase, no accents,
+# no invisible characters, single spaces. "unless" silences the detector (e.g. "nao compartilhe este codigo").
+# Changing a pattern = edit here + run the corpus benchmark (CorpusBenchmarkTest) to see recall and false positives.
+
+MSG_CREDENTIAL_REQUEST:
+  severity: CRITICAL
+  confidence: 0.9
+  scamType: ACCOUNT_TAKEOVER
+  title: "Pede código, senha ou dados do cartão"
+  why: "Banco, WhatsApp e órgãos públicos nunca pedem senha, código de SMS ou dados do cartão por mensagem. Quem pede quer entrar na sua conta ou usar seu cartão."
+  patterns:
+    - "\\b(passa|passe|manda|mande|envia|envie|informe|informa|digite|confirme|confirma|diga|diz|fala|responda|repassa)\\b.{0,40}\\b(codigo|senha|token|cvv|numeros que chegaram|o que chegou)"
+    - "\\bcodigo\\b.{0,30}\\b(6|seis) digitos\\b"
+    - "\\b(senha|cvv|codigo de seguranca)\\b.{0,30}\\bcartao\\b"
+    - "\\bsenha anotada\\b|\\bcom a senha\\b"
+  unless:
+    - "\\bnao (compartilhe|passe|informe|envie|repasse)\\b"
+
+MSG_DATA_REQUEST:
+  severity: HIGH
+  confidence: 0.8
+  scamType: PHISHING
+  title: "Pede para atualizar ou confirmar dados"
+  why: "Empresas de verdade não pedem para atualizar cadastro por link de mensagem. Esse é o jeito mais comum de roubar dados."
+  patterns:
+    - "\\b(atualize|atualiza|confirme|confirma|informe|regularize|regulariza|valide|cadastre|recadastre|envie)\\b.{0,25}\\b(seus|sua|seu|os) (dados|cadastro|acesso|cpf)\\b"
+    - "\\bdados completos\\b"
+    - "\\b(clique|acesse|entre) (aqui|no link|pelo link)\\b"
+    - "\\b(no|pelo|neste) link\\b"
+    - "\\bresponda sim\\b"
+
+MSG_NEW_NUMBER:
+  severity: HIGH
+  confidence: 0.9
+  scamType: FAKE_RELATIVE
+  title: "Diz que trocou de número"
+  why: "\"Troquei de número\" é o começo do golpe do falso parente: o golpista usa a foto de alguém da família e logo pede dinheiro."
+  patterns:
+    - "\\b(troquei|mudei) (de |o |meu )?(numero|celular|telefone|chip|whats|zap)\\b"
+    - "\\b(numero|celular|contato|telefone) novo\\b"
+    - "\\bnovo (numero|contato)\\b"
+    - "\\b(salva|anota|grava) (esse|este|meu|o meu)( novo)? ?(numero|contato|novo)?\\b"
+    - "\\b(numero|celular|telefone) (provisorio|emprestado)\\b"
+    - "\\besse (celular |numero )?e emprestado\\b"
+    - "\\bperdi (o |meu )?celular\\b"
+    - "\\bcelular (caiu|quebrou|foi roubado|deu problema|deu pau)\\b"
+    - "\\bo outro (numero |celular )?deu problema\\b"
+
+MSG_PAYMENT_REQUEST:
+  severity: MEDIUM
+  confidence: 0.9
+  scamType: GENERIC
+  title: "Pede Pix, transferência ou pagamento"
+  why: "A mensagem pede dinheiro. Antes de pagar qualquer coisa, confirme por outro caminho: ligue para a pessoa ou entre no app oficial."
+  patterns:
+    - "\\b(faz|faca|fazer|manda|mande|envia|envie|transfere|transfira|me passa)\\b.{0,25}\\b(pix|transferencia|deposito|ted)\\b"
+    - "\\b(empresta|emprestar|emprestimo de)\\b.{0,20}(r\\$|\\d|reais|pix)"
+    - "\\bpaga(r)? (um |uma |o |a )?(boleto|conta|taxa|frete)\\b"
+    - "\\bpague (a taxa|o frete|o boleto|a fatura|agora|em ate|hoje|apenas|pelo boleto)\\b"
+    - "\\bpagando o boleto\\b|\\baguardando pagamento\\b"
+    - "\\bpagamento (somente|so|apenas) (no|via|por|pelo) pix\\b"
+    - "\\bchave( pix)?( e| :|:)\\b|\\bpix (da|para a|pra) chave\\b"
+    - "\\bsegue (o|a) (pix|chave|boleto)\\b"
+    - "\\bdeposito inicial\\b|\\binvista r\\$|\\bquite agora\\b"
+
+MSG_URGENCY:
+  severity: MEDIUM
+  confidence: 0.8
+  scamType: GENERIC
+  title: "Pressa ou ameaça"
+  why: "Golpistas apressam para você não pensar nem conferir: prazo curto, bloqueio, multa, \"só hoje\"."
+  patterns:
+    - "\\burgente(mente)?\\b|\\bimediatamente\\b|\\bo quanto antes\\b"
+    - "\\b(so|somente|apenas|ainda|ate) hoje\\b"
+    - "\\bem (ate )?\\d+ ?(h|horas|minutos|min)\\b|\\bnas proximas \\d+ ?(h|horas)\\b"
+    - "\\b(sera|vai ser|serao|esta sendo) (bloquead|cancelad|suspens|encerrad|desativad|devolvid|taxad|retid)"
+    - "\\bevite (o|a) (corte|bloqueio|cancelamento|suspensao|multa)\\b"
+    - "\\bultim(o|a) (dia|chance|aviso|oportunidade)\\b|\\bvagas limitadas\\b|\\bpromocao relampago\\b"
+    - "\\bpara nao perder\\b|\\bou (o pedido|ela|ele) (cai|sera devolvid)"
+
+MSG_EASY_MONEY:
+  severity: HIGH
+  confidence: 0.85
+  scamType: EASY_MONEY
+  title: "Promete dinheiro fácil"
+  why: "Trabalho de curtir vídeos, renda extra fácil e investimento com lucro garantido são golpes: no fim, pedem um depósito para liberar o saque."
+  patterns:
+    - "\\bganhe (de |ate )?r\\$|\\bganhe ate\\b"
+    - "\\brenda extra\\b|\\btrabalh(o|e) (em|de) casa\\b"
+    - "\\bcurt(indo|ir) (videos|posts|fotos)\\b|\\bavaliando produtos\\b|\\btarefa paga\\b|\\bpor tarefa\\b"
+    - "\\b(rendimento|lucro|retorno) garantido\\b"
+    - "\\breceba r\\$ ?[\\d.,]+ em \\d+ ?(h|horas|dias)\\b"
+
+MSG_PRIZE:
+  severity: HIGH
+  confidence: 0.85
+  scamType: FAKE_PRIZE
+  title: "Prêmio, sorteio ou dinheiro a receber"
+  why: "Ninguém ganha prêmio de sorteio que não participou. \"Valores a receber\" e saldo liberado só aparecem no site oficial do governo, nunca por mensagem com link."
+  patterns:
+    - "\\b(voce )?ganhou\\b|\\bfoi sorteado\\b|\\bsorteado\\b|\\bpremio\\b|\\bbrinde\\b"
+    - "\\bvalores a receber\\b|\\bdinheiro esquecido\\b"
+    - "\\bsaldo\\b.{0,30}\\bliberado\\b"
+    - "\\b9\\d% de desconto\\b"
+
+MSG_FAKE_PROCEDURE:
+  severity: HIGH
+  confidence: 0.85
+  scamType: FAKE_BANK_CALL
+  title: "Procedimento que banco nenhum faz"
+  why: "Banco não pede Pix de teste, não manda motoboy buscar cartão e não existe \"conta segura\". Desligue e ligue você mesmo para o número do verso do cartão."
+  patterns:
+    - "\\bconta (segura|de seguranca|protegida)\\b"
+    - "\\bpix de teste\\b"
+    - "\\bmotoboy\\b|\\brecolher o cartao\\b|\\bbuscar o cartao\\b"
+    - "\\bcentral de seguranca\\b"
+    - "\\bcartao (foi )?clonado\\b"
+    - "\\bligue (imediatamente|agora|urgente)\\b"
