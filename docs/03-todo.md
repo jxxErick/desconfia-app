@@ -44,8 +44,8 @@
 - [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
 - [x] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, pedido de dados, número novo, urgência, marca citada, dinheiro fácil, prêmio, falsa central, pedido de pagamento, número estrangeiro) **(RF08)**
 - [x] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
-- [ ] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
-- [ ] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
+- [x] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
+- [x] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
 - [ ] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
 - [ ] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
 - [ ] **T2.10** Flyway V2 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**

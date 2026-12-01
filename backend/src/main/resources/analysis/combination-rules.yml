@@ -1,0 +1,58 @@
+# Signals that together weigh more than apart (RF09). "when" = all these codes present. {brand} is replaced by the
+# brand named in the message. Changing a rule = edit here + run the corpus benchmark.
+
+- id: FAKE_RELATIVE_MONEY
+  when: [MSG_NEW_NUMBER, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.9
+  scamType: FAKE_RELATIVE
+  title: "Pedido de dinheiro de \"número novo\""
+  why: "Número novo que logo pede dinheiro é o golpe do falso parente. Ligue para o número antigo da pessoa antes de qualquer Pix."
+
+- id: BRAND_LINK_OFF_DOMAIN
+  when: [MSG_BRAND_MENTION, LINK_LOOKALIKE]
+  severity: CRITICAL
+  confidence: 0.9
+  scamType: PHISHING
+  title: "Fala em nome de {brand}, mas o link não é de {brand}"
+  why: "O link imita o site de {brand}, mas o endereço não pertence a ela. É assim que roubam senha e cartão."
+
+- id: BRAND_ASKS_FOR_DATA
+  when: [MSG_BRAND_MENTION, MSG_DATA_REQUEST]
+  severity: HIGH
+  confidence: 0.85
+  scamType: PHISHING
+  title: "Fala em nome de {brand} e pede seus dados"
+  why: "{brand} não pede para atualizar dados por mensagem. Entre só pelo app oficial ou pelo site que você mesmo digitar."
+
+- id: URGENT_PAYMENT
+  when: [MSG_URGENCY, MSG_PAYMENT_REQUEST]
+  severity: HIGH
+  confidence: 0.85
+  scamType: GENERIC
+  title: "Pressa junto com pedido de pagamento"
+  why: "Pedir dinheiro com pressa é a receita do golpe: não dá tempo de conferir. Pare e confirme por outro caminho."
+
+- id: PRIZE_WITH_FEE
+  when: [MSG_PRIZE, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: FAKE_PRIZE
+  title: "Prêmio que pede pagamento"
+  why: "Prêmio de verdade não cobra frete, taxa ou depósito para ser entregue."
+
+- id: EASY_MONEY_DEPOSIT
+  when: [MSG_EASY_MONEY, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: EASY_MONEY
+  title: "Dinheiro fácil que pede depósito"
+  why: "Quando o \"trabalho\" pede um depósito para liberar o saque, o dinheiro nunca volta."
+
+- id: BANK_PROCEDURE_WITH_PRESSURE
+  when: [MSG_FAKE_PROCEDURE, MSG_URGENCY]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: FAKE_BANK_CALL
+  title: "Falsa central com pressa"
+  why: "Falsa central do banco sempre tem pressa. Desligue e ligue você mesmo para o número que está no verso do cartão."
