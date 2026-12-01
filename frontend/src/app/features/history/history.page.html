@@ -1,0 +1,39 @@
+<section class="page">
+  <h1 class="page-title">Histórico</h1>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (!loading() && items().length === 0 && !error()) {
+    <p class="muted">Nada analisado ainda. Quando algo parecer estranho, cole em "Analisar".</p>
+  }
+
+  <ul class="list">
+    @for (item of items(); track item.id) {
+      <li>
+        <a class="item card" [routerLink]="['/resultado', item.id]">
+          <span class="pill tone-{{ tone(item) }}">
+            {{ item.verdictLabel ?? (item.status === 'RUNNING' ? 'Analisando…' : '—') }}
+          </span>
+          <span class="preview">{{ item.preview }}</span>
+          <span class="meta muted">
+            {{ item.createdAt | date: "dd/MM 'às' HH:mm" }}
+            @if (guardian()) {
+              · {{ item.ownerName }}
+            }
+            @if (item.scamTitle) {
+              · {{ item.scamTitle }}
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  @if (next(); as before) {
+    <button mat-stroked-button type="button" (click)="load(before)" [disabled]="loading()">
+      Carregar mais
+    </button>
+  }
+</section>

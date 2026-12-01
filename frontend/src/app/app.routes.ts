@@ -26,6 +26,16 @@ export const routes: Routes = [
         title: 'Analisar · Desconfia',
         loadComponent: () => import('./features/analyze/analyze.page').then((m) => m.AnalyzePage),
       },
+      {
+        path: 'resultado/:id',
+        title: 'Resultado · Desconfia',
+        loadComponent: () => import('./features/analyze/result.page').then((m) => m.ResultPage),
+      },
+      {
+        path: 'historico',
+        title: 'Histórico · Desconfia',
+        loadComponent: () => import('./features/history/history.page').then((m) => m.HistoryPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

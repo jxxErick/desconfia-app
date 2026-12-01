@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+mark {
+  border-radius: 4px;
+  padding: 0.05em 0.15em;
+  cursor: pointer;
+  color: inherit;
+  border-bottom: 3px solid transparent;
+
+  &:focus-visible {
+    outline: 3px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+
+  &.selected {
+    outline: 2px solid currentColor;
+  }
+}
+
+.tone-high {
+  background: var(--verdict-scam-bg);
+  border-bottom-color: var(--verdict-scam);
+}
+
+.tone-medium {
+  background: var(--verdict-suspicious-bg);
+  border-bottom-color: var(--verdict-suspicious);
+}
+
+.tone-low {
+  background: var(--app-surface-2);
+  border-bottom-color: var(--app-border);
+}
+
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--app-surface-2);
+}

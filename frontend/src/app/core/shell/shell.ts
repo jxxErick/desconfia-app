@@ -14,7 +14,10 @@ interface NavItem {
   guardianOnly?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [{ path: '/analisar', label: 'Analisar', icon: 'policy' }];
+const NAV_ITEMS: NavItem[] = [
+  { path: '/analisar', label: 'Analisar', icon: 'policy' },
+  { path: '/historico', label: 'Histórico', icon: 'history' },
+];
 
 const THEME_LABELS = { system: 'igual ao celular', light: 'claro', dark: 'escuro' } as const;
 

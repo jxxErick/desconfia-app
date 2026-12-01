@@ -50,7 +50,7 @@
 - [x] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
 - [x] **T2.10** Flyway V3 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
 - [x] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**
-- [ ] **T2.12** Front: Golpômetro, texto grifado, cards de sinal, `FindingHostComponent`, histórico **(RF11)**
+- [x] **T2.12** Front: Golpômetro, texto grifado, cards de sinal, `FindingHostComponent`, histórico **(RF11)**
 - [x] **T2.13** Corpus inicial (69 mensagens sintéticas, golpes e legítimas) + `CorpusBenchmarkTest` com relatório de precisão e recall (1ª medida: recall 95%, falso positivo 0%; os 2 que escapam dependem do link, Marco 3)
 
 ## Marco 3 — Links

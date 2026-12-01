@@ -2,9 +2,11 @@ import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 import { messageOf } from '../../core/api/problem';
 import { AuthStore } from '../../core/auth/auth.store';
+import { AnalysisApi } from './analysis.api';
 import { ContentKind, KIND_ICONS, KIND_LABELS, detectKind } from './content-kind';
 import { BoletoXrayComponent } from './findings/boleto-xray';
 import { PixXrayComponent } from './findings/pix-xray';
@@ -21,6 +23,8 @@ const INSPECT_DELAY_MS = 350;
 })
 export class AnalyzePage {
   private readonly auth = inject(AuthStore);
+  private readonly api = inject(AnalysisApi);
+  private readonly router = inject(Router);
   private inspectTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
@@ -39,8 +43,28 @@ export class AnalyzePage {
     inspection(this.settled(), 'pix', '/api/payment/pix/inspect'),
   );
 
+  protected readonly sending = signal(false);
+  protected readonly sendError = signal<string | null>(null);
+
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.inspectTimer));
+  }
+
+  /** Sends the whole content to the pipeline and opens the live result. */
+  protected analyze(): void {
+    const text = this.content().trim();
+    if (!text || this.sending()) {
+      return;
+    }
+    this.sending.set(true);
+    this.sendError.set(null);
+    this.api.create(text).subscribe({
+      next: ({ id }) => void this.router.navigate(['/resultado', id]),
+      error: (failure: unknown) => {
+        this.sendError.set(messageOf(failure));
+        this.sending.set(false);
+      },
+    });
   }
 
   protected onInput(event: Event): void {

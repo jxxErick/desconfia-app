@@ -23,13 +23,17 @@
       </p>
     }
     <span class="spacer"></span>
-    @if (kind() === 'message' || kind() === 'link') {
-      <button mat-flat-button type="button">
+    @if (kind() !== 'empty') {
+      <button mat-flat-button type="button" (click)="analyze()" [disabled]="sending()">
         <mat-icon>policy</mat-icon>
-        Analisar
+        {{ sending() ? 'Enviando…' : 'Analisar' }}
       </button>
     }
   </div>
+
+  @if (sendError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
 
   @switch (kind()) {
     @case ('boleto') {

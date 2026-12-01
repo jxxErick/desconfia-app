@@ -1,0 +1,59 @@
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+
+  &:hover {
+    border-color: var(--app-primary);
+  }
+}
+
+.preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+}
+
+.pill {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tone-scam {
+  background: var(--verdict-scam-bg);
+  color: var(--verdict-scam);
+}
+
+.tone-suspicious {
+  background: var(--verdict-suspicious-bg);
+  color: var(--verdict-suspicious);
+}
+
+.tone-clear {
+  background: var(--verdict-clear-bg);
+  color: var(--verdict-clear);
+}
+
+.tone-unknown {
+  background: var(--verdict-unknown-bg);
+  color: var(--verdict-unknown);
+}

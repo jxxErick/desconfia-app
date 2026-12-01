@@ -1,0 +1,98 @@
+<section class="page">
+  <a routerLink="/analisar" class="back"
+    ><mat-icon aria-hidden="true">arrow_back</mat-icon> Nova análise</a
+  >
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (analysis(); as analysis) {
+    <div class="verdict card">
+      <app-golpometer
+        [score]="analysis.score"
+        [label]="analysis.verdictLabel ?? 'Analisando…'"
+        [verdict]="analysis.verdict"
+      />
+      <div class="summary" aria-live="polite">
+        @if (analysis.summary) {
+          <p class="summary-text">{{ analysis.summary }}</p>
+        } @else {
+          <p class="muted">Conferindo a mensagem… cada verificação aparece aqui quando termina.</p>
+        }
+        @if (speech()) {
+          <app-speak-button [text]="speech()" />
+        }
+      </div>
+    </div>
+
+    @if (analysis.whatToDo.length) {
+      <section class="todo card" aria-labelledby="todo-title">
+        <h2 id="todo-title">O que fazer agora</h2>
+        <ol>
+          @for (step of analysis.whatToDo; track step) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (analysis.text) {
+      <section class="card" aria-labelledby="message-title">
+        <h2 id="message-title">A mensagem</h2>
+        <p class="muted hint">Toque nas partes marcadas para ver o porquê.</p>
+        <app-highlighted-text [text]="analysis.text" [highlights]="highlights()" />
+      </section>
+    }
+
+    @if (alerts().length) {
+      <section aria-labelledby="signals-title">
+        <h2 id="signals-title">O que encontramos</h2>
+        <ul class="signals">
+          @for (signal of alerts(); track signal.code + $index) {
+            <li class="signal card sev-{{ signal.severity }}">
+              <span class="chip">{{ severityLabels[signal.severity] }}</span>
+              <strong>{{ signal.title }}</strong>
+              <p>{{ signal.why }}</p>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (context().length) {
+      <ul class="context" aria-label="Contexto">
+        @for (signal of context(); track signal.code + $index) {
+          <li><mat-icon aria-hidden="true">info</mat-icon> {{ signal.title }}</li>
+        }
+      </ul>
+    }
+
+    @for (finding of analysis.findings; track $index) {
+      <app-finding-host [finding]="finding" />
+    }
+
+    @if (running()) {
+      <p class="muted running" role="status">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon> Ainda verificando…
+      </p>
+    }
+    @if (analysis.notChecked > 0) {
+      <p class="muted">
+        {{ analysis.notChecked }}
+        {{
+          analysis.notChecked === 1 ? 'verificação não respondeu' : 'verificações não responderam'
+        }}
+        desta vez.
+      </p>
+    }
+    <p class="muted small">
+      Analisado em {{ analysis.createdAt | date: "dd/MM/yyyy 'às' HH:mm" }}
+      @if (analysis.aiUsed) {
+        · analisado também pela IA
+      }
+    </p>
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+</section>
