@@ -11,6 +11,10 @@ updates:
     groups:
       angular:
         patterns: ["@angular/*", "@angular-devkit/*"]
+    ignore:
+      # Angular pins its TypeScript range; majors come with the Angular upgrade
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -19,3 +23,11 @@ updates:
     directories: [/backend, /frontend, /infra/backup]
     schedule:
       interval: weekly
+    ignore:
+      # the database stays on Postgres 17 (pg_dump must match); Java stays on the 25 LTS images
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: maven
+        versions: [">= 3.10"]
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
