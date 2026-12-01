@@ -13,7 +13,7 @@
 ## Marco 0 — Fundação
 *Pronto quando:* `docker compose up -d` sobe o Desconfia vazio na porta 8050, com login, e `mvn verify` roda os testes de arquitetura.
 
-- [x] **T0.1** Repo **privado** `desconfia-app`, `.gitignore` (sem `.env`), `README.md`, commits direto na `master`
+- [x] **T0.1** Repo **público** `desconfia-app` (decisão do Erick em 01/12/2026), `.gitignore` cobrindo `.env`, backups, uploads e chaves, `README.md`, commits direto na `master`
 - [x] **T0.2** Backend Spring Boot 4.2 (Web, Validation, Data JPA, Flyway, Security, Actuator) + Spring Modulith 2.2, pacote `br.dev.erick.scamradar`, código em Java 21 (o JDK local é o 23) rodando no JRE 25 da imagem, threads virtuais ligadas
 - [x] **T0.3** Esqueleto dos 12 módulos (`package-info.java` com `@ApplicationModule`, `@NamedInterface("spi")` no `analysis/spi`, `@NullMarked`), `ModularityTest` com `verify()` e `Documenter` gerando os diagramas em `docs/modules/`
 - [x] **T0.4** ArchUnit: controller não acessa repository; sem ciclos; `payment` e `analysis.spi` sem Spring/JPA; sufixos `*Controller`, `*Repository`, `*Detector`; entidades em `model`; injeção só por construtor; sem `System.out`

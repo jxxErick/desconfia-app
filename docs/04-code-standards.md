@@ -184,7 +184,7 @@ String label(PixKey key) {
 
 - Conventional commits com descrição curta em inglês: `feat: add boleto due date factor rollover`.
 - Neste projeto os commits vão **direto na `master`** (decisão do Erick em 01/12/2026): um commit por passo do [03-todo](03-todo.md), com push.
-- Repo **privado** (mensagens da família). Sem trailer de coautoria do Claude.
+- Repo **público** (decisão do Erick em 01/12/2026): nada confidencial é versionado. `.env`, backups, uploads, chaves e mensagens reais ficam no `.gitignore`; o corpus dos testes é sintético. Sem trailer de coautoria do Claude.
 - PR pequeno, com o que muda, como testar e print quando for tela.
 
 ## 9. Definition of Done
