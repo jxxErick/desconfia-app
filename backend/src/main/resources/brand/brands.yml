@@ -1,0 +1,244 @@
+# Official brands and agencies (RF42 initial load). Loaded into the "brand" table on start (missing names only,
+# so edits made by the guardian survive). Aliases are plain phrases, compared without accents and case.
+# "patterns" are regular expressions over the folded text, for names that are also common words (caixa, oi, claro...).
+# Official phones are left for the guardian to fill: a wrong "official" number would be worse than none.
+
+# --- Banks (bankCodes = COMPE codes from the Central Bank list) ---
+- name: Itaú
+  category: BANK
+  aliases: [itau, itau unibanco, itaucard, banco itau]
+  domains: [itau.com.br, itau.com, itaucard.com.br]
+  bankCodes: ["341"]
+- name: Bradesco
+  category: BANK
+  aliases: [bradesco, bradescard, banco bradesco]
+  domains: [bradesco.com.br, bradesco, bradescocartoes.com.br]
+  bankCodes: ["237"]
+- name: Banco do Brasil
+  category: BANK
+  aliases: [banco do brasil, bb cartoes, ourocard]
+  patterns: ["\\bbb ?:", "^bb\\b"]
+  domains: [bb.com.br]
+  bankCodes: ["001"]
+- name: Caixa
+  category: BANK
+  aliases: [caixa economica, caixa economica federal, caixa tem, banco caixa, fgts]
+  patterns: ["^caixa\\b", "\\bcaixa ?:", "\\bcaixa informa"]
+  domains: [caixa.gov.br, fgts.gov.br]
+  bankCodes: ["104"]
+- name: Santander
+  category: BANK
+  aliases: [santander, banco santander]
+  domains: [santander.com.br]
+  bankCodes: ["033"]
+- name: Nubank
+  category: BANK
+  aliases: [nubank, nu pagamentos, roxinho]
+  domains: [nubank.com.br]
+  bankCodes: ["260"]
+- name: Inter
+  category: BANK
+  aliases: [banco inter, conta inter, inter&co]
+  domains: [bancointer.com.br, inter.co]
+  bankCodes: ["077"]
+- name: C6 Bank
+  category: BANK
+  aliases: [c6 bank, c6bank, banco c6]
+  domains: [c6bank.com.br]
+  bankCodes: ["336"]
+- name: PicPay
+  category: BANK
+  aliases: [picpay]
+  domains: [picpay.com]
+  bankCodes: ["380"]
+- name: Mercado Pago
+  category: BANK
+  aliases: [mercado pago, mercadopago]
+  domains: [mercadopago.com.br, mercadopago.com]
+  bankCodes: ["323"]
+- name: PagBank
+  category: BANK
+  aliases: [pagbank, pagseguro]
+  domains: [pagbank.com.br, pagseguro.com.br]
+  bankCodes: ["290"]
+- name: Sicoob
+  category: BANK
+  aliases: [sicoob]
+  domains: [sicoob.com.br]
+  bankCodes: ["756"]
+- name: Sicredi
+  category: BANK
+  aliases: [sicredi]
+  domains: [sicredi.com.br]
+  bankCodes: ["748"]
+- name: BTG Pactual
+  category: BANK
+  aliases: [btg, btg pactual]
+  domains: [btgpactual.com]
+  bankCodes: ["208"]
+- name: Banco Safra
+  category: BANK
+  aliases: [banco safra, safra]
+  domains: [safra.com.br]
+  bankCodes: ["422"]
+- name: Banrisul
+  category: BANK
+  aliases: [banrisul]
+  domains: [banrisul.com.br]
+  bankCodes: ["041"]
+- name: Neon
+  category: BANK
+  aliases: [banco neon, conta neon]
+  domains: [neon.com.br]
+  bankCodes: ["536"]
+- name: Banco Original
+  category: BANK
+  aliases: [banco original]
+  domains: [original.com.br]
+  bankCodes: ["212"]
+- name: BRB
+  category: BANK
+  aliases: [brb, banco de brasilia]
+  domains: [brb.com.br]
+  bankCodes: ["070"]
+
+# --- Government ---
+- name: gov.br
+  category: GOVERNMENT
+  aliases: [gov.br, governo federal, gov br]
+  domains: [gov.br]
+- name: Receita Federal
+  category: GOVERNMENT
+  aliases: [receita federal, imposto de renda]
+  patterns: ["\\breceita\\b.{0,40}\\b(cpf|declaracao|imposto|irpf|malha|regulariz)"]
+  domains: [gov.br]
+- name: INSS
+  category: GOVERNMENT
+  aliases: [inss, meu inss, previdencia social, prova de vida]
+  domains: [gov.br]
+- name: Detran
+  category: GOVERNMENT
+  aliases: [detran, departamento de transito, cnh digital]
+  domains: [gov.br]
+- name: Banco Central
+  category: GOVERNMENT
+  aliases: [banco central, bacen, valores a receber]
+  domains: [bcb.gov.br, gov.br]
+- name: Polícia Federal
+  category: GOVERNMENT
+  aliases: [policia federal]
+  domains: [gov.br]
+- name: Ministério da Saúde
+  category: GOVERNMENT
+  aliases: [ministerio da saude, sus, conecte sus]
+  domains: [gov.br]
+- name: Prefeitura
+  category: GOVERNMENT
+  aliases: [prefeitura]
+  domains: [gov.br]
+
+# --- Services, delivery and credit ---
+- name: Correios
+  category: DELIVERY
+  aliases: [correios, sedex]
+  domains: [correios.com.br]
+- name: Serasa
+  category: SERVICE
+  aliases: [serasa, serasa experian, limpa nome]
+  domains: [serasa.com.br, serasaexperian.com.br]
+- name: WhatsApp
+  category: SERVICE
+  aliases: [whatsapp, whats app, zap]
+  domains: [whatsapp.com, whatsapp.net]
+- name: Instagram
+  category: SERVICE
+  aliases: [instagram]
+  domains: [instagram.com]
+- name: Netflix
+  category: SERVICE
+  aliases: [netflix]
+  domains: [netflix.com]
+- name: iFood
+  category: SERVICE
+  aliases: [ifood]
+  domains: [ifood.com.br]
+- name: Uber
+  category: SERVICE
+  aliases: [uber]
+  domains: [uber.com]
+
+# --- Stores ---
+- name: Mercado Livre
+  category: STORE
+  aliases: [mercado livre, mercadolivre]
+  domains: [mercadolivre.com.br, mercadolivre.com]
+- name: Amazon
+  category: STORE
+  aliases: [amazon]
+  domains: [amazon.com.br, amazon.com]
+- name: Shopee
+  category: STORE
+  aliases: [shopee]
+  domains: [shopee.com.br]
+- name: Magalu
+  category: STORE
+  aliases: [magalu, magazine luiza]
+  domains: [magazineluiza.com.br, magalu.com]
+- name: Americanas
+  category: STORE
+  aliases: [americanas, lojas americanas]
+  domains: [americanas.com.br]
+- name: Casas Bahia
+  category: STORE
+  aliases: [casas bahia]
+  domains: [casasbahia.com.br]
+- name: AliExpress
+  category: STORE
+  aliases: [aliexpress]
+  domains: [aliexpress.com]
+- name: Shein
+  category: STORE
+  aliases: [shein]
+  domains: [shein.com]
+- name: OLX
+  category: STORE
+  aliases: [olx]
+  domains: [olx.com.br]
+
+# --- Utilities and telecom ---
+- name: Enel
+  category: UTILITY
+  aliases: [enel]
+  domains: [enel.com.br]
+- name: CPFL
+  category: UTILITY
+  aliases: [cpfl]
+  domains: [cpfl.com.br]
+- name: Light
+  category: UTILITY
+  aliases: [light energia, conta da light]
+  domains: [light.com.br]
+- name: Cemig
+  category: UTILITY
+  aliases: [cemig]
+  domains: [cemig.com.br]
+- name: Sabesp
+  category: UTILITY
+  aliases: [sabesp]
+  domains: [sabesp.com.br]
+- name: Vivo
+  category: TELECOM
+  aliases: [operadora vivo, vivo fibra, conta vivo, vivo easy]
+  domains: [vivo.com.br]
+- name: Claro
+  category: TELECOM
+  aliases: [operadora claro, claro brasil, claro tv, claro flex]
+  domains: [claro.com.br]
+- name: TIM
+  category: TELECOM
+  aliases: [operadora tim, tim brasil, tim controle]
+  domains: [tim.com.br]
+- name: Oi
+  category: TELECOM
+  aliases: [operadora oi, oi fibra, oi celular]
+  domains: [oi.com.br]

@@ -43,7 +43,7 @@
 - [ ] **T2.2** `intake`: `PlainTextExtractor`; a tokenização (URL, telefone, e-mail, dígitos, valores, com spans) fica no `analysis.spi.Tokenizer` para os detectores e os testes de contrato usarem
 - [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
 - [ ] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, número novo, urgência, marca citada, dinheiro fácil, pedido de pagamento, número estrangeiro) **(RF08)**
-- [ ] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
+- [x] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
 - [ ] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
 - [ ] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
 - [ ] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
