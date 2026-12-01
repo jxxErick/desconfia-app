@@ -20,10 +20,28 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;
+  min-height: 48px;
 
   button {
     font-size: 1.05rem;
   }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.kind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-weight: 700;
 }

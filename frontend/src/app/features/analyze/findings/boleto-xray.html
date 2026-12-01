@@ -1,0 +1,100 @@
+<section class="xray card" aria-labelledby="boleto-title">
+  <header class="xray-header" [class.ok]="xray().valid" [class.bad]="!xray().valid">
+    <mat-icon aria-hidden="true">{{ xray().valid ? 'check_circle' : 'error' }}</mat-icon>
+    <div>
+      <h2 id="boleto-title">
+        {{
+          xray().valid ? 'Os dígitos verificadores batem' : 'Este boleto tem números que não batem'
+        }}
+      </h2>
+      @if (xray().valid) {
+        <p>
+          Os números são coerentes entre si, mas isso não prova que o boleto é verdadeiro: confira
+          se banco, valor e vencimento são os que você esperava.
+        </p>
+      } @else {
+        <p>
+          Um boleto verdadeiro sempre fecha a conta. Não pague: alguém pode ter mudado os números.
+        </p>
+      }
+    </div>
+  </header>
+
+  <div class="line" role="group" aria-label="Linha digitável separada por partes">
+    @for (piece of pieces(); track $index) {
+      <span
+        class="piece role-{{ piece.role }}"
+        [class.broken]="piece.broken"
+        [attr.title]="piece.label"
+      >
+        <span class="visually-hidden">{{ piece.label }}: </span>{{ piece.digits }}
+      </span>
+    }
+  </div>
+
+  <ul class="legend" aria-label="Legenda das cores">
+    @for (item of legend(); track item.role) {
+      <li><span class="swatch role-{{ item.role }}"></span>{{ item.label }}</li>
+    }
+  </ul>
+
+  <dl class="facts">
+    @if (isBankSlip()) {
+      <div>
+        <dt>Banco</dt>
+        <dd>
+          {{ xray().bankCode }} ·
+          {{ xray().bankName ?? 'banco não encontrado na lista do Banco Central' }}
+        </dd>
+      </div>
+      <div>
+        <dt>Vencimento</dt>
+        <dd [class.overdue]="xray().overdue">
+          @if (xray().dueDate; as dueDate) {
+            {{ dueDate | date: 'dd/MM/yyyy' }}
+            @if (xray().overdue) {
+              (vencido)
+            }
+          } @else {
+            Sem data de vencimento
+          }
+        </dd>
+      </div>
+    } @else {
+      <div>
+        <dt>Tipo de conta</dt>
+        <dd>{{ xray().utilitySegment }}</dd>
+      </div>
+      <div>
+        <dt>Valor na linha</dt>
+        <dd>{{ xray().valueKind }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Valor</dt>
+      <dd class="amount">
+        @if (xray().amount !== null) {
+          {{ xray().amount | currency: 'BRL' }}
+        } @else {
+          Você digita o valor na hora de pagar
+        }
+      </dd>
+    </div>
+  </dl>
+
+  @if (failing().length) {
+    <ul class="checks" aria-label="Dígitos que não batem">
+      @for (check of failing(); track check.label) {
+        <li>
+          <mat-icon aria-hidden="true">close</mat-icon>
+          {{ check.label }}: deveria ser {{ check.expected }}, está {{ check.found }}
+        </li>
+      }
+    </ul>
+  }
+
+  <p class="note muted">
+    O raio-X confere a matemática e o banco. Quem confirma o beneficiário é o app do seu banco, na
+    hora de pagar: confira o nome antes de confirmar.
+  </p>
+</section>

@@ -16,9 +16,39 @@
   ></textarea>
 
   <div class="actions">
-    <button mat-flat-button type="button" [disabled]="!content().trim()">
-      <mat-icon>policy</mat-icon>
-      Analisar
-    </button>
+    @if (kindLabel(); as label) {
+      <p class="kind-chip" role="status">
+        <mat-icon aria-hidden="true">{{ kindIcon() }}</mat-icon>
+        {{ label }}
+      </p>
+    }
+    <span class="spacer"></span>
+    @if (kind() === 'message' || kind() === 'link') {
+      <button mat-flat-button type="button">
+        <mat-icon>policy</mat-icon>
+        Analisar
+      </button>
+    }
   </div>
+
+  @switch (kind()) {
+    @case ('boleto') {
+      @if (boleto.hasValue()) {
+        <app-boleto-xray [xray]="boleto.value()" />
+      } @else if (boleto.error()) {
+        <p class="form-error" role="alert">{{ errorOf(boleto.error()) }}</p>
+      } @else {
+        <p class="muted" role="status">Lendo o boleto…</p>
+      }
+    }
+    @case ('pix') {
+      @if (pix.hasValue()) {
+        <app-pix-xray [xray]="pix.value()" />
+      } @else if (pix.error()) {
+        <p class="form-error" role="alert">{{ errorOf(pix.error()) }}</p>
+      } @else {
+        <p class="muted" role="status">Lendo o Pix…</p>
+      }
+    }
+  }
 </section>

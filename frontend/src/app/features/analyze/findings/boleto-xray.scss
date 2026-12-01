@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+
+  --role-bank: light-dark(#1d4ed8, #93c5fd);
+  --role-bank-bg: light-dark(#e0eaff, #1b2b4d);
+  --role-due: light-dark(#0f766e, #5eead4);
+  --role-due-bg: light-dark(#dcf5f1, #123a36);
+  --role-amount: light-dark(#b45309, #fbbf24);
+  --role-amount-bg: light-dark(#fdf0dc, #3d2c0f);
+  --role-check: light-dark(#7c3aed, #c4b5fd);
+  --role-check-bg: light-dark(#efe7ff, #2e2350);
+  --role-free: var(--app-muted);
+  --role-free-bg: var(--app-surface-2);
+}
+
+.xray-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+
+  &.ok {
+    background: var(--verdict-clear-bg);
+    color: var(--verdict-clear);
+  }
+
+  &.bad {
+    background: var(--verdict-scam-bg);
+    color: var(--verdict-scam);
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.piece {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+
+  &.broken {
+    border-color: var(--verdict-scam);
+    background: var(--verdict-scam-bg) !important;
+    color: var(--verdict-scam) !important;
+  }
+}
+
+.role-BANK,
+.role-PRODUCT,
+.role-SEGMENT,
+.role-VALUE_KIND,
+.role-CURRENCY {
+  background: var(--role-bank-bg);
+  color: var(--role-bank);
+}
+
+.role-DUE_FACTOR {
+  background: var(--role-due-bg);
+  color: var(--role-due);
+}
+
+.role-AMOUNT {
+  background: var(--role-amount-bg);
+  color: var(--role-amount);
+}
+
+.role-CHECK_DIGIT,
+.role-GENERAL_CHECK_DIGIT {
+  background: var(--role-check-bg);
+  color: var(--role-check);
+}
+
+.role-FREE_FIELD {
+  background: var(--role-free-bg);
+  color: var(--role-free);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.85rem;
+  color: var(--app-muted);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.85rem;
+    color: var(--app-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .amount {
+    font-size: 1.25rem;
+  }
+
+  .overdue {
+    color: var(--verdict-scam);
+  }
+}
+
+.checks {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  color: var(--verdict-scam);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+.note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,74 @@
+<section class="receipt card" aria-labelledby="pix-title">
+  <p class="eyebrow"><mat-icon aria-hidden="true">qr_code_2</mat-icon> Raio-X do Pix</p>
+  <h2 id="pix-title" class="who">
+    Você pagaria
+    <strong>
+      @if (xray().amount !== null) {
+        {{ xray().amount | currency: 'BRL' }}
+      } @else {
+        o valor que digitar
+      }
+    </strong>
+    para <strong>{{ receiver() }}</strong>
+    @if (xray().receiverCity) {
+      em <strong>{{ xray().receiverCity }}</strong>
+    }
+  </h2>
+
+  <div class="seal" [class.ok]="xray().crcValid" [class.bad]="!xray().crcValid">
+    <mat-icon aria-hidden="true">{{ xray().crcValid ? 'verified' : 'gpp_bad' }}</mat-icon>
+    {{ xray().crcValid ? 'Código íntegro: o CRC confere' : 'Código alterado: o CRC não confere' }}
+  </div>
+
+  <dl class="facts">
+    @if (xray().key) {
+      <div>
+        <dt>Chave Pix</dt>
+        <dd>
+          <span class="key">{{ xray().key }}</span>
+          <span class="muted">{{ xray().keyLabel ?? 'formato desconhecido' }}</span>
+          @if (xray().personalKey) {
+            <span class="tag">chave de pessoa física</span>
+          }
+        </dd>
+      </div>
+    }
+    @if (xray().dynamic) {
+      <div>
+        <dt>QR dinâmico</dt>
+        <dd>
+          O valor e o recebedor finais vêm de <span class="key">{{ xray().dynamicHost }}</span>
+        </dd>
+      </div>
+    }
+    @if (xray().description) {
+      <div>
+        <dt>Descrição</dt>
+        <dd>{{ xray().description }}</dd>
+      </div>
+    }
+    @if (xray().txid) {
+      <div>
+        <dt>Identificador</dt>
+        <dd class="key">{{ xray().txid }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (xray().problems.length) {
+    <ul class="problems" aria-label="Problemas encontrados">
+      @for (problem of xray().problems; track problem) {
+        <li><mat-icon aria-hidden="true">warning</mat-icon> {{ problem }}</li>
+      }
+    </ul>
+  }
+
+  <p class="note muted">
+    @if (trouble()) {
+      Não pague este Pix. Se for de uma loja ou empresa, peça outro código pelo site oficial.
+    } @else {
+      Antes de confirmar, o app do seu banco mostra o nome de quem recebe: ele precisa ser o mesmo
+      daqui.
+    }
+  </p>
+</section>
