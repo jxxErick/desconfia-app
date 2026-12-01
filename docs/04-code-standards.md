@@ -206,7 +206,7 @@ String label(PixKey key) {
 | PIT | Qualidade dos testes (mutação) | Sob demanda + CI semanal |
 | Error Prone + NullAway (S) | Bugs comuns e null-safety com JSpecify | Compilação |
 | Dependabot | Dependências | Semanal |
-| Testcontainers 2 · WireMock · GreenMail | Integrações reais e simuladas | Testes |
+| Testcontainers 2 · `HttpServer` do JDK · GreenMail | Integrações reais e simuladas | Testes |
 
 ## 11. Referências da pesquisa
 

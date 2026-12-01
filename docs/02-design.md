@@ -39,7 +39,7 @@ Setas pontilhadas: o módulo **implementa** uma interface do `analysis` (invers�
 | API docs | springdoc-openapi 3.2.1 | Contrato para o front |
 | IA | Claude Code CLI na imagem da API (mesmo esquema do financas-app) | Usa a assinatura, sem cobrar API à parte |
 | Frontend | **Angular 22.3** + Angular Material 3, PWA | Zoneless, OnPush e Signal Forms por padrão; mesma base dos outros apps |
-| Testes | JUnit, AssertJ, Mockito, **Testcontainers 2.0.5**, **ArchUnit 1.5.1**, jqwik, PIT, WireMock, GreenMail, Vitest, Playwright | Ver §16 |
+| Testes | JUnit, AssertJ, Mockito, **Testcontainers 2.0.5**, **ArchUnit 1.5.1**, jqwik, PIT, `HttpServer` do JDK (servidores falsos), GreenMail, Vitest, Playwright | Ver §16 |
 | Infra | Docker Compose `scam-radar`, nginx, porta **8050** | 8060 e 8070 já são do Provas e do Finanças |
 
 ## 3. Arquitetura: monólito modular, camadas simples por dentro
@@ -454,7 +454,7 @@ frontend/src/app/
 | Fatia | Controllers e repositórios com Postgres de verdade | `@WebMvcTest`, `@DataJpaTest` + Testcontainers |
 | Módulo | Fronteiras e eventos | `ApplicationModules.verify()`, `@ApplicationModuleTest` + `Scenario` |
 | Arquitetura | Controller não acessa repository; sem ciclos; `payment` e `analysis.spi` sem Spring/JPA; nomes | ArchUnit |
-| Integração externa | RDAP, Safe Browsing, Claude (fake), SMTP | WireMock, fakes, GreenMail |
+| Integração externa | RDAP, Safe Browsing, Claude (fake), SMTP | servidor falso com o `HttpServer` do JDK, fakes, GreenMail |
 | Corpus | Mensagens rotuladas (golpe/legítima) em `src/test/resources/corpus/`; relatório de precisão e recall; CI falha se o recall de golpe < 90% ou falso positivo > 10% | JUnit parametrizado |
 | Mutação | `payment` e `analysis.scoring` ≥ 80% | PIT |
 | Front | Componentes e stores; fluxos "colar → veredito" e "pedir ajuda → responder" | Vitest, Playwright |

@@ -51,17 +51,17 @@
 - [x] **T2.10** Flyway V3 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
 - [x] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**
 - [x] **T2.12** Front: Golpômetro, texto grifado, cards de sinal, `FindingHostComponent`, histórico **(RF11)**
-- [x] **T2.13** Corpus inicial (69 mensagens sintéticas, golpes e legítimas) + `CorpusBenchmarkTest` com relatório de precisão e recall (1ª medida: recall 95%, falso positivo 0%; os 2 que escapam dependem do link, Marco 3)
+- [x] **T2.13** Corpus inicial (69 mensagens sintéticas, golpes e legítimas) + `CorpusBenchmarkTest` com relatório de precisão e recall (1ª medida: recall 95%, falso positivo 0%; os 2 que escapavam dependiam do link e o Marco 3 pegou: recall 100%, falso positivo 0%)
 
 ## Marco 3 — Links
 *Pronto quando:* um link `itau-seguranca-app.com` registrado há 3 dias vira "Golpe provável: fala em nome do Itaú, mas o link não é do Itaú".
 
-- [ ] **T3.1** Extração e normalização de URL + domínio registrável pela Public Suffix List **(RF21)**
-- [ ] **T3.2** `DomainRegistry` por RDAP (registro.br + bootstrap da IANA), cache em `domain_info`, `@Retryable`/`@ConcurrencyLimit`, WireMock nos testes **(RF22)**
-- [ ] **T3.3** Detectores: domínio novo, imitação de marca (nome + Damerau-Levenshtein), punycode, encurtador, TLD de risco, IP, `http`, hospedagem gratuita, gov.br falso **(RF23, RF24)**
-- [ ] **T3.4** (S) `UrlReputation` com Google Safe Browsing (chave opcional) **(RF25)**
-- [ ] **T3.5** `LinkXrayComponent` (idade do domínio, "parece com itau.com.br")
-- [ ] **T3.6** Teste com servidor-armadilha garantindo que nenhuma URL do usuário recebe `GET` **(RF27)**
+- [x] **T3.1** Extração e normalização de URL + domínio registrável pela Public Suffix List (Guava); nome internacional vira punycode **(RF21)**
+- [x] **T3.2** `DomainRegistry` por RDAP (registro.br + bootstrap da IANA), cache de 7 dias em `domain_info`, `@Retryable`/`@ConcurrencyLimit`; nos testes um registro falso com o `HttpServer` do JDK no lugar do WireMock (sem dependência a mais) **(RF22)**
+- [x] **T3.3** Detectores: domínio novo, imitação de marca (nome + Damerau-Levenshtein), punycode, encurtador, TLD de risco, IP, `http`, hospedagem gratuita, gov.br falso **(RF23, RF24)**
+- [x] **T3.4** (S) `UrlReputation` com Google Safe Browsing (chave opcional) **(RF25)**
+- [x] **T3.5** `LinkXrayComponent` (barra de endereço com o final grifado, idade do domínio, "parece Nubank, mas não é" + site oficial)
+- [x] **T3.6** Teste com servidor-armadilha garantindo que nenhuma URL do usuário recebe `GET` **(RF27)**
 
 ## Marco 4 — Modo família + celular
 *Pronto quando:* no Android da mãe, ela compartilha a mensagem do WhatsApp, vê o veredito e toca "Perguntar pro Erick"; chega e-mail para você, você responde "É golpe" e ela vê a resposta.
