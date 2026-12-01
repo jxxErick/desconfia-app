@@ -60,3 +60,5 @@ scamradar:
   identity:
     # the phone stays signed in across restarts
     remember-me-days: 180
+    # true behind the HTTPS tunnel; false on plain http at home
+    secure-cookies: ${SECURE_COOKIES:false}
