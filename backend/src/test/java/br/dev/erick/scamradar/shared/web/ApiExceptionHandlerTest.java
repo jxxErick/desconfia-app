@@ -6,9 +6,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.dev.erick.scamradar.shared.BusinessException;
-import br.dev.erick.scamradar.shared.NotFoundException;
-import br.dev.erick.scamradar.shared.TooManyRequestsException;
+import br.dev.erick.scamradar.shared.exception.BusinessException;
+import br.dev.erick.scamradar.shared.exception.NotFoundException;
+import br.dev.erick.scamradar.shared.exception.TooManyRequestsException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;

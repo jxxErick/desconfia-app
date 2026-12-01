@@ -1,6 +1,6 @@
 package br.dev.erick.scamradar.identity.service;
 
-import br.dev.erick.scamradar.shared.TooManyRequestsException;
+import br.dev.erick.scamradar.shared.exception.TooManyRequestsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

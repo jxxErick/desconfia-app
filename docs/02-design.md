@@ -46,7 +46,7 @@ Setas pontilhadas: o módulo **implementa** uma interface do `analysis` (invers�
 
 **Decisão:** um único deploy, dividido em **módulos por funcionalidade**. Cada módulo é um pacote direto sob `br.dev.erick.scamradar`; o Spring Modulith trata cada um como módulo e um teste (`ApplicationModules.of(...).verify()`) quebra o build se alguém atravessar a fronteira.
 
-**Dentro do módulo:** as camadas de sempre (`controller → service → repository`, `model`, `dto`). Quando o módulo tem mais de um assunto (ex.: `payment` tem boleto e Pix), uma subpasta por assunto. **Não** usamos `domain/application/infrastructure` nem `ports/adapters` em todo lugar: interface só onde existe mais de uma implementação real ou uma borda externa (rede, IA, e-mail, OCR).
+**Dentro do módulo:** sempre as mesmas camadas, em pastas com o mesmo nome em todos os módulos: `controller/` → `service/` → `repository/`, mais `model/` (entidades e objetos de valor), `dto/` (entrada e saída da API) e `config/`. Quando precisa, entram `parser/` (texto → modelo, Java puro) e `detector/` (plug-ins do pipeline). O ArchUnit garante que controller não pula o service, que repository só é usado por service e que todo `@Service` termina em `Service`. **Não** usamos `domain/application/infrastructure` nem `ports/adapters`: interface só onde existe mais de uma implementação real ou uma borda externa (rede, IA, e-mail, OCR).
 
 | Módulo | Responsabilidade | Pode depender de |
 |---|---|---|
@@ -63,11 +63,16 @@ Setas pontilhadas: o módulo **implementa** uma interface do `analysis` (invers�
 | `education` | Biblioteca, quiz, anonimização de casos | `analysis`, `shared` |
 | `notification` | Canais de notificação (e-mail; depois push e Telegram) | `shared` |
 
-Como o Modulith enxerga: tipos na **raiz** do pacote do módulo são a API pública; subpacotes são internos. A exceção é `analysis/spi`, exposta como *named interface* para os detectores implementarem.
+Como o Modulith enxerga: tipos na **raiz** do pacote do módulo são a API pública (eventos e consultas para outros módulos); as camadas ficam nos subpacotes, internos. As exceções são `analysis/spi`, exposta como *named interface* para os detectores implementarem, e o `shared`, módulo **aberto** (qualquer módulo usa qualquer pacote dele).
 
 ```
 br.dev.erick.scamradar
 ├── ScamRadarApplication.java
+├── shared/                            módulo aberto
+│   ├── config/ · exception/ · security/ (CurrentUser) · service/ (SettingService, FileStorageService)
+│   ├── http/ (SafeHttpClient) · text/ (TextNormalizer) · web/ (Problem Details) · model/ · repository/
+├── identity/
+│   └── config/ · controller/ · service/ · model/ · repository/ · dto/
 ├── analysis/
 │   ├── package-info.java              @ApplicationModule(allowedDependencies = "shared") · @NullMarked
 │   ├── AnalysisCompleted.java         evento público
@@ -76,19 +81,19 @@ br.dev.erick.scamradar
 │   │   ├── SignalDetector.java · ContentExtractor.java · ExplanationWriter.java
 │   │   └── Evidence.java · Token.java · Span.java · Signal.java · Severity.java · Finding.java · ScamType.java
 │   ├── controller/   AnalysisController · AnalysisEventsController (SSE) · ShareTargetController
-│   ├── service/      AnalysisService · DetectorRunner · CombinationRuleEngine
-│   ├── scoring/      RiskScoringPolicy · NoisyOrScoringPolicy · VerdictBands
-│   ├── model/        Analysis · AnalysisSignal · AnalysisFinding · DetectorRun · Verdict
+│   ├── service/      AnalysisService · DetectorRunner · CombinationRuleService · NoisyOrScoringService
+│   ├── model/        Analysis · AnalysisSignal · AnalysisFinding · DetectorRun · Verdict · VerdictBands
 │   ├── repository/   AnalysisRepository
 │   └── dto/          AnalysisResponse · SignalResponse · CreateAnalysisRequest
 ├── payment/
 │   ├── package-info.java              allowedDependencies = {"analysis::spi", "brand", "shared"}
-│   ├── boleto/       BoletoLine · Barcode44 · CollectionSlip · DueDateFactor · CheckDigits · BoletoInspector
-│   ├── pix/          BrCode · TlvReader · Crc16 · PixKey (sealed) · PixInspector
-│   ├── bank/         BankDirectory · BcbParticipantsLoader
+│   ├── controller/   PaymentController
+│   ├── service/      BoletoService · PixService · BankService · BankListUpdater
+│   ├── model/        BankSlipLine · UtilityLine · Barcode · CheckDigits · DueDateFactor · BrCode · PixKey (sealed) · Crc16 · TaxIds · Bank
+│   ├── parser/       BoletoParser · BrCodeParser · TlvReader · ParticipantsCsv
+│   ├── dto/          InspectRequest · BoletoXray · PixXray
 │   ├── detector/     BoletoCheckDigitDetector · BoletoBankMismatchDetector · PixReceiverMismatchDetector · …
-│   ├── controller/   PaymentInspectController
-│   └── dto/
+│   └── config/       BankProperties
 └── … demais módulos no mesmo formato
 ```
 

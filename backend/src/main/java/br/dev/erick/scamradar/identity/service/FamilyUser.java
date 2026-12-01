@@ -1,8 +1,8 @@
 package br.dev.erick.scamradar.identity.service;
 
 import br.dev.erick.scamradar.identity.model.AppUser;
-import br.dev.erick.scamradar.shared.CurrentUser;
-import br.dev.erick.scamradar.shared.CurrentUserPrincipal;
+import br.dev.erick.scamradar.shared.security.CurrentUser;
+import br.dev.erick.scamradar.shared.security.CurrentUserPrincipal;
 import java.util.List;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;

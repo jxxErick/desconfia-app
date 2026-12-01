@@ -5,10 +5,20 @@
 |Spring components
 |_Services_
 
-* `b.d.e.s.s.SettingStore`
+* `b.d.e.s.s.service.FileStorageService`
+* `b.d.e.s.s.service.SettingService`
+
+_Repositories_
+
+* `b.d.e.s.s.repository.SettingRepository`
+
+_Configuration properties_
+
+* `b.d.e.s.s.config.FileProperties`
 
 _Others_
 
-* `b.d.e.s.s.FileStore`
-* `b.d.e.s.s.SafeHttpClient`
+* `b.d.e.s.s.http.SafeHttpClient`
+|Aggregate roots
+|* `b.d.e.s.s.model.Setting`
 |===

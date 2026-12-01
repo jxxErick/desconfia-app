@@ -27,13 +27,13 @@
 ## Marco 1 — Raio-X de boleto e Pix
 *Pronto quando:* colo uma linha digitável ou um Pix copia e cola e vejo banco, valor, vencimento, recebedor e DVs; mudar um dígito vira alerta vermelho.
 
-- [ ] **T1.1** `payment/boleto`: `BoletoLine` (47) ↔ `Barcode44`, `CheckDigits` (módulos 10 e 11), `DueDateFactor` (virada de 22/02/2025), `Money`, com boletos reais anonimizados nos testes **(RF15)**
-- [ ] **T1.2** Concessionária/tributo (48): segmento, identificador de valor (módulo 10 × 11), DV por bloco **(RF16)**
-- [ ] **T1.3** `payment/bank`: carga do `ParticipantesSTR.csv` do BCB (cópia no classpath + atualização semanal) **(RF15)**
-- [ ] **T1.4** `payment/pix`: `TlvReader` (aninhado), `Crc16` (CCITT-FALSE), `BrCode`, `PixKey` selado (CPF, CNPJ numérico e alfanumérico, telefone, e-mail, aleatória) **(RF19)**
+- [x] **T1.1** `payment/model`: `BankSlipLine` (47) ↔ `Barcode` (44), `CheckDigits` (módulos 10 e 11), `DueDateFactor` (virada de 22/02/2025), valores em `BigDecimal`, testes com linhas conferidas à mão **(RF15)**
+- [x] **T1.2** Concessionária/tributo (48): segmento, identificador de valor (módulo 10 × 11), DV por bloco **(RF16)**
+- [x] **T1.3** `BankService`: carga do `ParticipantesSTR.csv` do BCB (cópia no classpath + atualização semanal pelo `BankListUpdater`) **(RF15)**
+- [x] **T1.4** `payment/parser` + `model`: `TlvReader` (aninhado), `Crc16` (CCITT-FALSE), `BrCode`, `PixKey` selado (CPF, CNPJ numérico e alfanumérico, telefone, e-mail, aleatória) **(RF19)**
 - [ ] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito sempre falha; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
 - [ ] **T1.6** PIT em `payment` (meta ≥ 80%)
-- [ ] **T1.7** `POST /api/payment/boleto/inspect` e `POST /api/payment/pix/inspect`
+- [x] **T1.7** `POST /api/payment/boleto/inspect` e `POST /api/payment/pix/inspect`
 - [ ] **T1.8** Front: `BoletoXrayComponent` (linha em blocos coloridos), `PixXrayComponent` ("você pagaria R$ X para NOME em CIDADE"), detecção do tipo ao colar **(RF01 parte)**
 
 ## Marco 2 — Pipeline de análise + mensagens

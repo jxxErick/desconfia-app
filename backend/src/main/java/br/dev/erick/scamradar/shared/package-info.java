@@ -1,5 +1,10 @@
-/** Shared kernel: problem details, text normalization, clock, files and the SSRF-safe HTTP client. */
-@ApplicationModule(allowedDependencies = {})
+/**
+ * Shared kernel: problem details, exceptions, the current user, settings, files, text folding and the SSRF-safe HTTP
+ * client. Open module: every module may use any of its packages.
+ */
+@ApplicationModule(
+        type = ApplicationModule.Type.OPEN,
+        allowedDependencies = {})
 @NullMarked
 package br.dev.erick.scamradar.shared;
 

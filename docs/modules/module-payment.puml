@@ -25,6 +25,14 @@ skinparam {
     Shadowing: 0;
     MaximumWidth: 450;
   }
+  // Relationship
+  .Relationship-UmVsYXRpb25zaGlw {
+    LineThickness: 2;
+    LineStyle: 10-10;
+    LineColor: #444444;
+    FontColor: #444444;
+    FontSize: 24;
+  }
   // Desconfia
   .Boundary-RGVzY29uZmlh {
     BackgroundColor: #ffffff;
@@ -39,7 +47,10 @@ skinparam {
 </style>
 
 rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh>> {
+  component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
   component "==Payment\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Payment
 }
+
+Desconfia.Desconfia.Payment --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 
 @enduml

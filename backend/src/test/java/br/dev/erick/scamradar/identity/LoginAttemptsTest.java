@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.dev.erick.scamradar.identity.service.LoginAttempts;
-import br.dev.erick.scamradar.shared.TooManyRequestsException;
+import br.dev.erick.scamradar.shared.exception.TooManyRequestsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

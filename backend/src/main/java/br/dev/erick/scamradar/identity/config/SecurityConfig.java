@@ -1,7 +1,7 @@
 package br.dev.erick.scamradar.identity.config;
 
 import br.dev.erick.scamradar.identity.service.FamilyUserDetailsService;
-import br.dev.erick.scamradar.shared.SettingStore;
+import br.dev.erick.scamradar.shared.service.SettingService;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
@@ -77,7 +77,7 @@ class SecurityConfig {
 
     @Bean
     TokenBasedRememberMeServices rememberMeServices(
-            FamilyUserDetailsService users, SettingStore settings, IdentityProperties properties) {
+            FamilyUserDetailsService users, SettingService settings, IdentityProperties properties) {
         String key = settings.getOrCreate(REMEMBER_ME_KEY_SETTING, SecurityConfig::randomKey);
         var services = new TokenBasedRememberMeServices(key, users, RememberMeTokenAlgorithm.SHA256);
         services.setCookieName(REMEMBER_ME_COOKIE);

@@ -8,7 +8,7 @@
 ## 1. Arquitetura em uma página
 
 - **Monólito modular:** 1 módulo = 1 funcionalidade = 1 pacote direto sob `br.dev.erick.scamradar`.
-- **Dentro do módulo:** camadas simples (`controller → service → repository`, `model`, `dto`); subpasta por assunto só quando o módulo tiver mais de um (`payment/boleto`, `payment/pix`).
+- **Dentro do módulo:** sempre as mesmas pastas: `controller/ → service/ → repository/`, `model/`, `dto/`, `config/`; quando precisa, `parser/` (texto → modelo) e `detector/`. `@Service` termina em `Service`, `@RestController` em `Controller`, repositório em `Repository`; tudo checado pelo ArchUnit.
 - **Fronteiras verificadas no build:** Spring Modulith (`ApplicationModules.verify()`) + ArchUnit.
 - **Módulos conversam por:** (1) API pública (tipos na raiz do pacote do módulo), (2) SPI (`analysis::spi`), (3) eventos (`@ApplicationModuleListener`).
 - **Por que não hexagonal completa:** no customer-api ela ficou bagunçada. Ficamos com o ganho dela (bordas externas atrás de interfaces) sem a cerimônia (ports e adapters em todo lugar).

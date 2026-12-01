@@ -1,10 +1,10 @@
 package br.dev.erick.scamradar.shared.web;
 
-import br.dev.erick.scamradar.shared.BusinessException;
-import br.dev.erick.scamradar.shared.ConflictException;
-import br.dev.erick.scamradar.shared.ForbiddenException;
-import br.dev.erick.scamradar.shared.NotFoundException;
-import br.dev.erick.scamradar.shared.TooManyRequestsException;
+import br.dev.erick.scamradar.shared.exception.BusinessException;
+import br.dev.erick.scamradar.shared.exception.ConflictException;
+import br.dev.erick.scamradar.shared.exception.ForbiddenException;
+import br.dev.erick.scamradar.shared.exception.NotFoundException;
+import br.dev.erick.scamradar.shared.exception.TooManyRequestsException;
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;

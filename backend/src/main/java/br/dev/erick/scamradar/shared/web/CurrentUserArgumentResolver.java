@@ -1,7 +1,7 @@
 package br.dev.erick.scamradar.shared.web;
 
-import br.dev.erick.scamradar.shared.CurrentUser;
-import br.dev.erick.scamradar.shared.CurrentUserPrincipal;
+import br.dev.erick.scamradar.shared.security.CurrentUser;
+import br.dev.erick.scamradar.shared.security.CurrentUserPrincipal;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
