@@ -78,6 +78,11 @@
             <groupId>org.jspecify</groupId>
             <artifactId>jspecify</artifactId>
         </dependency>
+        <!-- YAML catalogs versioned with the code: text patterns, combination rules, brands, scam types -->
+        <dependency>
+            <groupId>tools.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
         <!-- SafeHttpClient: DNS answers are checked at connect time (anti-SSRF, docs/02-design.md §8) -->
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>

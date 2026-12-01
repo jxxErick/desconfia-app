@@ -31,7 +31,7 @@
 - [x] **T1.2** Concessionária/tributo (48): segmento, identificador de valor (módulo 10 × 11), DV por bloco **(RF16)**
 - [x] **T1.3** `BankService`: carga do `ParticipantesSTR.csv` do BCB (cópia no classpath + atualização semanal pelo `BankListUpdater`) **(RF15)**
 - [x] **T1.4** `payment/parser` + `model`: `TlvReader` (aninhado), `Crc16` (CCITT-FALSE), `BrCode`, `PixKey` selado (CPF, CNPJ numérico e alfanumérico, telefone, e-mail, aleatória) **(RF19)**
-- [x] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito sempre falha; CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
+- [x] **T1.5** Testes de propriedade (jqwik): boleto válido gerado sempre passa; trocar 1 dígito nos campos 1–3 sempre falha (no campo 5 o DV geral tem um ponto cego, documentado em teste); CRC pega qualquer troca de 1 caractere; `parse(format(x)) == x`
 - [x] **T1.6** PIT em `payment` (meta ≥ 80%; deu 95%, roda toda semana no CI)
 - [x] **T1.7** `POST /api/payment/boleto/inspect` e `POST /api/payment/pix/inspect`
 - [x] **T1.8** Front: `BoletoXrayComponent` (linha em blocos coloridos), `PixXrayComponent` ("você pagaria R$ X para NOME em CIDADE"), detecção do tipo ao colar **(RF01 parte)**
@@ -39,8 +39,8 @@
 ## Marco 2 — Pipeline de análise + mensagens
 *Pronto quando:* colo "Oi mãe, troquei de número… me faz um Pix?" e vejo o Golpômetro subir ao vivo até "Golpe provável", com os trechos grifados e o que fazer.
 
-- [ ] **T2.1** `analysis.spi` (records e interfaces) + `SignalDetectorContract`, o teste abstrato que todo detector herda **(RNF05)**
-- [ ] **T2.2** `intake`: `PlainTextExtractor` + tokenização (URL, telefone, e-mail, dígitos, valores) com spans
+- [x] **T2.1** `analysis.spi` (records e interfaces) + `SignalDetectorContract`, o teste abstrato que todo detector herda **(RNF05)**
+- [ ] **T2.2** `intake`: `PlainTextExtractor`; a tokenização (URL, telefone, e-mail, dígitos, valores, com spans) fica no `analysis.spi.Tokenizer` para os detectores e os testes de contrato usarem
 - [ ] **T2.3** `DetectorRunner`: paralelo em threads virtuais, timeout por detector, falha vira "não verificado" **(RF07)**
 - [ ] **T2.4** `message`: `message-patterns.yml` + detectores (código/senha, número novo, urgência, marca citada, dinheiro fácil, pedido de pagamento, número estrangeiro) **(RF08)**
 - [ ] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**

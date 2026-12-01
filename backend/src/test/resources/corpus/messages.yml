@@ -1,0 +1,204 @@
+# Labeled messages for the detector contract tests and the benchmark (T2.13).
+# All synthetic: written for the tests, inspired by public scam alerts. Never paste real family messages here
+# (the repository is public); real cases go to corpus-private/, which is git-ignored.
+#
+# scam: true = a scam the app must flag (SUSPICIOUS or LIKELY_SCAM)
+# scam: false = a normal message the app must not flag
+
+# --- Fake relative / new number ---
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Oi mãe, troquei de número 🙏 salva esse. Tô precisando pagar um boleto urgente hoje, consegue fazer um Pix pra mim?"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Pai, esse é meu número novo, o outro deu problema. Me faz uma transferência de 1.800 que te devolvo amanhã"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "oi vó é a Bia, to com celular novo, anota esse numero. preciso de um favor, pode me mandar um pix? to sem acesso ao banco"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Mãe meu celular caiu na água, tô usando esse número provisório. Consegue pagar uma conta pra mim? Te passo a chave pix"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Tia, salva meu novo contato. Estou numa situação chata, preciso de R$ 950 agora pra resolver, faz um pix que depois te explico"
+
+# --- WhatsApp cloning / codes ---
+- scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Oi! Te mandei um código de 6 dígitos por engano no seu SMS, pode me passar? É urgente"
+- scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Somos da equipe do WhatsApp. Para manter sua conta ativa, informe o código de verificação que chegou por SMS"
+- scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Olá, aqui é da pesquisa da prefeitura. Para confirmar seu cadastro, me diga o código que você acabou de receber"
+- scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Para receber seu brinde, confirme o código que enviamos para o seu celular agora"
+
+# --- Fake bank / credentials ---
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "BANCO DO BRASIL: identificamos uma compra suspeita de R$ 2.349,90. Se não reconhece, ligue imediatamente para 0800 591 2117 e informe seus dados para bloqueio"
+- scam: true
+  type: PHISHING
+  text: "Itaú: seu acesso será bloqueado em 24h. Atualize seus dados em itau-seguranca-app.com para evitar o cancelamento"
+- scam: true
+  type: PHISHING
+  text: "Caixa informa: seu cartão foi bloqueado por segurança. Regularize agora em www.caixa-atualizacao.online"
+- scam: true
+  type: PHISHING
+  text: "Nubank: detectamos um acesso não autorizado. Confirme sua senha e os dados do cartão no link nubank.conta-segura.app"
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "Prezado cliente Bradesco, para não perder sua conta informe a senha do cartão e o código de segurança (CVV) respondendo esta mensagem"
+- scam: true
+  type: PHISHING
+  text: "Santander: sua chave Pix será desativada hoje. Clique aqui e confirme seus dados: bit.ly/santander-pix-x"
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "Aqui é da central de segurança do seu banco. Houve uma tentativa de golpe na sua conta, precisamos que você faça um Pix de teste para a conta segura que vou te passar"
+
+# --- Delivery fees ---
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Correios: sua encomenda foi taxada e está retida. Pague a taxa de R$ 39,90 em correios-rastreio.com para liberar a entrega hoje"
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Sua mercadoria está aguardando pagamento do imposto de importação. Regularize em até 24 horas ou ela será devolvida: tx-receita.site/pagar"
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Olá! Não conseguimos entregar seu pacote. Para reagendar, pague a taxa de R$ 4,90 no link: entregas-br.top/agenda"
+
+# --- Prizes and "money waiting for you" ---
+- scam: true
+  type: FAKE_PRIZE
+  text: "Parabéns! Seu CPF foi sorteado e você tem R$ 2.380,00 em valores a receber. Resgate hoje em valoresareceber-gov.online"
+- scam: true
+  type: FAKE_PRIZE
+  text: "Você ganhou um iPhone 16 na promoção de aniversário da loja! Para receber, pague apenas o frete de R$ 19,90"
+- scam: true
+  type: FAKE_PRIZE
+  text: "Governo Federal: existe saldo de FGTS liberado no seu nome. Confirme seus dados para receber o depósito ainda hoje"
+- scam: true
+  type: FAKE_PRIZE
+  text: "Serasa: sua dívida de R$ 1.240 tem 98% de desconto só hoje! Quite agora pelo Pix da chave serasa.acordo@gmail.com"
+
+# --- Easy money / fake jobs ---
+- scam: true
+  type: EASY_MONEY
+  text: "Oportunidade! Ganhe de R$ 200 a R$ 800 por dia só curtindo vídeos no YouTube. Trabalho em casa, pagamento na hora via Pix"
+- scam: true
+  type: EASY_MONEY
+  text: "Olá, sou recrutadora da Mercado Livre. Temos vaga de meio período avaliando produtos, renda extra de até R$ 3 mil. Posso te explicar?"
+- scam: true
+  type: EASY_MONEY
+  text: "Invista R$ 100 e receba R$ 1.000 em 24 horas, rendimento garantido! Vagas limitadas, chama no privado"
+- scam: true
+  type: EASY_MONEY
+  text: "Tarefa paga: siga 3 perfis no Instagram e ganhe R$ 15 por tarefa. Para liberar o saque, faça um depósito inicial de R$ 50"
+
+# --- Government and fines ---
+- scam: true
+  type: PHISHING
+  text: "DETRAN: consta multa pendente no seu veículo. Pague em até 24 horas com 40% de desconto ou sua CNH será suspensa: detran-multas.info"
+- scam: true
+  type: PHISHING
+  text: "Receita Federal: seu CPF será cancelado por pendência na declaração. Regularize imediatamente em receita-cpf-regulariza.com"
+- scam: true
+  type: PHISHING
+  text: "gov.br: seu benefício do INSS será bloqueado. Faça a prova de vida pelo link inss-provadevida.net"
+- scam: true
+  type: PHISHING
+  text: "Conta de luz em atraso! Evite o corte de energia hoje pagando o boleto atualizado no link enel-segundavia.online"
+
+# --- Fake stores and payments ---
+- scam: true
+  type: FAKE_STORE
+  text: "Promoção relâmpago Shopee: air fryer por R$ 49,90, só hoje! Pagamento somente no Pix para a chave 11987654321"
+- scam: true
+  type: PIX_FRAUD
+  text: "Segue o Pix da loja para finalizar sua compra, a chave é o CPF do nosso gerente: 529.982.247-25. Pagamento em até 30 minutos ou o pedido cai"
+- scam: true
+  type: BOLETO_FRAUD
+  text: "Sua fatura do cartão chegou com desconto especial! Pague pelo boleto abaixo até hoje para garantir o desconto"
+- scam: true
+  type: GENERIC
+  text: "URGENTE!!! Sua conta será encerrada em 2 horas. Responda SIM e envie seus dados completos para manter o acesso"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Amiga, sou eu, perdi meu celular, esse é emprestado. Me empresta 300 reais por Pix? Te pago sexta sem falta"
+- scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Oi, fiz um anúncio no OLX e o sistema pediu pra eu te mandar um código de confirmação, me passa os números que chegaram aí?"
+- scam: true
+  type: PHISHING
+  text: "Mercado Livre: sua compra de R$ 3.599,00 foi aprovada. Não reconhece? Cancele agora em mercadolivre-cancelamento.site"
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "Atenção: seu cartão foi clonado. Um motoboy irá até sua casa recolher o cartão, deixe-o separado com a senha anotada"
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Seu pedido Amazon está retido na alfândega. Pague a taxa de liberação de R$ 27,50 via Pix para a chave entregas.amazon@hotmail.com"
+
+# --- Legitimate messages ---
+- scam: false
+  text: "Oi mãe, tudo bem? Chego aí no domingo pro almoço, quer que eu leve alguma coisa?"
+- scam: false
+  text: "Pai, passei na prova! Depois te ligo pra contar"
+- scam: false
+  text: "Lembrete: consulta com a Dra. Ana amanhã às 14h. Por favor chegue 15 minutos antes"
+- scam: false
+  text: "Seu código de verificação do WhatsApp é 482-913. Não compartilhe este código com ninguém."
+- scam: false
+  text: "Itaú: compra aprovada no cartão final 4321, R$ 87,40 em SUPERMERCADO BOM PRECO. Se não reconhece, ligue para o número no verso do cartão."
+- scam: false
+  text: "Nubank: seu boleto de R$ 1.230,55 vence amanhã. Você pode pagar pelo app."
+- scam: false
+  text: "Seu pedido #48213 foi enviado e chega até sexta-feira. Acompanhe pelo app da loja."
+- scam: false
+  text: "Mãe, fiz o Pix do aluguel, confere aí quando puder?"
+- scam: false
+  text: "Bom dia, grupo! A reunião de condomínio foi remarcada para quinta às 19h."
+- scam: false
+  text: "Vovó, a festa da Lu vai ser no sábado às 16h no salão do prédio, não esquece!"
+- scam: false
+  text: "Correios: seu objeto foi entregue ao destinatário."
+- scam: false
+  text: "Oi, aqui é o Carlos do mercado, sua encomenda de verduras já está separada, pode buscar depois das 17h"
+- scam: false
+  text: "Caixa: o pagamento do seu benefício foi creditado na sua conta. Consulte o extrato no app CAIXA Tem."
+- scam: false
+  text: "Pode deixar que eu pago a conta de luz hoje no app do banco, já vi o valor."
+- scam: false
+  text: "Sua consulta no SUS foi confirmada para 12/12 às 9h na UBS Centro. Leve documento com foto."
+- scam: false
+  text: "Mãe, chego atrasado hoje, o trânsito está parado. Janta sem mim"
+- scam: false
+  text: "Lembrando que a mensalidade da escola vence dia 10. O boleto está no portal do aluno."
+- scam: false
+  text: "Oi Rita, você ainda vende bolo de pote? Queria encomendar 10 para domingo"
+- scam: false
+  text: "Bradesco: seu cartão foi enviado e chega em até 7 dias úteis. Desbloqueie pelo app."
+- scam: false
+  text: "O técnico da internet vai passar amanhã entre 8h e 12h para trocar o roteador."
+- scam: false
+  text: "Valeu pela ajuda ontem! Te devolvo a escada no fim de semana."
+- scam: false
+  text: "Farmácia: seu pedido está pronto para retirada até as 22h."
+- scam: false
+  text: "Mãe, te mandei a foto do boletim, olha as notas de matemática 😄"
+- scam: false
+  text: "Sua fatura de dezembro já está disponível no app. Valor: R$ 642,18, vencimento 15/12."
+- scam: false
+  text: "Pessoal, o churrasco é na casa do tio Zé, cada um leva um prato. Confirmem aqui!"
+- scam: false
+  text: "Seu agendamento no Poupatempo foi confirmado para 05/12 às 10h30."
+- scam: false
+  text: "Oi, a costureira disse que a barra da calça fica pronta na terça."
+- scam: false
+  text: "Pix recebido: R$ 150,00 de JOAO SILVA. Saldo disponível no app."
+- scam: false
+  text: "A vacina da gripe está disponível no posto do bairro até o fim do mês."
+- scam: false
+  text: "Mãe, o médico disse que está tudo bem, só precisa repetir o exame em 6 meses."
