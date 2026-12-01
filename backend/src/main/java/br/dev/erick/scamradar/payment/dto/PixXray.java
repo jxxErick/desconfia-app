@@ -1,5 +1,6 @@
 package br.dev.erick.scamradar.payment.dto;
 
+import br.dev.erick.scamradar.analysis.spi.Finding;
 import java.math.BigDecimal;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -29,4 +30,13 @@ public record PixXray(
         boolean dynamic,
         @Nullable String dynamicHost,
         boolean singleUse,
-        List<String> problems) {}
+        List<String> problems)
+        implements Finding {
+
+    public static final String KIND = "PIX";
+
+    @Override
+    public String kind() {
+        return KIND;
+    }
+}

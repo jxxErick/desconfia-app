@@ -35,10 +35,12 @@ class ArchitectureTest {
             .definedBy("..repository..")
             .layer("Config")
             .definedBy("..config..")
+            .layer("Detector")
+            .definedBy("..detector..")
             .whereLayer("Controller")
             .mayNotBeAccessedByAnyLayer()
             .whereLayer("Service")
-            .mayOnlyBeAccessedByLayers("Controller", "Service", "Config")
+            .mayOnlyBeAccessedByLayers("Controller", "Service", "Config", "Detector")
             .whereLayer("Repository")
             .mayOnlyBeAccessedByLayers("Service");
 

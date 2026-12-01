@@ -1,5 +1,6 @@
 package br.dev.erick.scamradar.payment.dto;
 
+import br.dev.erick.scamradar.analysis.spi.Finding;
 import br.dev.erick.scamradar.payment.model.DigitCheck;
 import br.dev.erick.scamradar.payment.model.Segment;
 import br.dev.erick.scamradar.payment.model.SlipKind;
@@ -34,4 +35,13 @@ public record BoletoXray(
         @Nullable LocalDate dueDate,
         boolean overdue,
         List<DigitCheck> checks,
-        boolean valid) {}
+        boolean valid)
+        implements Finding {
+
+    public static final String KIND = "BOLETO";
+
+    @Override
+    public String kind() {
+        return KIND;
+    }
+}

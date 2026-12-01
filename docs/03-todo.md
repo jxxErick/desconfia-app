@@ -46,7 +46,7 @@
 - [x] **T2.5** `brand`: tabela + carga inicial (bancos, gov.br, Receita, Detran, INSS, Correios, varejo, concessionárias) **(RF42 parte)**
 - [x] **T2.6** `combination-rules.yml` + `CombinationRuleEngine` **(RF09)**
 - [x] **T2.7** `NoisyOrScoringPolicy` + `VerdictBands` + propriedade "sinal novo nunca baixa o score" **(RF10)**
-- [ ] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
+- [x] **T2.8** Detectores de boleto e Pix plugados no pipeline (DV, banco, valor, recebedor, chave pessoal, CRC) **(RF17, RF20)**
 - [x] **T2.9** `TemplateExplanationWriter` + "o que fazer" por tipo de golpe **(RF12)**
 - [x] **T2.10** Flyway V3 (`analysis`, `analysis_signal`, `analysis_finding`, `detector_run`), histórico e apagar **(RF14)**
 - [x] **T2.11** SSE `GET /api/analyses/{id}/events` **(RF13)**

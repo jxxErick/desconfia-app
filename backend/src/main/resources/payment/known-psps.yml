@@ -1,0 +1,19 @@
+# Payment gateways that host dynamic Pix codes (PIX_UNKNOWN_PSP_URL). Official bank domains come from the brand
+# catalog; add here the gateways stores use. A host matches its domain and any subdomain.
+- stone.com.br
+- cielo.com.br
+- getnet.com.br
+- userede.com.br
+- efipay.com.br
+- gerencianet.com.br
+- asaas.com
+- pagar.me
+- pagseguro.com.br
+- pagbank.com.br
+- mercadopago.com
+- mercadopago.com.br
+- picpay.com
+- iugu.com
+- juno.com.br
+- celcoin.com.br
+- bcb.gov.br
