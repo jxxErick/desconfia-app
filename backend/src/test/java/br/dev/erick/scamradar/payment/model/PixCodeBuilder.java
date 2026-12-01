@@ -15,6 +15,7 @@ public final class PixCodeBuilder {
     private String name = "Fulano de Tal";
     private String city = "BRASILIA";
     private String txid = "***";
+    private String currency = "986";
     private boolean singleUse;
 
     private PixCodeBuilder() {}
@@ -47,6 +48,11 @@ public final class PixCodeBuilder {
         return this;
     }
 
+    public PixCodeBuilder currency(String code) {
+        this.currency = code;
+        return this;
+    }
+
     public PixCodeBuilder txid(String txid) {
         this.txid = txid;
         return this;
@@ -66,7 +72,7 @@ public final class PixCodeBuilder {
         }
         payload.append(item("26", account.toString()))
                 .append(item("52", "0000"))
-                .append(item("53", "986"));
+                .append(item("53", currency));
         if (amount != null) {
             payload.append(item("54", amount));
         }

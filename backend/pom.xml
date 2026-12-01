@@ -27,6 +27,8 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <pitest.version>1.30.2</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
         <!-- filled by JaCoCo; empty when it is skipped -->
         <argLine/>
     </properties>
@@ -279,6 +281,45 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+
+            <!-- Mutation testing on demand: mvn test-compile org.pitest:pitest-maven:mutationCoverage (T1.6) -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <targetClasses>
+                        <param>br.dev.erick.scamradar.payment.model.*</param>
+                        <param>br.dev.erick.scamradar.payment.parser.*</param>
+                        <param>br.dev.erick.scamradar.payment.service.*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>br.dev.erick.scamradar.payment.model.*</param>
+                        <param>br.dev.erick.scamradar.payment.parser.*</param>
+                        <param>br.dev.erick.scamradar.payment.service.*</param>
+                    </targetTests>
+                    <excludedClasses>
+                        <param>br.dev.erick.scamradar.payment.service.BankListUpdater</param>
+                    </excludedClasses>
+                    <mutationThreshold>80</mutationThreshold>
+                    <threads>4</threads>
+                    <timestampedReports>false</timestampedReports>
+                    <outputFormats>
+                        <param>HTML</param>
+                        <param>XML</param>
+                    </outputFormats>
+                    <jvmArgs>
+                        <jvmArg>-XX:+EnableDynamicAgentLoading</jvmArg>
+                    </jvmArgs>
+                </configuration>
             </plugin>
         </plugins>
     </build>
