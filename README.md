@@ -2,7 +2,7 @@
 
 > Raio-X de golpes para a família. Cole (ou compartilhe do WhatsApp) a mensagem, o boleto, o Pix ou o print: o Desconfia mostra **o que é suspeito, por quê e o que fazer**, e chama o guardião quando alguém da família fica na dúvida.
 
-**Status:** em construção (01/12/2026). Prontos: Marco 0 (login, casca, Docker e CI), Marco 1 (raio-X de boleto e Pix), Marco 2 (pipeline de detectores, Golpômetro, mensagem grifada, resultado ao vivo e histórico) e Marco 3 (raio-X de link: idade do site por RDAP, imitação de marca, encurtador, IP, gov falso e Safe Browsing opcional, sem nunca abrir o link). Seguindo os marcos do [03-todo](docs/03-todo.md).
+**Status:** em construção (02/12/2026). Prontos: Marco 0 (login, casca, Docker e CI), Marco 1 (raio-X de boleto e Pix), Marco 2 (pipeline de detectores, Golpômetro, mensagem grifada, resultado ao vivo e histórico), Marco 3 (raio-X de link: idade do site por RDAP, imitação de marca, encurtador, IP, gov falso e Safe Browsing opcional, sem nunca abrir o link) e Marco 4 (família: convites, "Perguntar pro guardião", pedido automático quando suspeito, respostas de um toque, avisos por e-mail, letra grande e alto contraste, app instalável que recebe o compartilhamento do Android; falta o teste num celular de verdade). Seguindo os marcos do [03-todo](docs/03-todo.md).
 
 | Documento | Conteúdo |
 |---|---|

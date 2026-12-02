@@ -66,14 +66,14 @@
 ## Marco 4 — Modo família + celular
 *Pronto quando:* no Android da mãe, ela compartilha a mensagem do WhatsApp, vê o veredito e toca "Perguntar pro Erick"; chega e-mail para você, você responde "É golpe" e ela vê a resposta.
 
-- [ ] **T4.1** Convites de uso único (hash SHA-256, 7 dias) e papel `PROTECTED` **(RF31)**
-- [ ] **T4.2** `family`: pedido de ajuda manual e automático (≥ Suspeito, configurável) **(RF32)**
-- [ ] **T4.3** Caixa do guardião com respostas rápidas + nota; resposta visível para o protegido **(RF33)**
-- [ ] **T4.4** `notification`: `NotificationChannel` + `EmailChannel` (GreenMail nos testes), acionados por `@ApplicationModuleListener` **(RF34)**
-- [ ] **T4.5** Registro de publicação de eventos do Modulith (entrega garantida, reenvio ao reiniciar) **(RNF07)**
-- [ ] **T4.6** PWA: manifest, service worker, instalação, `share_target` → `/api/share-target` (spike do cookie de sessão) **(RF04)**
-- [ ] **T4.7** Túnel HTTPS conforme a decisão de hospedagem + teste num Android de verdade
-- [ ] **T4.8** Acessibilidade: letra grande, alto contraste, "Ouvir explicação" **(RF40, RNF03)**
+- [x] **T4.1** Convites de uso único (hash SHA-256, 7 dias) e papel `PROTECTED`; link para copiar ou mandar pelo WhatsApp **(RF31)**
+- [x] **T4.2** `family`: pedido de ajuda manual e automático (≥ Suspeito, configurável) **(RF32)**
+- [x] **T4.3** Caixa do guardião com respostas rápidas + nota; resposta visível para o protegido **(RF33)**
+- [x] **T4.4** `notification`: `NotificationChannel` + `EmailChannel` (GreenMail nos testes), acionados por `@ApplicationModuleListener` **(RF34)**
+- [x] **T4.5** Registro de publicação de eventos do Modulith (entrega garantida, reenvio ao reiniciar) **(RNF07)**
+- [x] **T4.6** PWA: manifest, service worker, ícones, `share_target` por GET para `/compartilhar` (sem exceção de CSRF nem spike do cookie; arquivos compartilhados no Marco 5) **(RF04)**
+- [ ] **T4.7** Túnel HTTPS conforme a decisão de hospedagem + teste num Android de verdade (**fica com o Erick**: o navegador embutido usado nos testes não registra service worker, então a instalação e o compartilhamento precisam do celular)
+- [x] **T4.8** Acessibilidade: letra grande, alto contraste, "Ouvir explicação" **(RF40, RNF03)**
 
 ## Marco 5 — Arquivos: print, PDF e QR
 *Pronto quando:* mando o PDF de um boleto adulterado (linha ≠ código de barras) e recebo CRÍTICO; mando o print de um QR e vejo quem recebe.

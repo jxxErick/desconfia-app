@@ -374,10 +374,11 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/analyses/{id}/events` | SSE: `signal`, `verdict`, `explanation`, `done` |
 | `GET /api/analyses/{id}` · `DELETE /api/analyses/{id}` | Resultado completo · apagar |
 | `GET /api/analyses?cursor=` | Histórico (paginação por cursor) |
-| `POST /api/share-target` | Recebe o compartilhamento do Android → `303` para `/resultado/{id}` |
+| `GET /compartilhar?title=&text=&url=` (rota do Angular) | Recebe o compartilhamento do Android: a página cria a análise pela API e vai para `/resultado/{id}`. Fotos e PDFs compartilhados entram no Marco 5 |
 | `POST /api/payment/boleto/inspect` · `POST /api/payment/pix/inspect` | Raio-X instantâneo enquanto cola |
-| `POST /api/analyses/{id}/help-requests` | Pedir ajuda |
-| `GET /api/help-requests?status=` · `POST /api/help-requests/{id}/answer` | Caixa do guardião |
+| `POST /api/analyses/{id}/help-requests` · `GET /api/analyses/{id}/help-request` | Pedir ajuda · o pedido daquela análise (204 se não houver) |
+| `GET /api/help-requests?status=` · `GET /api/help-requests/open-count` · `POST /api/help-requests/{id}/answer` | Caixa do guardião (e as respostas do protegido) |
+| `PUT /api/me/preferences` | Letra grande, alto contraste e avisos por e-mail de cada membro |
 | `GET /api/library/scam-types` · `GET /api/quiz/next` · `POST /api/quiz/{cardId}/answers` | Educação |
 | `GET /api/dashboard?months=` | Painel |
 | `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
@@ -426,7 +427,7 @@ frontend/src/app/
 - `SwipeDeckComponent`: cartas com arrastar (pointer events) e botões/teclado como alternativa.
 - `SpeakButtonComponent`: `speechSynthesis` com voz pt-BR.
 
-**PWA:** `@angular/pwa` + `manifest.webmanifest` com `share_target` (`POST` multipart para `/api/share-target`, campos `title`, `text`, `url`, `files`). Funciona no Chrome do Android com o app instalado; iPhone não suporta. Se o servidor estiver fora, o service worker mostra "o Desconfia está fora do ar, mande um print para o Erick".
+**PWA:** `@angular/service-worker` + `manifest.webmanifest` com `share_target` por **GET** para `/compartilhar` (campos `title`, `text`, `url`): a navegação `GET` leva o cookie de sessão (`SameSite=Lax`) e não precisa de exceção de CSRF; a página tira o texto da barra de endereço na hora e o nginx não registra essa rota no log. Fotos e PDFs (que pedem `POST` multipart) ficam para o Marco 5. O service worker guarda só o app, nunca respostas da API. Ícones gerados por `frontend/scripts/make-icons.mjs`. Funciona no Chrome do Android com o app instalado; iPhone não tem share target.
 
 **Identidade visual:** fonte **Atkinson Hyperlegible** (feita para baixa visão), alvos de toque grandes, verde "nenhum sinal", âmbar "suspeito", vermelho "golpe provável", azul do guardião; tema claro e escuro; modo "letra grande" por usuário.
 
@@ -440,7 +441,8 @@ frontend/src/app/
 ## 15. Segurança e privacidade
 
 - Sessão por cookie `HttpOnly`/`Secure`/`SameSite=Lax`, CSRF, limite de tentativas de login (padrão do cartao-app).
-- O `POST /api/share-target` é uma navegação iniciada pelo sistema e não traz token CSRF: aceita só multipart, exige sessão, tem limites de tamanho e não altera nada além de criar a análise. **Spike no Marco 4** para confirmar o comportamento do cookie.
+- O compartilhamento de texto é um `GET /compartilhar` atendido pelo Angular: a análise é criada pela API normal, com CSRF. O texto passa pela URL só até a página abrir (sai da barra na hora e fica fora do log do nginx). Arquivos compartilhados (Marco 5) vão precisar de `POST`.
+- **Cabeçalhos de segurança** (CSP, X-Frame-Options...) num arquivo só, incluído em todo `location` do nginx que define cabeçalhos próprios: o nginx descarta os herdados nesse caso.
 - **Autorização no serviço**, não só na rota: protegido só enxerga o que é dele; guardião enxerga a família.
 - **Anti-SSRF:** `SafeHttpClient` (§8). Os servidores RDAP e o Safe Browsing são endereços fixos ou vindos do bootstrap oficial da IANA.
 - **Uploads:** tipo conferido pelos bytes (assinatura do arquivo), tamanho máximo, nome gerado (uuid), fora da pasta pública, PDF com no máximo 5 páginas.
