@@ -1,0 +1,70 @@
+@if (notifying()) {
+  <section class="card help-card" role="status">
+    <h2><mat-icon aria-hidden="true">outgoing_mail</mat-icon> Avisando {{ whoAnswers() }}…</h2>
+  </section>
+} @else if (loaded()) {
+  @if (guardian()) {
+    @if (request(); as request) {
+      <section class="card help-card" aria-labelledby="help-title">
+        <h2 id="help-title">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          {{ request.requesterName }} pediu sua ajuda
+          @if (request.automatic) {
+            <span class="tag">automático</span>
+          }
+        </h2>
+        @if (request.note; as note) {
+          <p class="asked-note">“{{ note }}”</p>
+        }
+        @if (request.status === 'ANSWERED' && !changing()) {
+          <app-help-answer-view [request]="request" />
+          <button mat-button type="button" (click)="changing.set(true)">Mudar a resposta</button>
+        } @else {
+          <app-help-answer [request]="request" (answered)="answered($event)" />
+        }
+      </section>
+    }
+  } @else {
+    <section class="card help-card" aria-labelledby="help-title">
+      @if (request(); as request) {
+        @if (request.status === 'ANSWERED') {
+          <app-help-answer-view [request]="request" />
+        } @else {
+          <h2 id="help-title">
+            <mat-icon aria-hidden="true">mark_email_read</mat-icon> Pedido enviado
+          </h2>
+          <p>
+            {{ whoAnswers() }} vai responder aqui mesmo. Enquanto isso, não pague nada e não passe
+            códigos.
+          </p>
+        }
+      } @else {
+        <h2 id="help-title">
+          <mat-icon aria-hidden="true">support_agent</mat-icon> Ficou na dúvida?
+        </h2>
+        <label class="note-label" for="ask-note">Recado (opcional)</label>
+        <textarea
+          id="ask-note"
+          rows="2"
+          maxlength="500"
+          placeholder="Ex.: Chegou agora, é verdade?"
+          [value]="note()"
+          (input)="onNote($event)"
+        ></textarea>
+        <button
+          mat-flat-button
+          type="button"
+          class="ask-button"
+          [disabled]="asking()"
+          (click)="ask()"
+        >
+          <mat-icon aria-hidden="true">pan_tool</mat-icon>
+          {{ asking() ? 'Enviando…' : askLabel() }}
+        </button>
+      }
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+}

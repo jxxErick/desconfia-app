@@ -1,0 +1,45 @@
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.card + .card {
+  margin-top: var(--app-gap);
+}
+
+.email-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  mat-form-field {
+    flex: 1 1 240px;
+  }
+}
+
+.status {
+  min-height: 1.5em;
+}
+
+.logout {
+  margin-top: 0.5rem;
+}

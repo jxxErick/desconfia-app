@@ -8,6 +8,7 @@ import { messageOf } from '../../core/api/problem';
 import { GolpometerComponent } from '../../shared/ui/golpometer';
 import { Highlight, HighlightedTextComponent } from '../../shared/ui/highlighted-text';
 import { SpeakButtonComponent } from '../../shared/ui/speak-button';
+import { HelpPanelComponent } from '../family/help-panel';
 import { AnalysisApi } from './analysis.api';
 import { AnalysisView, SEVERITY_LABELS, SEVERITY_ORDER, SignalView } from './analysis.models';
 import { FindingHostComponent } from './findings/finding-host';
@@ -24,6 +25,7 @@ import { FindingHostComponent } from './findings/finding-host';
     HighlightedTextComponent,
     SpeakButtonComponent,
     FindingHostComponent,
+    HelpPanelComponent,
   ],
   templateUrl: './result.page.html',
   styleUrl: './result.page.scss',

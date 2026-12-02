@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { guestGuard, setupGuard, signedInGuard } from './core/auth/auth.guards';
+import { guardianGuard, guestGuard, setupGuard, signedInGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -14,6 +14,12 @@ export const routes: Routes = [
     canActivate: [setupGuard],
     title: 'Primeiro acesso · Desconfia',
     loadComponent: () => import('./features/auth/setup.page').then((m) => m.SetupPage),
+  },
+  {
+    // the invite link sent by the guardian (RF31); the page itself knows who is signed in
+    path: 'convite/:token',
+    title: 'Convite · Desconfia',
+    loadComponent: () => import('./features/auth/invite.page').then((m) => m.InvitePage),
   },
   {
     path: '',
@@ -35,6 +41,30 @@ export const routes: Routes = [
         path: 'historico',
         title: 'Histórico · Desconfia',
         loadComponent: () => import('./features/history/history.page').then((m) => m.HistoryPage),
+      },
+      {
+        path: 'ajuda',
+        canActivate: [guardianGuard],
+        title: 'Pedidos de ajuda · Desconfia',
+        loadComponent: () =>
+          import('./features/family/help-inbox.page').then((m) => m.HelpInboxPage),
+      },
+      {
+        path: 'respostas',
+        title: 'Respostas · Desconfia',
+        loadComponent: () =>
+          import('./features/family/my-answers.page').then((m) => m.MyAnswersPage),
+      },
+      {
+        path: 'familia',
+        canActivate: [guardianGuard],
+        title: 'Família · Desconfia',
+        loadComponent: () => import('./features/family/members.page').then((m) => m.MembersPage),
+      },
+      {
+        path: 'conta',
+        title: 'Conta · Desconfia',
+        loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
       },
     ],
   },

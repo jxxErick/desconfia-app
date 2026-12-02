@@ -43,7 +43,9 @@ const MEMBER = {
   role: 'PROTECTED' as const,
   autoHelp: true,
   largeText: true,
+  highContrast: false,
   notifyByEmail: false,
+  guardianName: 'Erick',
 };
 
 describe('signedInGuard', () => {

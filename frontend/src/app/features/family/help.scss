@@ -1,0 +1,138 @@
+// Shared by the help panel, the guardian's inbox and "my answers".
+
+:host {
+  display: block;
+}
+
+.help-card {
+  margin-top: var(--app-gap);
+  border-color: var(--app-primary);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+  }
+}
+
+.note-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  resize: vertical;
+  margin-bottom: 0.75rem;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// Big, colored, one tap each: the guardian answers from the phone in a second
+.answer {
+  min-height: 52px;
+  font-size: 1rem;
+  flex: 1 1 140px;
+
+  &.answer-SCAM {
+    --mat-button-filled-container-color: var(--verdict-scam);
+  }
+
+  &.answer-SAFE {
+    --mat-button-filled-container-color: var(--verdict-clear);
+  }
+
+  &.answer-CALL_ME {
+    --mat-button-filled-container-color: var(--app-primary);
+  }
+}
+
+.ask-button {
+  min-height: 56px;
+  font-size: 1.05rem;
+  width: 100%;
+}
+
+.asked-note {
+  font-style: italic;
+  margin: 0 0 0.75rem;
+}
+
+.tag {
+  background: var(--app-surface-2);
+  color: var(--app-muted);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.answer-view {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+
+  mat-icon {
+    flex: none;
+    font-size: 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .who {
+    font-weight: 700;
+  }
+
+  .what {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .note {
+    margin-top: 0.35rem;
+    font-style: italic;
+  }
+
+  .when {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  &.answer-SCAM {
+    background: var(--verdict-scam-bg);
+    color: var(--verdict-scam);
+  }
+
+  &.answer-SAFE {
+    background: var(--verdict-clear-bg);
+    color: var(--verdict-clear);
+  }
+
+  &.answer-CALL_ME {
+    background: var(--app-surface-2);
+    color: var(--app-primary);
+  }
+}

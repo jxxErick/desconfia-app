@@ -39,3 +39,15 @@ mat-form-field {
 button[type='submit'] {
   margin-top: 0.5rem;
 }
+
+// The invite page has a form inside the card
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.welcome {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}

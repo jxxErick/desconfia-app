@@ -3,6 +3,21 @@
 export type Severity = 'INFO' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type Verdict = 'NO_SIGNS' | 'SUSPICIOUS' | 'LIKELY_SCAM' | 'INCONCLUSIVE';
 export type AnalysisStatus = 'RUNNING' | 'DONE' | 'FAILED';
+export type VerdictTone = 'scam' | 'suspicious' | 'clear' | 'unknown';
+
+/** The color family of a verdict: the global tone-* classes. */
+export function verdictTone(verdict: Verdict | null): VerdictTone {
+  switch (verdict) {
+    case 'LIKELY_SCAM':
+      return 'scam';
+    case 'SUSPICIOUS':
+      return 'suspicious';
+    case 'NO_SIGNS':
+      return 'clear';
+    default:
+      return 'unknown';
+  }
+}
 
 export interface SignalView {
   code: string;

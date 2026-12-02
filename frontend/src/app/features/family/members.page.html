@@ -1,0 +1,107 @@
+<section class="page">
+  <h1>Família</h1>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="invite-title">
+    <h2 id="invite-title">Convidar alguém</h2>
+    <form class="invite-form" (submit)="createInvite($event)" novalidate>
+      <mat-form-field>
+        <mat-label>Nome (como você chama a pessoa)</mat-label>
+        <input matInput maxlength="80" [value]="name()" (input)="onName($event)" />
+      </mat-form-field>
+      <div class="role-choice" role="radiogroup" aria-label="Papel">
+        <label>
+          <input
+            type="radio"
+            name="role"
+            [checked]="role() === 'PROTECTED'"
+            (change)="role.set('PROTECTED')"
+          />
+          Protegido: manda mensagens para conferir e pede ajuda
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="role"
+            [checked]="role() === 'GUARDIAN'"
+            (change)="role.set('GUARDIAN')"
+          />
+          Guardião: responde os pedidos, como você
+        </label>
+      </div>
+      <button mat-flat-button type="submit" [disabled]="creating()">
+        <mat-icon aria-hidden="true">person_add</mat-icon>
+        {{ creating() ? 'Criando…' : 'Criar convite' }}
+      </button>
+    </form>
+
+    @if (created(); as invite) {
+      <div class="invite-link" role="status">
+        <p>
+          Convite de <strong>{{ invite.name }}</strong> pronto. Mande o link só para essa pessoa:
+          ele funciona uma vez, até {{ invite.expiresAt | date: 'dd/MM' }}.
+        </p>
+        <code>{{ link() }}</code>
+        <div class="link-actions">
+          <button mat-stroked-button type="button" (click)="copy()">
+            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            {{ copied() ? 'Copiado!' : 'Copiar link' }}
+          </button>
+          <a mat-flat-button [href]="whatsApp()" target="_blank" rel="noopener noreferrer">
+            <mat-icon aria-hidden="true">send</mat-icon> Mandar pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    }
+
+    @if (invites().length) {
+      <h3>Esperando aceitar</h3>
+      <ul class="invites">
+        @for (invite of invites(); track invite.id) {
+          <li class="member-head">
+            <strong>{{ invite.name }}</strong>
+            <span class="muted small">
+              {{ invite.role === 'GUARDIAN' ? 'guardião' : 'protegido' }} · vence
+              {{ invite.expiresAt | date: 'dd/MM' }}
+            </span>
+            <button mat-button type="button" (click)="revoke(invite)">Cancelar</button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section aria-labelledby="members-title">
+    <h2 id="members-title">Quem está na família</h2>
+    <ul class="members">
+      @for (member of members(); track member.id) {
+        <li class="card member">
+          <div class="member-head">
+            <strong>{{ member.name }}</strong>
+            <span class="muted small">
+              {{ member.username }} · {{ member.role === 'GUARDIAN' ? 'guardião' : 'protegido' }}
+            </span>
+          </div>
+          @if (member.role === 'PROTECTED') {
+            <div class="member-actions">
+              <mat-slide-toggle
+                [checked]="member.autoHelp"
+                (change)="setAutoHelp(member, $event.checked)"
+              >
+                Pedir ajuda sozinho quando a mensagem for suspeita
+              </mat-slide-toggle>
+              <button mat-button type="button" (click)="remove(member)">Tirar da família</button>
+            </div>
+          } @else if (member.id !== me()?.id) {
+            <div class="member-actions">
+              <button mat-button type="button" (click)="remove(member)">Tirar da família</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</section>

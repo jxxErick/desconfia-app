@@ -1,0 +1,75 @@
+<section class="page">
+  <h1>Conta</h1>
+
+  @if (user(); as user) {
+    <p class="who">
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <span>
+        <strong>{{ user.name }}</strong>
+        <span class="muted">
+          · {{ user.username }} · {{ user.role === 'GUARDIAN' ? 'guardião' : 'protegido' }}
+        </span>
+      </span>
+    </p>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <section class="card" aria-labelledby="reading-title">
+      <h2 id="reading-title">Para ler melhor</h2>
+      <mat-slide-toggle [checked]="user.largeText" (change)="toggleLargeText($event.checked)">
+        Letra grande
+      </mat-slide-toggle>
+      <mat-slide-toggle [checked]="user.highContrast" (change)="toggleContrast($event.checked)">
+        Alto contraste
+      </mat-slide-toggle>
+      <button mat-stroked-button type="button" (click)="theme.cycleTheme()">
+        <mat-icon aria-hidden="true">contrast</mat-icon> Tema: {{ themeLabel() }}
+      </button>
+    </section>
+
+    <section class="card" aria-labelledby="email-title">
+      <h2 id="email-title">Avisos por e-mail</h2>
+      <p class="muted">
+        @if (user.role === 'GUARDIAN') {
+          Chega um e-mail quando alguém da família pedir ajuda.
+        } @else {
+          Chega um e-mail quando o guardião responder seu pedido.
+        }
+      </p>
+      <form class="email-form" (submit)="saveEmail($event)" novalidate>
+        <mat-form-field>
+          <mat-label>E-mail</mat-label>
+          <input
+            matInput
+            type="email"
+            autocomplete="email"
+            [value]="email()"
+            (input)="onEmail($event)"
+          />
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="saving()">Salvar e-mail</button>
+      </form>
+      <mat-slide-toggle
+        [checked]="user.notifyByEmail"
+        [disabled]="!user.email"
+        (change)="toggleEmail($event.checked)"
+      >
+        Receber avisos por e-mail
+      </mat-slide-toggle>
+    </section>
+
+    <p class="status muted" role="status">
+      @if (saving()) {
+        Salvando…
+      } @else if (saved()) {
+        Salvo.
+      }
+    </p>
+
+    <button mat-button type="button" class="logout" (click)="logout()">
+      <mat-icon aria-hidden="true">logout</mat-icon> Sair
+    </button>
+  }
+</section>

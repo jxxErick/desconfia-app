@@ -37,23 +37,3 @@
   font-weight: 800;
   white-space: nowrap;
 }
-
-.tone-scam {
-  background: var(--verdict-scam-bg);
-  color: var(--verdict-scam);
-}
-
-.tone-suspicious {
-  background: var(--verdict-suspicious-bg);
-  color: var(--verdict-suspicious);
-}
-
-.tone-clear {
-  background: var(--verdict-clear-bg);
-  color: var(--verdict-clear);
-}
-
-.tone-unknown {
-  background: var(--verdict-unknown-bg);
-  color: var(--verdict-unknown);
-}

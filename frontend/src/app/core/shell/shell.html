@@ -6,24 +6,15 @@
     <span>Desconfia</span>
   </a>
   <span class="spacer"></span>
-  <button
-    mat-button
-    [matMenuTriggerFor]="account"
-    class="account"
-    aria-label="Conta e preferências"
-  >
+  <button mat-button [matMenuTriggerFor]="account" class="account" aria-label="Conta">
     <mat-icon>account_circle</mat-icon>
     <span class="account-name">{{ user()?.name }}</span>
   </button>
   <mat-menu #account="matMenu">
-    <button mat-menu-item (click)="toggleLargeText()">
-      <mat-icon>text_increase</mat-icon>
-      <span>Letra grande: {{ theme.largeText() ? 'ligada' : 'desligada' }}</span>
-    </button>
-    <button mat-menu-item (click)="theme.cycleTheme()">
-      <mat-icon>contrast</mat-icon>
-      <span>Tema: {{ themeLabel() }}</span>
-    </button>
+    <a mat-menu-item routerLink="/conta">
+      <mat-icon>manage_accounts</mat-icon>
+      <span>Conta e letra grande</span>
+    </a>
     <button mat-menu-item (click)="logout()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>
@@ -31,11 +22,23 @@
   </mat-menu>
 </header>
 
+<ng-template #link let-item>
+  <span class="icon-with-badge">
+    <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+    @if (item.badge && openRequests() > 0) {
+      <span class="badge" aria-hidden="true">{{ openRequests() }}</span>
+    }
+  </span>
+  <span class="label">{{ item.label }}</span>
+  @if (item.badge && openRequests() > 0) {
+    <span class="visually-hidden">({{ openRequests() }} esperando)</span>
+  }
+</ng-template>
+
 <nav class="sidebar" aria-label="Seções">
   @for (item of items(); track item.path) {
     <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
-      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-      <span>{{ item.label }}</span>
+      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
     </a>
   }
 </nav>
@@ -47,8 +50,7 @@
 <nav class="bottombar" aria-label="Seções">
   @for (item of items(); track item.path) {
     <a [routerLink]="item.path" routerLinkActive="active" class="tab-link">
-      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-      <span>{{ item.label }}</span>
+      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
     </a>
   }
 </nav>

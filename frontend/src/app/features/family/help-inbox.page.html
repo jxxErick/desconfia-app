@@ -1,0 +1,75 @@
+<section class="page">
+  <h1>Pedidos de ajuda</h1>
+  <div class="tabs" role="tablist" aria-label="Filtrar pedidos">
+    <button
+      mat-stroked-button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="status() === 'OPEN'"
+      [class.selected]="status() === 'OPEN'"
+      (click)="show('OPEN')"
+    >
+      Abertos
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="status() === 'ANSWERED'"
+      [class.selected]="status() === 'ANSWERED'"
+      (click)="show('ANSWERED')"
+    >
+      Respondidos
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" role="status">Carregando…</p>
+  } @else if (!items().length) {
+    <p class="empty muted">
+      @if (status() === 'OPEN') {
+        Nenhum pedido esperando resposta. Quando alguém da família pedir ajuda, aparece aqui e chega
+        no seu e-mail.
+      } @else {
+        Nenhum pedido respondido ainda.
+      }
+    </p>
+  } @else {
+    <ul class="requests">
+      @for (item of items(); track item.id) {
+        <li class="card request">
+          <div class="request-head">
+            <strong>{{ item.requesterName }}</strong>
+            <span class="muted small">{{ item.createdAt | date: "dd/MM 'às' HH:mm" }}</span>
+            @if (item.automatic) {
+              <span class="tag">automático</span>
+            }
+          </div>
+          @if (item.verdict) {
+            <p class="verdict-line tone-{{ tone(item) }}">
+              {{ item.score }} · {{ item.scamTitle ?? 'Mensagem suspeita' }}
+            </p>
+          }
+          @if (item.excerpt; as excerpt) {
+            <blockquote>{{ excerpt }}</blockquote>
+          }
+          @if (item.note; as note) {
+            <p class="asked-note">Recado: “{{ note }}”</p>
+          }
+          <a mat-button [routerLink]="['/resultado', item.analysisId]">
+            <mat-icon aria-hidden="true">open_in_new</mat-icon> Ver a análise completa
+          </a>
+          @if (item.status === 'OPEN') {
+            <app-help-answer [request]="item" (answered)="answered($event)" />
+          } @else {
+            <app-help-answer-view [request]="item" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

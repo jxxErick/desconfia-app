@@ -130,3 +130,25 @@
     }
   }
 }
+
+.icon-with-badge {
+  position: relative;
+  display: inline-flex;
+}
+
+// The number of help requests waiting, on the "Pedidos" tab
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--verdict-scam);
+  color: var(--app-surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}

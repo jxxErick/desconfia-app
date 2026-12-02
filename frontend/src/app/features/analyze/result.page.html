@@ -26,6 +26,10 @@
       </div>
     </div>
 
+    @if (!running()) {
+      <app-help-panel [analysisId]="analysis.id" [verdict]="analysis.verdict" />
+    }
+
     @if (analysis.whatToDo.length) {
       <section class="todo card" aria-labelledby="todo-title">
         <h2 id="todo-title">O que fazer agora</h2>

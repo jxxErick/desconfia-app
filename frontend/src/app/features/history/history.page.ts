@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { messageOf } from '../../core/api/problem';
 import { AuthStore } from '../../core/auth/auth.store';
 import { AnalysisApi } from '../analyze/analysis.api';
-import { AnalysisSummary } from '../analyze/analysis.models';
+import { AnalysisSummary, VerdictTone, verdictTone } from '../analyze/analysis.models';
 
 /** Everything analyzed, newest first; the guardian sees the whole family (RF14). */
 @Component({
@@ -44,16 +44,7 @@ export class HistoryPage {
     });
   }
 
-  protected tone(item: AnalysisSummary): string {
-    switch (item.verdict) {
-      case 'LIKELY_SCAM':
-        return 'scam';
-      case 'SUSPICIOUS':
-        return 'suspicious';
-      case 'NO_SIGNS':
-        return 'clear';
-      default:
-        return 'unknown';
-    }
+  protected tone(item: AnalysisSummary): VerdictTone {
+    return verdictTone(item.verdict);
   }
 }

@@ -1,0 +1,87 @@
+<main class="auth-page">
+  <div class="auth-card card">
+    <div class="brand">
+      <mat-icon aria-hidden="true">shield</mat-icon>
+      <h1>Desconfia</h1>
+    </div>
+
+    @if (invalid(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    } @else if (auth.user(); as user) {
+      <p>
+        Você já entrou como <strong>{{ user.name }}</strong>. Para aceitar este convite com outro
+        nome, saia primeiro.
+      </p>
+      <button mat-flat-button type="button" (click)="signOutFirst()">
+        Sair e aceitar o convite
+      </button>
+    } @else if (preview(); as preview) {
+      <p class="welcome">
+        Olá, <strong>{{ preview.name }}</strong>! {{ preview.invitedBy }} convidou você para o
+        Desconfia, que confere se uma mensagem, um link, um boleto ou um Pix é golpe.
+      </p>
+      <p class="muted">Escolha como vai entrar daqui em diante:</p>
+
+      <form (submit)="accept($event)" novalidate>
+        @if (error(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <mat-form-field>
+          <mat-label>Usuário</mat-label>
+          <input
+            matInput
+            [formField]="inviteForm.username"
+            autocomplete="username"
+            autocapitalize="none"
+          />
+          @if (inviteForm.username().touched() && inviteForm.username().invalid()) {
+            <mat-hint class="field-error">{{ inviteForm.username().errors()[0].message }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>E-mail (opcional, para receber as respostas)</mat-label>
+          <input matInput type="email" [formField]="inviteForm.email" autocomplete="email" />
+          @if (inviteForm.email().touched() && inviteForm.email().invalid()) {
+            <mat-hint class="field-error">{{ inviteForm.email().errors()[0].message }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            type="password"
+            [formField]="inviteForm.password"
+            autocomplete="new-password"
+          />
+          @if (inviteForm.password().touched() && inviteForm.password().invalid()) {
+            <mat-hint class="field-error">{{ inviteForm.password().errors()[0].message }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Repita a senha</mat-label>
+          <input
+            matInput
+            type="password"
+            [formField]="inviteForm.confirmation"
+            autocomplete="new-password"
+          />
+          @if (inviteForm.confirmation().touched() && inviteForm.confirmation().invalid()) {
+            <mat-hint class="field-error">{{
+              inviteForm.confirmation().errors()[0].message
+            }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" [disabled]="inviteForm().submitting()">
+          {{ inviteForm().submitting() ? 'Entrando…' : 'Aceitar e entrar' }}
+        </button>
+      </form>
+    } @else {
+      <p class="muted" role="status">Abrindo o convite…</p>
+    }
+  </div>
+</main>

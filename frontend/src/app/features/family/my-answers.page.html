@@ -1,0 +1,45 @@
+<section class="page">
+  <h1>Respostas</h1>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" role="status">Carregando…</p>
+  } @else if (!items().length) {
+    <p class="empty muted">
+      Quando você tocar em "Perguntar pro {{ guardianName() ?? 'guardião' }}" num resultado, a
+      resposta aparece aqui.
+    </p>
+  } @else {
+    <ul class="requests">
+      @for (item of items(); track item.id) {
+        <li class="card request">
+          <div class="request-head">
+            <span class="muted small"
+              >Pedido em {{ item.createdAt | date: "dd/MM 'às' HH:mm" }}</span
+            >
+            @if (item.automatic) {
+              <span class="tag">automático</span>
+            }
+          </div>
+          @if (item.excerpt; as excerpt) {
+            <blockquote>{{ excerpt }}</blockquote>
+          }
+          @if (item.status === 'ANSWERED') {
+            <app-help-answer-view [request]="item" />
+          } @else {
+            <p class="waiting" role="status">
+              <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+              Esperando {{ guardianName() ?? 'o guardião' }} responder. Até lá, não pague nada.
+            </p>
+          }
+          <a mat-button [routerLink]="['/resultado', item.analysisId]">
+            <mat-icon aria-hidden="true">open_in_new</mat-icon> Ver a análise
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
