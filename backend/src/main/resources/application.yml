@@ -62,6 +62,8 @@ scamradar:
     remember-me-days: 180
     # true behind the HTTPS tunnel; false on plain http at home
     secure-cookies: ${SECURE_COOKIES:false}
+    # an invite link works once, for this many days (RF31)
+    invite-days: 7
   banks:
     # Central Bank list of bank codes (refreshed weekly, RF15)
     source-url: https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv

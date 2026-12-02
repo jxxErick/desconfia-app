@@ -2,4 +2,8 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.identity`
+|Spring components
+|_Services_
+
+* `b.d.e.s.i.FamilyDirectory` (via `b.d.e.s.i.service.FamilyDirectoryService`)
 |===

@@ -5,7 +5,6 @@ import br.dev.erick.scamradar.identity.model.AppUser;
 import br.dev.erick.scamradar.identity.repository.AppUserRepository;
 import br.dev.erick.scamradar.shared.exception.BusinessException;
 import br.dev.erick.scamradar.shared.exception.ConflictException;
-import br.dev.erick.scamradar.shared.exception.NotFoundException;
 import java.time.Clock;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,11 +27,6 @@ public class AccountService {
     @Transactional(readOnly = true)
     public boolean setupRequired() {
         return users.count() == 0;
-    }
-
-    @Transactional(readOnly = true)
-    public AppUser member(long id) {
-        return users.findById(id).orElseThrow(() -> NotFoundException.of("Usuário"));
     }
 
     /** The very first access creates the guardian (RF31). */

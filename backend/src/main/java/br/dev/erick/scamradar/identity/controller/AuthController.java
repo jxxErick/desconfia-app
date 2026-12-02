@@ -1,11 +1,15 @@
 package br.dev.erick.scamradar.identity.controller;
 
+import br.dev.erick.scamradar.identity.dto.AcceptInviteRequest;
 import br.dev.erick.scamradar.identity.dto.AuthStatus;
 import br.dev.erick.scamradar.identity.dto.Credentials;
+import br.dev.erick.scamradar.identity.dto.InvitePreview;
 import br.dev.erick.scamradar.identity.dto.MemberResponse;
 import br.dev.erick.scamradar.identity.dto.SetupRequest;
 import br.dev.erick.scamradar.identity.service.AccountService;
+import br.dev.erick.scamradar.identity.service.InviteService;
 import br.dev.erick.scamradar.identity.service.LoginAttempts;
+import br.dev.erick.scamradar.identity.service.MemberService;
 import br.dev.erick.scamradar.shared.security.CurrentUser;
 import br.dev.erick.scamradar.shared.security.CurrentUserPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +27,7 @@ import org.springframework.security.web.authentication.rememberme.TokenBasedReme
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +39,8 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
 
     private final AccountService accounts;
+    private final MemberService members;
+    private final InviteService invites;
     private final LoginAttempts attempts;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contexts;
@@ -41,11 +48,15 @@ class AuthController {
 
     AuthController(
             AccountService accounts,
+            MemberService members,
+            InviteService invites,
             LoginAttempts attempts,
             AuthenticationManager authenticationManager,
             SecurityContextRepository contexts,
             TokenBasedRememberMeServices rememberMe) {
         this.accounts = accounts;
+        this.members = members;
+        this.invites = invites;
         this.attempts = attempts;
         this.authenticationManager = authenticationManager;
         this.contexts = contexts;
@@ -57,8 +68,7 @@ class AuthController {
     AuthStatus status(CsrfToken csrf, @Nullable Authentication authentication) {
         csrf.getToken();
         if (authentication != null && authentication.getPrincipal() instanceof CurrentUserPrincipal principal) {
-            return AuthStatus.signedIn(
-                    MemberResponse.of(accounts.member(principal.currentUser().id())));
+            return AuthStatus.signedIn(members.describe(principal.currentUser().id()));
         }
         return AuthStatus.anonymous(accounts.setupRequired());
     }
@@ -68,7 +78,7 @@ class AuthController {
     AuthStatus setup(@Valid @RequestBody SetupRequest body, HttpServletRequest request, HttpServletResponse response) {
         var guardian = accounts.createFirstGuardian(body);
         signIn(guardian.username(), body.password(), request, response);
-        return AuthStatus.signedIn(MemberResponse.of(guardian));
+        return AuthStatus.signedIn(members.describe(guardian.id()));
     }
 
     @PostMapping("/login")
@@ -78,7 +88,7 @@ class AuthController {
         try {
             var principal = signIn(username, body.password(), request, response);
             attempts.succeeded(username);
-            return AuthStatus.signedIn(MemberResponse.of(accounts.member(principal.id())));
+            return AuthStatus.signedIn(members.describe(principal.id()));
         } catch (AuthenticationException e) {
             attempts.failed(username);
             throw e;
@@ -94,7 +104,26 @@ class AuthController {
 
     @GetMapping("/me")
     MemberResponse me(CurrentUser user) {
-        return MemberResponse.of(accounts.member(user.id()));
+        return members.describe(user.id());
+    }
+
+    /** What the invite link page shows (RF31); public, the token is the credential. */
+    @GetMapping("/invites/{token}")
+    InvitePreview invite(@PathVariable String token) {
+        return invites.preview(token);
+    }
+
+    /** Spends the invite, creates the member and signs them in. */
+    @PostMapping("/invites/{token}")
+    @ResponseStatus(HttpStatus.CREATED)
+    AuthStatus acceptInvite(
+            @PathVariable String token,
+            @Valid @RequestBody AcceptInviteRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        var member = invites.accept(token, body);
+        signIn(member.username(), body.password(), request, response);
+        return AuthStatus.signedIn(members.describe(member.id()));
     }
 
     private CurrentUser signIn(

@@ -46,6 +46,9 @@ public class AppUser {
     @Column(name = "large_text", nullable = false)
     private boolean largeText;
 
+    @Column(name = "high_contrast", nullable = false)
+    private boolean highContrast;
+
     @Column(name = "notify_by_email", nullable = false)
     private boolean notifyByEmail;
 
@@ -125,6 +128,10 @@ public class AppUser {
         return largeText;
     }
 
+    public boolean highContrast() {
+        return highContrast;
+    }
+
     public boolean notifyByEmail() {
         return notifyByEmail;
     }
@@ -137,17 +144,21 @@ public class AppUser {
         return createdAt;
     }
 
-    public void changePreferences(boolean autoHelp, boolean largeText, boolean notifyByEmail) {
-        this.autoHelp = autoHelp;
+    /** Letter size and contrast, for people who see less (RNF03). */
+    public void changeDisplay(boolean largeText, boolean highContrast) {
         this.largeText = largeText;
+        this.highContrast = highContrast;
+    }
+
+    /** E-mails need an address: without one, they stay off. */
+    public void changeEmail(@Nullable String email, boolean notifyByEmail) {
+        this.email = email;
         this.notifyByEmail = notifyByEmail && email != null;
     }
 
-    public void changeEmail(@Nullable String email) {
-        this.email = email;
-        if (email == null) {
-            this.notifyByEmail = false;
-        }
+    /** Ask the guardian on their own when a result is suspicious or worse (RF32). */
+    public void changeAutoHelp(boolean autoHelp) {
+        this.autoHelp = autoHelp;
     }
 
     public void deactivate() {

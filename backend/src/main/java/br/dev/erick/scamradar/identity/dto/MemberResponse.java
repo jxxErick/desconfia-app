@@ -3,6 +3,11 @@ package br.dev.erick.scamradar.identity.dto;
 import br.dev.erick.scamradar.identity.model.AppUser;
 import org.jspecify.annotations.Nullable;
 
+/**
+ * A family member as the front sees them.
+ *
+ * @param guardianName who a protected member asks for help ("Perguntar pro Erick")
+ */
 public record MemberResponse(
         long id,
         String username,
@@ -11,9 +16,11 @@ public record MemberResponse(
         String role,
         boolean autoHelp,
         boolean largeText,
-        boolean notifyByEmail) {
+        boolean highContrast,
+        boolean notifyByEmail,
+        @Nullable String guardianName) {
 
-    public static MemberResponse of(AppUser user) {
+    public static MemberResponse of(AppUser user, @Nullable String guardianName) {
         return new MemberResponse(
                 user.id(),
                 user.username(),
@@ -22,6 +29,8 @@ public record MemberResponse(
                 user.role().name(),
                 user.autoHelp(),
                 user.largeText(),
-                user.notifyByEmail());
+                user.highContrast(),
+                user.notifyByEmail(),
+                guardianName);
     }
 }
