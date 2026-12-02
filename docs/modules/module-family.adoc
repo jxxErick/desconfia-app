@@ -2,4 +2,13 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.family`
+|Bean references
+|* `b.d.e.s.i.FamilyDirectory` (in Identity)
+* `b.d.e.s.s.config.SiteProperties` (in Shared)
+* `b.d.e.s.a.AnalysisQueries` (in Analysis)
+* `b.d.e.s.n.Notifier` (in Notification)
+|Events listened to
+|* `b.d.e.s.a.AnalysisCompleted` (async) 
+* `b.d.e.s.f.HelpRequested` (async) 
+* `b.d.e.s.f.HelpAnswered` (async) 
 |===

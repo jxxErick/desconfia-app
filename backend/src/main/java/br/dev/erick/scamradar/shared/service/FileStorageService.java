@@ -43,7 +43,7 @@ public class FileStorageService {
         try {
             return Files.readAllBytes(resolve(relative));
         } catch (IOException e) {
-            throw NotFoundException.of("Arquivo");
+            throw NotFoundException.of("o arquivo");
         }
     }
 

@@ -2,4 +2,8 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.notification`
+|Spring components
+|_Services_
+
+* `b.d.e.s.n.Notifier` (via `b.d.e.s.n.service.NotificationService`)
 |===

@@ -70,7 +70,7 @@ public class InviteService {
 
     @Transactional
     public void revoke(long id) {
-        Invite invite = invites.findById(id).orElseThrow(() -> NotFoundException.of("Convite"));
+        Invite invite = invites.findById(id).orElseThrow(() -> NotFoundException.of("o convite"));
         if (!invite.isUsable(clock.instant())) {
             throw new ConflictException("Esse convite já foi usado ou venceu.");
         }

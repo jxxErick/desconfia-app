@@ -1,5 +1,7 @@
 package br.dev.erick.scamradar.analysis.service;
 
+import br.dev.erick.scamradar.analysis.AnalysisOverview;
+import br.dev.erick.scamradar.analysis.AnalysisQueries;
 import br.dev.erick.scamradar.analysis.dto.AnalysisResponse;
 import br.dev.erick.scamradar.analysis.dto.AnalysisResponses;
 import br.dev.erick.scamradar.analysis.dto.AnalysisSummary;
@@ -13,6 +15,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
@@ -25,9 +28,11 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Component
 @Transactional(readOnly = true)
-public class AnalysisReader {
+public class AnalysisReader implements AnalysisQueries {
 
     private static final int MAX_PAGE = 50;
+    private static final int EXCERPT_LENGTH = 140;
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     private final AnalysisRepository repository;
     private final JsonMapper json;
@@ -35,6 +40,19 @@ public class AnalysisReader {
     public AnalysisReader(AnalysisRepository repository, JsonMapper json) {
         this.repository = repository;
         this.json = json;
+    }
+
+    @Override
+    public Optional<AnalysisOverview> overview(UUID id) {
+        return repository.findById(id).map(AnalysisReader::overviewOf);
+    }
+
+    @Override
+    public Optional<AnalysisOverview> visibleTo(CurrentUser user, UUID id) {
+        return repository
+                .findById(id)
+                .filter(analysis -> user.guardian() || analysis.belongsTo(user.id()))
+                .map(AnalysisReader::overviewOf);
     }
 
     public Optional<AnalysisResponse> response(UUID id) {
@@ -72,6 +90,30 @@ public class AnalysisReader {
         return repository
                 .findById(id)
                 .filter(analysis -> user.guardian() || analysis.belongsTo(user.id()))
-                .orElseThrow(() -> NotFoundException.of("Análise"));
+                .orElseThrow(() -> NotFoundException.of("a análise"));
+    }
+
+    private static AnalysisOverview overviewOf(Analysis analysis) {
+        return new AnalysisOverview(
+                analysis.id(),
+                analysis.userId(),
+                analysis.verdict(),
+                analysis.score(),
+                analysis.scamType(),
+                excerpt(analysis.contentText()),
+                analysis.createdAt());
+    }
+
+    /** The start of the message, cut at a space: enough to recognize it in a list. */
+    static @Nullable String excerpt(@Nullable String text) {
+        if (text == null) {
+            return null;
+        }
+        String flat = WHITESPACE.matcher(text.strip()).replaceAll(" ");
+        if (flat.length() <= EXCERPT_LENGTH) {
+            return flat;
+        }
+        int cut = flat.lastIndexOf(' ', EXCERPT_LENGTH);
+        return flat.substring(0, cut > EXCERPT_LENGTH / 2 ? cut : EXCERPT_LENGTH) + "…";
     }
 }

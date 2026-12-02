@@ -47,8 +47,8 @@ skinparam {
 </style>
 
 rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh>> {
-  component "==Identity\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Identity
   component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
+  component "==Identity\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Identity
 }
 
 Desconfia.Desconfia.Identity --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"

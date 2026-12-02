@@ -25,6 +25,14 @@ skinparam {
     Shadowing: 0;
     MaximumWidth: 450;
   }
+  // Relationship
+  .Relationship-UmVsYXRpb25zaGlw {
+    LineThickness: 2;
+    LineStyle: 10-10;
+    LineColor: #444444;
+    FontColor: #444444;
+    FontSize: 24;
+  }
   // Desconfia
   .Boundary-RGVzY29uZmlh {
     BackgroundColor: #ffffff;
@@ -40,6 +48,18 @@ skinparam {
 
 rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh>> {
   component "==Family\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Family
+  component "==Notification\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Notification
+  component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
+  component "==Analysis\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Analysis
+  component "==Identity\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Identity
 }
+
+Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Identity --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Family --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "listens to"
+Desconfia.Desconfia.Family --> Desconfia.Desconfia.Identity <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
+Desconfia.Desconfia.Family --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
+Desconfia.Desconfia.Family --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
+Desconfia.Desconfia.Family --> Desconfia.Desconfia.Notification <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 
 @enduml

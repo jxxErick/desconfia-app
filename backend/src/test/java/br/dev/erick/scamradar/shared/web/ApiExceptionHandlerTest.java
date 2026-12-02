@@ -40,7 +40,7 @@ class ApiExceptionHandlerTest {
     void notFoundBecomes404() throws Exception {
         mvc.perform(get("/boom/missing"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("Análise não encontrado."));
+                .andExpect(jsonPath("$.detail").value("Não encontramos a análise."));
     }
 
     @Test
@@ -80,7 +80,7 @@ class ApiExceptionHandlerTest {
         String boom(@PathVariable String kind) {
             switch (kind) {
                 case "business" -> throw new BusinessException("regra");
-                case "missing" -> throw NotFoundException.of("Análise");
+                case "missing" -> throw NotFoundException.of("a análise");
                 case "limit" -> throw new TooManyRequestsException("calma", 60);
                 default -> throw new IllegalStateException("secret internals");
             }

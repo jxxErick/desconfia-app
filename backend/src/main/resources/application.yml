@@ -25,6 +25,23 @@ spring:
       # up to 10 MB per file, a few files per analysis (RF02)
       max-file-size: 10MB
       max-request-size: 25MB
+  modulith:
+    events:
+      # a help request e-mail interrupted by a restart is sent again (RNF07)
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
+  mail:
+    # only used when scamradar.notification.email-enabled is true
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 server:
   port: ${PORT:8081}
@@ -54,6 +71,12 @@ logging:
     br.dev.erick.scamradar: INFO
 
 scamradar:
+  site:
+    # the address people open; goes in the e-mails (the tunnel URL when there is one)
+    public-url: ${PUBLIC_URL:http://localhost:8050}
+  notification:
+    email-enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:Desconfia <desconfia@localhost>}
   files:
     # uploads (prints, PDFs) live on the /data volume (docs/02-design.md §15)
     dir: ${FILES_DIR:./data}

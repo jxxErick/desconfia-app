@@ -23,6 +23,7 @@
         <archunit.version>1.5.1</archunit.version>
         <jqwik.version>1.10.2</jqwik.version>
         <guava.version>33.8.0-jre</guava.version>
+        <greenmail.version>2.1.15</greenmail.version>
         <errorprone.version>2.53.0</errorprone.version>
         <nullaway.version>0.14.4</nullaway.version>
         <spotless.version>3.12.0</spotless.version>
@@ -74,6 +75,15 @@
         <dependency>
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-core</artifactId>
+        </dependency>
+        <!-- Event publication registry: a help request e-mail survives a restart (RNF07) -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
         <dependency>
             <groupId>org.jspecify</groupId>
@@ -156,6 +166,25 @@
             <artifactId>jqwik</artifactId>
             <version>${jqwik.version}</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- A local SMTP server for the e-mail tests: no real mailbox is ever used -->
+        <dependency>
+            <groupId>com.icegreen</groupId>
+            <artifactId>greenmail-junit5</artifactId>
+            <version>${greenmail.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <!-- the JUnit 4 rule of GreenMail is not used; JUnit 4 on the path makes Surefire want the vintage engine -->
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 

@@ -7,7 +7,8 @@ public class NotFoundException extends UserFacingException {
         super(message);
     }
 
-    public static NotFoundException of(String what) {
-        return new NotFoundException(what + " não encontrado.");
+    /** "Não encontramos a análise.": pass the noun with its article, so the sentence agrees in pt-BR. */
+    public static NotFoundException of(String theThing) {
+        return new NotFoundException("Não encontramos " + theThing + ".");
     }
 }

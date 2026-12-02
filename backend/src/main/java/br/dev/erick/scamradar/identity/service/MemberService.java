@@ -70,7 +70,7 @@ public class MemberService {
     }
 
     private AppUser active(long id) {
-        return users.findById(id).filter(AppUser::isActive).orElseThrow(() -> NotFoundException.of("Membro"));
+        return users.findById(id).filter(AppUser::isActive).orElseThrow(() -> NotFoundException.of("o membro"));
     }
 
     private static @Nullable String blankToNull(@Nullable String value) {

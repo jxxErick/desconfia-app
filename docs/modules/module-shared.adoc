@@ -15,6 +15,7 @@ _Repositories_
 _Configuration properties_
 
 * `b.d.e.s.s.config.FileProperties`
+* `b.d.e.s.s.config.SiteProperties`
 
 _Others_
 

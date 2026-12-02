@@ -81,6 +81,6 @@ public class AnalysisRecorder {
     }
 
     private Analysis find(UUID id) {
-        return repository.findById(id).orElseThrow(() -> NotFoundException.of("Análise"));
+        return repository.findById(id).orElseThrow(() -> NotFoundException.of("a análise"));
     }
 }
