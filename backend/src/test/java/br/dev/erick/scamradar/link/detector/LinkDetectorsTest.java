@@ -62,6 +62,42 @@ class LinkDetectorsTest {
     }
 
     @Nested
+    class Unofficial extends SignalDetectorContract {
+
+        private final UnofficialLinkDetector detector = new UnofficialLinkDetector(INSPECTOR, Brands.catalog());
+
+        @Override
+        protected SignalDetector detector() {
+            return detector;
+        }
+
+        @Test
+        void catchesABrandSendingToASiteWithoutItsName() {
+            var signal = signals(detector, "Receita Federal: regularize seu CPF em cpf-regulariza.com hoje")
+                    .getFirst();
+
+            assertThat(signal.title()).isEqualTo("O link não é do site de Receita Federal");
+            assertThat(signal.why()).contains("cpf-regulariza.com").contains("gov.br");
+            assertThat(signal.severity()).isEqualTo(Severity.LOW);
+        }
+
+        @Test
+        void leavesOfficialSitesImitationsAndShortenersToTheirOwnChecks() {
+            assertThat(signals(detector, "Itaú: acesse www.itau.com.br")).isEmpty();
+            assertThat(signals(detector, "Itaú: acesse itau-seguranca-app.com")).isEmpty();
+            assertThat(signals(detector, "Itaú: veja bit.ly/abc")).isEmpty();
+        }
+
+        @Test
+        void needsTheBrandOutsideTheAddress() {
+            assertThat(signals(detector, "olha que notícia: g1.globo.com/economia/nubank-muda-app"))
+                    .isEmpty();
+            assertThat(signals(detector, "olha que notícia: g1.globo.com/economia"))
+                    .isEmpty();
+        }
+    }
+
+    @Nested
     class Flags {
 
         @Test

@@ -63,7 +63,7 @@ class ScoringAndRulesTest {
 
         @Test
         void aStrongCriticalSignalForcesLikelyScam() {
-            assertThat(score(List.of(signal("MSG_CREDENTIAL_REQUEST", Severity.CRITICAL, 0.8, ScamType.GENERIC))))
+            assertThat(score(List.of(signal("MSG_PASSWORD_REQUEST", Severity.CRITICAL, 0.8, ScamType.GENERIC))))
                     .isEqualTo(NoisyOrScoringPolicy.CRITICAL_FLOOR);
         }
 
@@ -126,7 +126,7 @@ class ScoringAndRulesTest {
 
         @Test
         void keepsLikelyScamEvenWhenSomeChecksFailed() {
-            var signals = List.of(signal("MSG_CREDENTIAL_REQUEST", Severity.CRITICAL, 0.9, ScamType.ACCOUNT_TAKEOVER));
+            var signals = List.of(signal("MSG_CODE_REQUEST", Severity.CRITICAL, 0.9, ScamType.ACCOUNT_TAKEOVER));
 
             assertThat(policy.assess(signals, Map.of(), true, 4, 3).verdict()).isEqualTo(Verdict.LIKELY_SCAM);
         }
@@ -156,9 +156,66 @@ class ScoringAndRulesTest {
     }
 
     @Nested
+    class MainScamType {
+
+        private ScamType of(Signal... signals) {
+            return NoisyOrScoringPolicy.mainScamType(List.of(signals), Map.of());
+        }
+
+        @Test
+        void thePretextNamesTheScamEvenWhenTheLinkIsWorse() {
+            assertThat(of(
+                            signal("MSG_DELIVERY_FEE", Severity.MEDIUM, 0.85, ScamType.FAKE_DELIVERY_FEE),
+                            signal("BRAND_LINK_OFF_DOMAIN", Severity.CRITICAL, 0.9, ScamType.PHISHING)))
+                    .isEqualTo(ScamType.FAKE_DELIVERY_FEE);
+        }
+
+        @Test
+        void withoutAPretextTheStrongestChannelNamesIt() {
+            assertThat(of(
+                            signal("LINK_LOOKALIKE", Severity.HIGH, 0.9, ScamType.PHISHING),
+                            signal("PIX_PERSONAL_KEY_FOR_BRAND", Severity.HIGH, 0.85, ScamType.PIX_FRAUD)))
+                    .isEqualTo(ScamType.PHISHING);
+        }
+
+        @Test
+        void evidenceAddsUpPerType() {
+            var code = signal("MSG_CODE_REQUEST", Severity.CRITICAL, 0.9, ScamType.ACCOUNT_TAKEOVER);
+            var prize = signal("MSG_PRIZE", Severity.HIGH, 0.85, ScamType.FAKE_PRIZE);
+            var prizeWithFee = signal("PRIZE_WITH_FEE", Severity.CRITICAL, 0.85, ScamType.FAKE_PRIZE);
+
+            assertThat(of(code, prize)).isEqualTo(ScamType.ACCOUNT_TAKEOVER);
+            assertThat(of(code, prize, prizeWithFee)).isEqualTo(ScamType.FAKE_PRIZE);
+        }
+
+        @Test
+        void genericSignalsNameNothing() {
+            assertThat(of(signal("MSG_URGENCY", Severity.MEDIUM, 0.8, ScamType.GENERIC)))
+                    .isEqualTo(ScamType.GENERIC);
+            assertThat(NoisyOrScoringPolicy.mainScamType(
+                            List.of(signal("MSG_PRIZE", Severity.HIGH, 0.85, ScamType.FAKE_PRIZE)),
+                            Map.of("MSG_PRIZE", 0.0)))
+                    .isEqualTo(ScamType.GENERIC);
+        }
+    }
+
+    @Nested
     class Rules {
 
         private final CombinationRuleEngine engine = new CombinationRuleEngine(CombinationRules.load());
+
+        @Test
+        void aRuleStaysOffWhenAnUnlessSignalIsThere() {
+            var password = signal("MSG_PASSWORD_REQUEST", Severity.CRITICAL, 0.9, ScamType.GENERIC);
+            var lookalike = signal("LINK_LOOKALIKE", Severity.HIGH, 0.9, ScamType.PHISHING);
+
+            assertThat(engine.combine(List.of(brand("Bradesco"), password)))
+                    .extracting(Signal::code)
+                    .containsExactly("BRAND_ASKS_FOR_PASSWORD");
+            assertThat(engine.combine(List.of(brand("Nubank"), password, lookalike)))
+                    .extracting(Signal::code)
+                    .doesNotContain("BRAND_ASKS_FOR_PASSWORD");
+        }
 
         @Test
         void newNumberPlusMoneyIsTheFakeRelativeScam() {

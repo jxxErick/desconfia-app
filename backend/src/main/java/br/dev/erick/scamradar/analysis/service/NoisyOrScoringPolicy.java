@@ -6,7 +6,7 @@ import br.dev.erick.scamradar.analysis.spi.ScamType;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.Verdict;
-import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,12 +81,30 @@ public class NoisyOrScoringPolicy implements RiskScoringPolicy {
         };
     }
 
-    private static ScamType mainScamType(List<Signal> signals, Map<String, Double> weights) {
-        return signals.stream()
-                .filter(signal -> signal.scamType() != ScamType.GENERIC)
-                .filter(signal -> probability(signal, weights) > 0)
-                .max(Comparator.comparingDouble(signal -> probability(signal, weights)))
-                .map(Signal::scamType)
+    /**
+     * The scam the evidence tells best: a pretext over a channel ({@link ScamType#isChannel()}), then the type whose
+     * signals add up to the most evidence (the same noisy-OR, per type). It picks the "what to do" advice.
+     */
+    static ScamType mainScamType(List<Signal> signals, Map<String, Double> weights) {
+        Map<String, Signal> strongestByCode = new HashMap<>();
+        for (Signal signal : signals) {
+            strongestByCode.merge(
+                    signal.code(),
+                    signal,
+                    (kept, other) -> probability(kept, weights) >= probability(other, weights) ? kept : other);
+        }
+        Map<ScamType, Double> notThisType = new EnumMap<>(ScamType.class);
+        for (Signal signal : strongestByCode.values()) {
+            double p = probability(signal, weights);
+            if (signal.scamType() != ScamType.GENERIC && p > 0) {
+                notThisType.merge(signal.scamType(), 1 - p, (a, b) -> a * b);
+            }
+        }
+        boolean hasPretext = notThisType.keySet().stream().anyMatch(type -> !type.isChannel());
+        return notThisType.entrySet().stream()
+                .filter(entry -> !hasPretext || !entry.getKey().isChannel())
+                .min(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
                 .orElse(ScamType.GENERIC);
     }
 }

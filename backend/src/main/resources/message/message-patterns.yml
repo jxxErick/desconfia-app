@@ -1,16 +1,29 @@
 # Text patterns of the message detectors (RF08). Regular expressions over the folded text: lowercase, no accents,
 # no invisible characters, single spaces. "unless" silences the detector (e.g. "nao compartilhe este codigo").
 # Changing a pattern = edit here + run the corpus benchmark (CorpusBenchmarkTest) to see recall and false positives.
+# scamType names the scam only for pretexts; GENERIC signals (money, pressure, passwords) weigh in the score but let
+# the other signals say which scam it is.
 
-MSG_CREDENTIAL_REQUEST:
+MSG_CODE_REQUEST:
   severity: CRITICAL
   confidence: 0.9
   scamType: ACCOUNT_TAKEOVER
-  title: "Pede código, senha ou dados do cartão"
-  why: "Banco, WhatsApp e órgãos públicos nunca pedem senha, código de SMS ou dados do cartão por mensagem. Quem pede quer entrar na sua conta ou usar seu cartão."
+  title: "Pede o código que chegou por SMS"
+  why: "Esse código é a chave da sua conta: com ele, o golpista entra no seu WhatsApp ou no seu banco e pede dinheiro aos seus contatos. Ninguém de verdade pede esse código."
   patterns:
-    - "\\b(passa|passe|manda|mande|envia|envie|informe|informa|digite|confirme|confirma|diga|diz|fala|responda|repassa)\\b.{0,40}\\b(codigo|senha|token|cvv|numeros que chegaram|o que chegou)"
+    - "\\b(passa|passe|manda|mande|envia|envie|informe|informa|digite|confirme|confirma|diga|diz|fala|responda|repassa)\\b.{0,40}\\b(codigo(?! de seguranca)|token|numeros que chegaram|o que chegou)"
     - "\\bcodigo\\b.{0,30}\\b(6|seis) digitos\\b"
+  unless:
+    - "\\bnao (compartilhe|passe|informe|envie|repasse)\\b"
+
+MSG_PASSWORD_REQUEST:
+  severity: CRITICAL
+  confidence: 0.9
+  scamType: GENERIC
+  title: "Pede senha ou dados do cartão"
+  why: "Banco, loja e órgão público nunca pedem senha nem os números do cartão por mensagem. Quem pede quer usar seu cartão ou entrar na sua conta."
+  patterns:
+    - "\\b(passa|passe|manda|mande|envia|envie|informe|informa|digite|confirme|confirma|diga|diz|fala|responda|repassa)\\b.{0,40}\\b(senha|cvv|codigo de seguranca)\\b"
     - "\\b(senha|cvv|codigo de seguranca)\\b.{0,30}\\bcartao\\b"
     - "\\bsenha anotada\\b|\\bcom a senha\\b"
   unless:
@@ -19,7 +32,7 @@ MSG_CREDENTIAL_REQUEST:
 MSG_DATA_REQUEST:
   severity: HIGH
   confidence: 0.8
-  scamType: PHISHING
+  scamType: GENERIC
   title: "Pede para atualizar ou confirmar dados"
   why: "Empresas de verdade não pedem para atualizar cadastro por link de mensagem. Esse é o jeito mais comum de roubar dados."
   patterns:
@@ -116,3 +129,35 @@ MSG_FAKE_PROCEDURE:
     - "\\bcentral de seguranca\\b"
     - "\\bcartao (foi )?clonado\\b"
     - "\\bligue (imediatamente|agora|urgente)\\b"
+
+MSG_DELIVERY_FEE:
+  severity: MEDIUM
+  confidence: 0.85
+  scamType: FAKE_DELIVERY_FEE
+  title: "Encomenda retida ou taxa de entrega"
+  why: "Correios e transportadoras não cobram taxa por mensagem. Taxa de importação de verdade aparece no app ou no site oficial dos Correios."
+  patterns:
+    - "\\b(encomenda|pacote|mercadoria|objeto|pedido|produto|remessa)\\b.{0,40}\\b(taxad|retid|tributad|na alfandega|aguardando (o )?pagamento)"
+    - "\\btaxa de (entrega|liberacao|reentrega|importacao|desembaraco|redistribuicao|armazenagem)\\b"
+    - "\\bimposto de importacao\\b"
+    - "\\b(nao conseguimos|nao foi possivel|tentativa de) (realizar a |fazer a )?entreg"
+    - "\\breagendar (a |sua )?entrega\\b|\\bpara reagendar\\b"
+
+MSG_PIX_ONLY_DEAL:
+  severity: MEDIUM
+  confidence: 0.8
+  scamType: FAKE_STORE
+  title: "Promoção que só aceita Pix"
+  why: "Preço bom demais que só aceita Pix é o jeito da loja falsa: o Pix não tem como ser cancelado e a loja some depois."
+  patterns:
+    - "\\b(promocao|oferta|liquidacao|queima de estoque|desconto|preco)\\b.{0,80}\\b(somente|so|apenas) (no |via |pelo |por )?pix\\b"
+    - "\\b(somente|so|apenas) (no |via |pelo |por )?pix\\b.{0,80}\\b(promocao|oferta|liquidacao|queima de estoque)\\b"
+
+MSG_BILL_DISCOUNT:
+  severity: LOW
+  confidence: 0.8
+  scamType: BOLETO_FRAUD
+  title: "Fatura ou dívida com desconto por mensagem"
+  why: "Desconto para pagar fatura ou dívida por um boleto que chegou em mensagem é isca de boleto falso. Tire a segunda via só pelo app ou site oficial."
+  patterns:
+    - "\\b(fatura|boleto|divida|debito)\\b.{0,40}\\b(desconto|condicao especial)\\b"

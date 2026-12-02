@@ -7,10 +7,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** "When all these signals appear, add this one" (RF09): one entry of analysis/combination-rules.yml. */
+/**
+ * "When all these signals appear, and none of those, add this one" (RF09): one entry of
+ * analysis/combination-rules.yml.
+ */
 public record CombinationRule(
         String id,
         List<String> when,
+        List<String> unless,
         Severity severity,
         double confidence,
         ScamType scamType,
@@ -23,10 +27,11 @@ public record CombinationRule(
 
     public CombinationRule {
         when = List.copyOf(when);
+        unless = List.copyOf(unless);
     }
 
     public boolean appliesTo(Set<String> codes) {
-        return !when.isEmpty() && codes.containsAll(when);
+        return !when.isEmpty() && codes.containsAll(when) && unless.stream().noneMatch(codes::contains);
     }
 
     /** The signal the rule adds; {brand} becomes the brand named in the message. */

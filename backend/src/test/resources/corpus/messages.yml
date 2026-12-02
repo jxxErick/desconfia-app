@@ -202,3 +202,31 @@
   text: "A vacina da gripe está disponível no posto do bairro até o fim do mês."
 - scam: false
   text: "Mãe, o médico disse que está tudo bem, só precisa repetir o exame em 6 meses."
+
+# --- Held out (02/12/2026): written after the pretext patterns and the type tie-break, not used to tune them ---
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Jadlog informa: objeto tributado aguardando pagamento da taxa de R$ 12,90. Pague pelo link jadlog-taxas.com para receber"
+- scam: true
+  type: FAKE_STORE
+  text: "Liquidação de fábrica! Tênis original de R$ 600 por R$ 89, pagamento apenas via Pix, estoque acabando"
+- scam: true
+  type: PIX_FRAUD
+  text: "Oi, aqui é da loja de móveis. Para confirmar seu pedido, faça o Pix para a chave 11988887777, que é o celular da nossa vendedora"
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "Caixa: para cancelar a compra não reconhecida, responda com a senha do seu cartão e os 3 números do verso"
+- scam: true
+  type: PHISHING
+  text: "Detran: seu licenciamento está pendente e o veículo será bloqueado amanhã. Acesse licenciamento-veiculo.com"
+- scam: true
+  type: BOLETO_FRAUD
+  text: "Seu débito com a operadora tem condição especial de quitação. Segue o boleto atualizado para pagamento"
+- scam: false
+  text: "Magalu: seu pedido saiu para entrega e chega hoje. Acompanhe pelo app."
+- scam: false
+  text: "Promoção no mercado do bairro: picanha com desconto, aceitamos Pix e cartão"
+- scam: false
+  text: "Pai, vi essa notícia sobre o Itaú: g1.globo.com/economia/itau-lucro"
+- scam: false
+  text: "Lembrete do condomínio: o boleto de dezembro já está disponível no app da administradora"

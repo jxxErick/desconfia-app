@@ -1,5 +1,5 @@
-# Signals that together weigh more than apart (RF09). "when" = all these codes present. {brand} is replaced by the
-# brand named in the message. Changing a rule = edit here + run the corpus benchmark.
+# Signals that together weigh more than apart (RF09). "when" = all these codes present, "unless" = none of these.
+# {brand} is replaced by the brand named in the message. Changing a rule = edit here + run the corpus benchmark.
 
 - id: FAKE_RELATIVE_MONEY
   when: [MSG_NEW_NUMBER, MSG_PAYMENT_REQUEST]
@@ -72,3 +72,29 @@
   scamType: PHISHING
   title: "Fala em nome de {brand} com link encurtado"
   why: "O link encurtado esconde para onde ele leva. Entre no app ou site de {brand} digitando o endereço você mesmo."
+
+- id: DELIVERY_FEE_CHARGE
+  when: [MSG_DELIVERY_FEE, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: FAKE_DELIVERY_FEE
+  title: "Cobra taxa para liberar a entrega"
+  why: "Encomenda retida com taxa para pagar por link ou Pix é golpe. Confira o rastreio só no app ou no site oficial da loja ou dos Correios."
+
+# with a fake or unofficial link, the password is asked on the fake page: the link rules tell that story
+- id: BRAND_ASKS_FOR_PASSWORD
+  when: [MSG_BRAND_MENTION, MSG_PASSWORD_REQUEST]
+  unless: [LINK_LOOKALIKE, LINK_NOT_OFFICIAL]
+  severity: HIGH
+  confidence: 0.85
+  scamType: FAKE_BANK_CALL
+  title: "Fala em nome de {brand} e pede senha ou cartão"
+  why: "{brand} nunca pede senha nem os números do cartão por mensagem. Pare de responder e ligue você mesmo para o número oficial."
+
+- id: UNOFFICIAL_LINK_WITH_PRESSURE
+  when: [LINK_NOT_OFFICIAL, MSG_URGENCY]
+  severity: HIGH
+  confidence: 0.85
+  scamType: PHISHING
+  title: "Fala em nome de {brand}, com pressa, e manda um link que não é dela"
+  why: "Pressa junto com um link que não é do site oficial de {brand} é o caminho para uma página falsa. Entre só pelo app ou digitando o endereço oficial."

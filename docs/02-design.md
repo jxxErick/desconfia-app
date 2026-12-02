@@ -202,7 +202,7 @@ Outros pontos de extensão: `ContentExtractor` (um por tipo de entrada), `Explan
   then: { severity: HIGH, scamType: GENERIC, title: "Pressa + pedido de pagamento" }
 ```
 
-Mudar regra = editar YAML (e o teste do corpus diz se piorou). O motor só sabe ler "quando todos estes códigos aparecem, gere este sinal".
+Mudar regra = editar YAML (e o teste do corpus diz se piorou). O motor só sabe ler "quando todos estes códigos aparecem, e nenhum destes (`unless`), gere este sinal". Exemplo de `unless`: "fala em nome do banco e pede senha" vira falsa central só quando não há link falso; com link falso, quem conta a história é o link.
 
 ## 5. Pontuação e veredito (`NoisyOrScoringPolicy`)
 
@@ -220,6 +220,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | 0–24 "Nenhum sinal de golpe encontrado" · 25–59 "Suspeito" · 60–100 "Golpe provável" | Faixas em `VerdictBands`, não espalhadas pelo código |
 | "Não deu para analisar" quando não há conteúdo ou metade dos detectores aplicáveis falhou | Melhor admitir do que fingir |
 | **Monotônico:** sinal novo nunca baixa o score | Testado por propriedade (jqwik) |
+| **Tipo de golpe:** o pretexto (falso parente, taxa de entrega, prêmio, loja falsa...) vence o meio (link, Pix, boleto); entre os candidatos, ganha o tipo com mais evidência (o mesmo noisy-OR, por tipo) | O tipo escolhe o "o que fazer": "pacote retido com link falso" pede o conselho da taxa de entrega, não o do link. O corpus mede o acerto do tipo (meta ≥ 85%) |
 
 **Exemplo ponta a ponta:** "Oi mãe, troquei de número 🙏 salva esse. Tô precisando pagar um boleto urgente hoje, consegue fazer um Pix pra mim?"
 
@@ -236,7 +237,9 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 
 | Código | Módulo | Detecta | Severidade | Rede |
 |---|---|---|---|---|
-| `MSG_CREDENTIAL_REQUEST` | message | Pede senha, código de SMS/WhatsApp, dados do cartão | CRÍTICO | — |
+| `MSG_CODE_REQUEST` | message | Pede o código de SMS/WhatsApp (roubo de conta) | CRÍTICO | — |
+| `MSG_PASSWORD_REQUEST` | message | Pede senha ou dados do cartão (o tipo vem dos outros sinais) | CRÍTICO | — |
+| `MSG_DELIVERY_FEE` · `MSG_PIX_ONLY_DEAL` · `MSG_BILL_DISCOUNT` | message | Encomenda retida/taxa de entrega · promoção só no Pix · fatura ou dívida com desconto | MÉDIO · MÉDIO · BAIXO | — |
 | `MSG_NEW_NUMBER` | message | "troquei de número", "salva meu novo" | ALTO | — |
 | `MSG_URGENCY` | message | Urgência, ameaça, prazo curto, bloqueio | MÉDIO | — |
 | `MSG_BRAND_MENTION` | message | Cita banco, órgão ou loja (catálogo `brand`) | INFO (alimenta regras) | — |
@@ -247,6 +250,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `LINK_LOOKALIKE` | link | Nome de marca em domínio não oficial; edição ≤ 1–2 letras de um oficial | ALTO | — |
 | `LINK_PUNYCODE` | link | `xn--`, mistura de alfabetos | ALTO | — |
 | `LINK_SHORTENER` · `LINK_RISKY_TLD` · `LINK_RAW_IP` · `LINK_NO_TLS` · `LINK_FREE_HOSTING` | link | Encurtador, TLD de risco, IP, `http`, `*.vercel.app` e afins | BAIXO | — |
+| `LINK_NOT_OFFICIAL` | link | Cita uma marca e manda link que não é dela (nem usa o nome dela) | BAIXO (ALTO com pressa, por regra) | — |
 | `LINK_FLAGGED` | link | Listado no Google Safe Browsing | CRÍTICO | API |
 | `BOLETO_CHECK_DIGIT` | payment | DV de campo ou geral inválido | ALTO | — |
 | `BOLETO_BANK_MISMATCH` | payment | Banco do código ≠ banco citado/no logo | ALTO | — |

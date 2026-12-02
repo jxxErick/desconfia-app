@@ -244,6 +244,25 @@ class PaymentDetectorsTest {
         }
 
         @Test
+        void flagsAShopThatDoesNotSayItsName() {
+            var signal = detect(
+                            detector,
+                            "Segue o Pix da loja, a chave é o CPF do nosso gerente: 529.982.247-25. Pague em 30 minutos")
+                    .signals()
+                    .getFirst();
+
+            assertThat(signal.why()).contains("uma loja ou empresa").contains("cpf");
+            assertThat(signal.subject()).isNull();
+        }
+
+        @Test
+        void aPersonPayingAPersonIsNoCompany() {
+            assertThat(detect(detector, "Mãe, segue minha chave pix: 529.982.247-25")
+                            .signals())
+                    .isEmpty();
+        }
+
+        @Test
         void flagsAPhoneKeyWrittenWithoutCountryCode() {
             assertThat(detect(detector, "Shopee: pagamento somente no Pix para a chave 11987654321")
                             .signals())
