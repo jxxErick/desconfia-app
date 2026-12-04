@@ -160,7 +160,13 @@ class PipelinePartsTest {
         private final AnalysisReader reader = mock(AnalysisReader.class);
         private final AnalysisEvents events = new AnalysisEvents(
                 reader,
-                new AnalysisProperties(Duration.ofSeconds(1), Duration.ofSeconds(2), 90, Duration.ofMinutes(1)));
+                new AnalysisProperties(
+                        Duration.ofSeconds(1),
+                        Duration.ofSeconds(2),
+                        90,
+                        Duration.ofMinutes(1),
+                        3,
+                        Duration.ofSeconds(5)));
 
         @Test
         void keepsListenersUntilTheAnalysisFinishes() {
@@ -205,6 +211,7 @@ class PipelinePartsTest {
                     "PASTE",
                     "Mãe",
                     "texto",
+                    List.of(),
                     null,
                     null,
                     null,

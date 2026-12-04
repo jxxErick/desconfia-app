@@ -51,6 +51,6 @@ rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh
   component "==Analysis\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Analysis
 }
 
-Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 
 @enduml

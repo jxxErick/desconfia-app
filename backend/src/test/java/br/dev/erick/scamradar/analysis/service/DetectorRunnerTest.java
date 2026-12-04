@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 
 class DetectorRunnerTest {
 
-    private static final AnalysisProperties FAST =
-            new AnalysisProperties(Duration.ofMillis(200), Duration.ofMillis(400), 90, Duration.ofMinutes(1));
+    private static final AnalysisProperties FAST = new AnalysisProperties(
+            Duration.ofMillis(200), Duration.ofMillis(400), 90, Duration.ofMinutes(1), 3, Duration.ofSeconds(5));
 
     private final AnalysisWorkers workers = new AnalysisWorkers();
 

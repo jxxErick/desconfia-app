@@ -2,6 +2,7 @@ package br.dev.erick.scamradar.analysis.dto;
 
 import br.dev.erick.scamradar.analysis.ScamTypes;
 import br.dev.erick.scamradar.analysis.model.Analysis;
+import br.dev.erick.scamradar.analysis.model.AnalysisFile;
 import br.dev.erick.scamradar.analysis.model.AnalysisSignal;
 import br.dev.erick.scamradar.analysis.model.DetectorRun;
 import br.dev.erick.scamradar.analysis.spi.ScamType;
@@ -29,6 +30,9 @@ public final class AnalysisResponses {
                 .toList();
         int notChecked =
                 (int) analysis.runs().stream().filter(DetectorRun::notChecked).count();
+        List<FileResponse> files = analysis.files().stream()
+                .map(file -> new FileResponse(file.id(), file.name(), file.mediaType(), file.size()))
+                .toList();
         ScamType scamType = analysis.scamType();
         return new AnalysisResponse(
                 analysis.id(),
@@ -36,6 +40,7 @@ public final class AnalysisResponses {
                 analysis.source().name(),
                 analysis.ownerName(),
                 analysis.contentText(),
+                files,
                 analysis.score(),
                 analysis.verdict() == null ? null : analysis.verdict().name(),
                 VerdictLabels.of(analysis.verdict()),
@@ -60,8 +65,19 @@ public final class AnalysisResponses {
                 analysis.verdict() == null ? null : analysis.verdict().name(),
                 VerdictLabels.of(analysis.verdict()),
                 scamTitle(analysis.scamType()),
-                preview(analysis.contentText()),
+                preview(analysis),
                 analysis.createdAt());
+    }
+
+    // a print with only a QR code has no text: the list shows the file names instead
+    private static String preview(Analysis analysis) {
+        String text = analysis.contentText();
+        List<AnalysisFile> files = analysis.files();
+        if (text != null && text.isBlank() && !files.isEmpty()) {
+            return "📎 "
+                    + String.join(", ", files.stream().map(AnalysisFile::name).toList());
+        }
+        return preview(text);
     }
 
     private static @Nullable String scamTitle(@Nullable ScamType type) {

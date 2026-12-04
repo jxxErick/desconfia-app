@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
  * Everything the result screen shows (RF10-RF13).
  *
  * @param text the analyzed text (highlights point into it); empty after the retention period
+ * @param files the prints, photos and PDFs sent with it
  * @param notChecked how many checks did not answer this time
  */
 public record AnalysisResponse(
@@ -17,6 +18,7 @@ public record AnalysisResponse(
         String source,
         String ownerName,
         @Nullable String text,
+        List<FileResponse> files,
         @Nullable Integer score,
         @Nullable String verdict,
         @Nullable String verdictLabel,

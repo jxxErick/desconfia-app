@@ -8,6 +8,8 @@ import br.dev.erick.scamradar.analysis.dto.AnalysisSummary;
 import br.dev.erick.scamradar.analysis.dto.HistoryPage;
 import br.dev.erick.scamradar.analysis.model.Analysis;
 import br.dev.erick.scamradar.analysis.model.AnalysisStatus;
+import br.dev.erick.scamradar.analysis.model.FileType;
+import br.dev.erick.scamradar.analysis.model.StoredFile;
 import br.dev.erick.scamradar.analysis.repository.AnalysisRepository;
 import br.dev.erick.scamradar.shared.exception.NotFoundException;
 import br.dev.erick.scamradar.shared.security.CurrentUser;
@@ -65,6 +67,20 @@ public class AnalysisReader implements AnalysisQueries {
 
     public void requireVisible(CurrentUser user, UUID id) {
         visible(user, id);
+    }
+
+    /** A file of an analysis the person can see; anyone else gets "not found", not "forbidden". */
+    public StoredFile visibleFile(CurrentUser user, UUID id, long fileId) {
+        return visible(user, id).files().stream()
+                .filter(file -> file.id() == fileId)
+                .findFirst()
+                .map(file -> new StoredFile(
+                        file.name(),
+                        FileType.ofMediaType(file.mediaType()).orElseThrow(),
+                        file.size(),
+                        file.sha256(),
+                        file.path()))
+                .orElseThrow(() -> NotFoundException.of("o arquivo"));
     }
 
     public boolean isFinished(UUID id) {

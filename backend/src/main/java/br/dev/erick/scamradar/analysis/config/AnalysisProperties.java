@@ -11,6 +11,8 @@ import org.springframework.validation.annotation.Validated;
  * @param networkDetectorTimeout for detectors that call the network (4 s)
  * @param retentionDays the raw text is erased after this many days (RF44)
  * @param liveUpdatesTimeout how long the live results stream stays open
+ * @param maxFiles prints, photos or PDFs per analysis (each up to the multipart limit, RF02)
+ * @param extractionTimeout per extractor: reading a PDF or the text of a print
  */
 @Validated
 @ConfigurationProperties("scamradar.analysis")
@@ -18,4 +20,6 @@ public record AnalysisProperties(
         @NotNull Duration detectorTimeout,
         @NotNull Duration networkDetectorTimeout,
         @Min(1) int retentionDays,
-        @NotNull Duration liveUpdatesTimeout) {}
+        @NotNull Duration liveUpdatesTimeout,
+        @Min(1) int maxFiles,
+        @NotNull Duration extractionTimeout) {}

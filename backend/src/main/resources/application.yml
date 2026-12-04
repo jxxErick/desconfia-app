@@ -22,9 +22,9 @@ spring:
     time-zone: America/Sao_Paulo
   servlet:
     multipart:
-      # up to 10 MB per file, a few files per analysis (RF02)
+      # up to 10 MB per file and 3 files per analysis (RF02); nginx allows the same
       max-file-size: 10MB
-      max-request-size: 25MB
+      max-request-size: 32MB
   modulith:
     events:
       # a help request e-mail interrupted by a restart is sent again (RNF07)
@@ -98,6 +98,8 @@ scamradar:
     network-detector-timeout: 4s
     retention-days: 90
     live-updates-timeout: 3m
+    max-files: 3
+    extraction-timeout: 45s
   link:
     # registration date of linked domains (RF22); only the domain name leaves the machine
     rdap-enabled: ${RDAP_ENABLED:true}

@@ -87,6 +87,10 @@ public class Analysis {
     @OrderBy("id")
     private List<DetectorRun> runs = new ArrayList<>();
 
+    @OneToMany(mappedBy = "analysis", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    private List<AnalysisFile> files = new ArrayList<>();
+
     protected Analysis() {}
 
     public Analysis(
@@ -123,6 +127,12 @@ public class Analysis {
 
     public void addRun(String detectorId, DetectorRunStatus status, long millis) {
         runs.add(new DetectorRun(this, detectorId, status, millis));
+    }
+
+    /** Files are numbered in the order they were sent. */
+    public void addFile(StoredFile file) {
+        files.add(new AnalysisFile(
+                this, files.size() + 1, file.name(), file.type(), file.size(), file.sha256(), file.path()));
     }
 
     public void complete(RiskAssessment assessment, Explanation explanation, Instant now) {
@@ -221,5 +231,9 @@ public class Analysis {
 
     public List<DetectorRun> runs() {
         return List.copyOf(runs);
+    }
+
+    public List<AnalysisFile> files() {
+        return List.copyOf(files);
     }
 }

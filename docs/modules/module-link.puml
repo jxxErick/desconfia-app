@@ -53,7 +53,7 @@ rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh
   component "==Brand\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Brand
 }
 
-Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Brand --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Link --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Link --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
