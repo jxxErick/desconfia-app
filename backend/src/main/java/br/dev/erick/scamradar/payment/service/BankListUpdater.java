@@ -3,6 +3,7 @@ package br.dev.erick.scamradar.payment.service;
 import br.dev.erick.scamradar.payment.config.BankProperties;
 import br.dev.erick.scamradar.payment.parser.ParticipantsCsv;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,7 +39,9 @@ public class BankListUpdater {
     @Scheduled(initialDelayString = "PT2M", fixedDelayString = "P7D")
     public void refresh() {
         try {
-            String csv = http.get().uri(properties.sourceUrl()).retrieve().body(String.class);
+            // the file is UTF-8; as a String with no charset in the answer, Spring would read it as ISO-8859-1
+            byte[] body = http.get().uri(properties.sourceUrl()).retrieve().body(byte[].class);
+            String csv = body == null ? null : new String(body, StandardCharsets.UTF_8);
             if (csv == null || ParticipantsCsv.parse(csv).size() < properties.minimumBanks()) {
                 log.warn("Bank list refresh skipped: unexpected file");
                 return;

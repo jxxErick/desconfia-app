@@ -75,6 +75,8 @@ class BankServiceTest {
             new BankListUpdater(banks, properties(server, 3)).refresh();
 
             assertThat(banks.size()).isEqualTo(3);
+            // the Central Bank answers text/csv with no charset: the accents must survive
+            assertThat(banks.nameOf("341")).contains("ITAÚ UNIBANCO S.A.");
         } finally {
             server.stop(0);
         }
@@ -120,6 +122,7 @@ class BankServiceTest {
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/csv");
             exchange.sendResponseHeaders(200, bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.close();
