@@ -35,12 +35,21 @@ export interface FindingView {
   payload: unknown;
 }
 
+/** A print, photo or PDF sent with the analysis; the bytes come from /api/analyses/{id}/files/{fileId}. */
+export interface FileView {
+  id: number;
+  name: string;
+  mediaType: string;
+  size: number;
+}
+
 export interface AnalysisView {
   id: string;
   status: AnalysisStatus;
   source: string;
   ownerName: string;
   text: string | null;
+  files: FileView[];
   score: number | null;
   verdict: Verdict | null;
   verdictLabel: string | null;

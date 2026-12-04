@@ -15,6 +15,18 @@ export class AnalysisApi {
     return this.http.post<{ id: string }>('/api/analyses', { text });
   }
 
+  /** Prints, photos and PDFs, with or without a message (multipart; the browser sets the boundary). */
+  upload(text: string, files: readonly File[]): Observable<{ id: string }> {
+    const form = new FormData();
+    if (text) {
+      form.append('text', text);
+    }
+    for (const file of files) {
+      form.append('files', file, file.name);
+    }
+    return this.http.post<{ id: string }>('/api/analyses', form);
+  }
+
   get(id: string): Observable<AnalysisView> {
     return this.http.get<AnalysisView>(`/api/analyses/${id}`);
   }

@@ -1,8 +1,8 @@
 <section class="page">
   <h1 class="page-title">Olá, {{ firstName() }}! Recebeu algo estranho?</h1>
   <p class="muted">
-    Cole aqui a mensagem, o link, a linha do boleto ou o Pix copia e cola. O Desconfia mostra o que
-    é suspeito, por quê e o que fazer.
+    Cole aqui a mensagem, o link, a linha do boleto ou o Pix copia e cola, ou mande o print, a foto
+    ou o PDF. O Desconfia mostra o que é suspeito, por quê e o que fazer.
   </p>
 
   <label class="visually-hidden" for="content">Conteúdo para analisar</label>
@@ -13,7 +13,78 @@
     placeholder="Cole aqui a mensagem, o link, o boleto ou o Pix"
     [value]="content()"
     (input)="onInput($event)"
+    (paste)="onPaste($event)"
   ></textarea>
+
+  <div class="file-buttons">
+    <input
+      #camera
+      type="file"
+      hidden
+      capture="environment"
+      [accept]="pictureTypes"
+      (change)="onPick($event)"
+    />
+    <input
+      #gallery
+      type="file"
+      hidden
+      multiple
+      [accept]="acceptedTypes"
+      (change)="onPick($event)"
+    />
+    <button
+      mat-stroked-button
+      type="button"
+      class="camera"
+      (click)="camera.click()"
+      [disabled]="full() || sending()"
+    >
+      <mat-icon>photo_camera</mat-icon>
+      Tirar foto
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="gallery.click()"
+      [disabled]="full() || sending()"
+    >
+      <mat-icon>add_photo_alternate</mat-icon>
+      Escolher print ou PDF
+    </button>
+    <span class="muted small">Até {{ maxFiles }} arquivos de até 10 MB.</span>
+  </div>
+
+  @if (attachments().length) {
+    <ul class="attachments" aria-label="Arquivos para analisar">
+      @for (attachment of attachments(); track attachment) {
+        <li class="attachment">
+          @if (attachment.preview; as preview) {
+            <img class="thumb" [src]="preview" alt="" />
+          } @else {
+            <mat-icon class="thumb pdf" aria-hidden="true">picture_as_pdf</mat-icon>
+          }
+          <span class="file-name">
+            {{ attachment.file.name }}
+            <small class="muted">{{ sizeLabel(attachment.file.size) }}</small>
+          </span>
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="'Tirar ' + attachment.file.name"
+            [disabled]="sending()"
+            (click)="remove(attachment)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (fileError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
 
   <div class="actions">
     @if (kindLabel(); as label) {
@@ -23,7 +94,7 @@
       </p>
     }
     <span class="spacer"></span>
-    @if (kind() !== 'empty') {
+    @if (ready()) {
       <button mat-flat-button type="button" (click)="analyze()" [disabled]="sending()">
         <mat-icon>policy</mat-icon>
         {{ sending() ? 'Enviando…' : 'Analisar' }}

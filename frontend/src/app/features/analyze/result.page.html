@@ -41,9 +41,38 @@
       </section>
     }
 
+    @if (analysis.files.length) {
+      <section class="card" aria-labelledby="files-title">
+        <h2 id="files-title">{{ analysis.files.length === 1 ? 'O arquivo' : 'Os arquivos' }}</h2>
+        <ul class="files">
+          @for (file of analysis.files; track file.id) {
+            <li>
+              <a [href]="fileUrl(analysis.id, file.id)" target="_blank" rel="noopener">
+                @if (isPdf(file.mediaType)) {
+                  <mat-icon class="thumb pdf" aria-hidden="true">picture_as_pdf</mat-icon>
+                } @else {
+                  <img class="thumb" [src]="fileUrl(analysis.id, file.id)" alt="" loading="lazy" />
+                }
+                <span class="file-name">
+                  {{ file.name }}
+                  <small class="muted">{{ sizeLabel(file.size) }}</small>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     @if (analysis.text) {
       <section class="card" aria-labelledby="message-title">
-        <h2 id="message-title">A mensagem</h2>
+        <h2 id="message-title">{{ analysis.files.length ? 'O texto' : 'A mensagem' }}</h2>
+        @if (analysis.files.length) {
+          <p class="muted hint">
+            O texto dos prints e fotos é lido pela máquina e pode ter uma letra ou um número
+            trocado.
+          </p>
+        }
         <p class="muted hint">Toque nas partes marcadas para ver o porquê.</p>
         <app-highlighted-text [text]="analysis.text" [highlights]="highlights()" />
       </section>

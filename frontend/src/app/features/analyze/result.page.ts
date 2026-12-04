@@ -11,6 +11,7 @@ import { SpeakButtonComponent } from '../../shared/ui/speak-button';
 import { HelpPanelComponent } from '../family/help-panel';
 import { AnalysisApi } from './analysis.api';
 import { AnalysisView, SEVERITY_LABELS, SEVERITY_ORDER, SignalView } from './analysis.models';
+import { isPdf, sizeLabel } from './attachments';
 import { FindingHostComponent } from './findings/finding-host';
 
 /** The result: Golpômetro, highlighted message, signals, x-rays and what to do, live while it runs (RF10-RF13). */
@@ -38,6 +39,8 @@ export class ResultPage {
   protected readonly analysis = signal<AnalysisView | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly severityLabels = SEVERITY_LABELS;
+  protected readonly isPdf = isPdf;
+  protected readonly sizeLabel = sizeLabel;
 
   protected readonly running = computed(() => this.analysis()?.status === 'RUNNING');
   protected readonly alerts = computed(() =>
@@ -72,6 +75,10 @@ export class ResultPage {
       });
       onCleanup(() => live.unsubscribe());
     });
+  }
+
+  protected fileUrl(analysisId: string, fileId: number): string {
+    return `/api/analyses/${analysisId}/files/${fileId}`;
   }
 
   private loadOnce(id: string): void {
