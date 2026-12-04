@@ -78,11 +78,12 @@
 ## Marco 5 — Arquivos: print, PDF e QR
 *Pronto quando:* mando o PDF de um boleto adulterado (linha ≠ código de barras) e recebo CRÍTICO; mando o print de um QR e vejo quem recebe.
 
-- [ ] **T5.1** Upload seguro (tipo pelos bytes, 10 MB, PDF até 5 páginas) **(RF02, RNF04)**
-- [ ] **T5.2** `ImageExtractor` e `PdfExtractor`: ZXing (QR + ITF) e PDFBox (texto + página renderizada) **(RF03)**
-- [ ] **T5.3** `BOLETO_BARCODE_MISMATCH` **(RF18)**
-- [ ] **T5.4** (S) `OcrProvider`: spike Tesseract local × visão do Claude, decidido pelo acerto em 20 prints reais **(RF05)**
-- [ ] **T5.5** Front: câmera e galeria (`<input capture>`), prévia do arquivo
+- [x] **T5.1** Upload seguro (tipo pelos bytes, 10 MB, PDF até 5 páginas) **(RF02, RNF04)**
+- [x] **T5.2** `ImageExtractor` e `PdfExtractor`: ZXing (QR + ITF) e PDFBox (texto + página renderizada) **(RF03)**
+- [x] **T5.3** `BOLETO_BARCODE_MISMATCH` **(RF18)**
+- [~] **T5.4** (S) `OcrProvider`: spike Tesseract local × visão do Claude, decidido pelo acerto em 20 prints reais **(RF05)**. Tesseract no ar com as proteções contra erro de leitura (§4.4 do design); falta o Erick medir 20 prints reais com o `OcrSpikeTest` e decidir se a visão do Claude entra (T6.6)
+- [x] **T5.5** Front: câmera e galeria (`<input capture>`), prévia do arquivo **(RF02)**
+- [x] **T5.6** Compartilhar prints e PDFs do WhatsApp e da galeria: `share_target` por `POST` multipart, recebido pelo service worker **(RF04)**
 
 ## Marco 6 — IA
 *Pronto quando:* mensagens que os detectores não pegam ganham sinais da IA, a explicação vem em linguagem simples, e sem token tudo continua funcionando.
@@ -92,6 +93,7 @@
 - [ ] **T6.3** `AiExplanationWriter` com plano B no modelo de texto **(RF29)**
 - [ ] **T6.4** Defesa contra prompt injection + mensagens "que tentam mandar na IA" no corpus
 - [ ] **T6.5** Liga/desliga e aviso "analisado também pela IA" **(RF30)**
+- [ ] **T6.6** (se o spike do OCR pedir) Visão do Claude como segundo `OcrProvider`, desligada por padrão: a imagem sairia de casa **(RF05)**
 
 ## Marco 7 — Escola anti-golpe
 *Pronto quando:* a mãe joga 10 cartas do "Golpe ou não?" e entende cada uma.

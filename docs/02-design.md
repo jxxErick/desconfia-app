@@ -204,6 +204,19 @@ Outros pontos de extensão: `ContentExtractor` (um por tipo de entrada), `Explan
 
 Mudar regra = editar YAML (e o teste do corpus diz se piorou). O motor só sabe ler "quando todos estes códigos aparecem, e nenhum destes (`unless`), gere este sinal". Exemplo de `unless`: "fala em nome do banco e pede senha" vira falsa central só quando não há link falso; com link falso, quem conta a história é o link.
 
+### 4.4 Arquivos: QR, barras e OCR
+
+- **Extratores em paralelo, cada um com prazo próprio (45 s):** texto colado (1), imagem (2: o ZXing lê QR codes e as barras ITF, também com a imagem girada ou com fundo transparente), PDF (3: camada de texto pelo PDFBox e páginas renderizadas a 300 dpi para os códigos) e OCR (4). O texto de cada um entra na `Evidence` nessa ordem.
+- **OCR:** Tesseract local com o modelo `por` (`tesseract stdin stdout -l por --psm 3`, pela entrada e saída padrão, sem arquivo temporário), 20 s por imagem. Antes de ler, a foto é virada pela orientação EXIF, ampliada se for pequena e clareada se estiver no modo escuro. Desliga sozinho se o programa ou o modelo não estiver na máquina. Nada sai de casa.
+- **Proteção contra erro de leitura:** o texto lido por OCR fica marcado na `Evidence` (`ocrSpans`). Linha digitável e Pix copia e cola lidos por OCR só valem se os dígitos verificadores ou o CRC baterem. Link que pode ser um endereço oficial mal lido (`ltau.com.br`, `nubank.corn.br`) fica de fora: nem acusa imitação, nem dá falsa segurança. Acentos saem dos endereços (`itaú.com.br` → `itau.com.br`).
+- **Spike Tesseract × visão do Claude (T5.4):** o `OcrSpikeTest` mede o acerto em prints reais guardados fora do Git (`corpus-private/ocr/`, com um `.txt` do texto real ao lado de cada print) e escreve `ocr-report.md` na mesma pasta: caracteres certos, fatos achados (links, telefones, números longos, valores, Pix), fatos inventados e tempo por print. O console mostra só os totais. Sem instalar nada no Windows, da raiz do repositório:
+
+  ```powershell
+  docker run --rm -v "${PWD}\backend:/src" -v "${PWD}\corpus-private\ocr:/prints" -v "$HOME\.m2:/root/.m2" -e OCR_SPIKE_DIR=/prints -w /src maven:3.9-eclipse-temurin-25 bash -c "apt-get update -qq && apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-por > /dev/null && mvn -B test -Dtest=OcrSpikeTest -Djacoco.skip=true"
+  ```
+
+  Se o Tesseract acertar os fatos de quase todos os prints, fica só ele. Se não, a visão do Claude entra no Marco 6 como segundo `OcrProvider` (T6.6), desligada por padrão, porque a imagem sairia de casa.
+
 ## 5. Pontuação e veredito (`NoisyOrScoringPolicy`)
 
 Cada sinal vira uma "probabilidade" `pᵢ = base(severidade) × confiança × peso do detector`, e as evidências se somam como independentes (**noisy-OR**):
@@ -299,7 +312,7 @@ Quatro blocos de 11 dígitos + DV. O 2º dígito é o **segmento** (prefeitura, 
 
 ### 7.4 Código de barras × linha digitável
 
-O ZXing lê o código ITF (Interleaved 2 of 5) da imagem ou da página do PDF renderizada → 44 dígitos → convertido para a linha e comparado com a linha impressa (texto do PDF ou OCR). Diferença = **boleto adulterado** (CRÍTICO).
+O ZXing lê o código ITF (Interleaved 2 of 5) da imagem ou da página do PDF renderizada → 44 dígitos → convertido para a linha e comparado com a linha impressa (texto do PDF ou OCR). Diferença = **boleto adulterado** (`BOLETO_BARCODE_MISMATCH`, CRÍTICO), dizendo o que mudou: banco, valor ou os dados de quem recebe. O ITF não tem verificação própria, então barras só valem se o DV geral do boleto bater, e só linhas impressas válidas entram na comparação: barras mal lidas nunca viram alarme. Quando as barras confirmam a linha, o raio-X diz "As barras do boleto conferem com este número"; barras sem linha impressa viram o raio-X sozinhas ("Número montado a partir das barras").
 
 ### 7.5 Pix (BR Code, padrão EMV)
 
@@ -374,7 +387,8 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/analyses/{id}/events` | SSE: `signal`, `verdict`, `explanation`, `done` |
 | `GET /api/analyses/{id}` · `DELETE /api/analyses/{id}` | Resultado completo · apagar |
 | `GET /api/analyses?cursor=` | Histórico (paginação por cursor) |
-| `GET /compartilhar?title=&text=&url=` (rota do Angular) | Recebe o compartilhamento do Android: a página cria a análise pela API e vai para `/resultado/{id}`. Fotos e PDFs compartilhados entram no Marco 5 |
+| `GET /compartilhar?title=&text=&url=` · `POST /compartilhar` (Angular e service worker) | Recebe o compartilhamento do Android: a página cria a análise pela API e vai para `/resultado/{id}`. Prints e PDFs chegam por `POST` multipart ao service worker, que os guarda e abre `/compartilhar?recebido=1` (ou `?falhou=1`) |
+| `GET /api/analyses/{id}/files/{fileId}` | O print, a foto ou o PDF como foi enviado, sem cache |
 | `POST /api/payment/boleto/inspect` · `POST /api/payment/pix/inspect` | Raio-X instantâneo enquanto cola |
 | `POST /api/analyses/{id}/help-requests` · `GET /api/analyses/{id}/help-request` | Pedir ajuda · o pedido daquela análise (204 se não houver) |
 | `GET /api/help-requests?status=` · `GET /api/help-requests/open-count` · `POST /api/help-requests/{id}/answer` | Caixa do guardião (e as respostas do protegido) |
@@ -427,13 +441,15 @@ frontend/src/app/
 - `SwipeDeckComponent`: cartas com arrastar (pointer events) e botões/teclado como alternativa.
 - `SpeakButtonComponent`: `speechSynthesis` com voz pt-BR.
 
-**PWA:** `@angular/service-worker` + `manifest.webmanifest` com `share_target` por **GET** para `/compartilhar` (campos `title`, `text`, `url`): a navegação `GET` leva o cookie de sessão (`SameSite=Lax`) e não precisa de exceção de CSRF; a página tira o texto da barra de endereço na hora e o nginx não registra essa rota no log. Fotos e PDFs (que pedem `POST` multipart) ficam para o Marco 5. O service worker guarda só o app, nunca respostas da API. Ícones gerados por `frontend/scripts/make-icons.mjs`. Funciona no Chrome do Android com o app instalado; iPhone não tem share target.
+**Enviar arquivos:** na tela "Analisar", "Tirar foto" abre a câmera do celular (`<input capture>`, só em tela de toque) e "Escolher print ou PDF" abre a galeria ou os arquivos; no computador, colar um print (Ctrl+V) também vale. Cada arquivo mostra prévia, tamanho e botão de tirar. A tela confere antes os mesmos limites da API (3 arquivos, 10 MB, JPG/PNG/WebP/PDF), fica com os bons e diz o que há de errado com os outros. Com arquivo a análise vai em multipart; só texto continua em JSON. O resultado lista os arquivos (cada um abre o original) e avisa que o texto lido dos prints pode ter uma letra ou um número trocado.
+
+**PWA:** `manifest.webmanifest` com `share_target` por **POST** multipart para `/compartilhar` (campos `title`, `text`, `url` e `files`, só JPG, PNG, WebP e PDF). O service worker é o `sw.js`, que registra o próprio `fetch` antes de importar o do Angular (`ngsw-worker.js`): pega o `POST /compartilhar`, guarda os arquivos e o texto no Cache Storage e redireciona (303) para `/compartilhar?recebido=1`. A página lê o que foi guardado, apaga na hora (e ignora o que tiver mais de 10 minutos) e cria a análise pela API normal, com CSRF; se um arquivo não puder ir (tipo, tamanho, mais de 3), abre a tela "Analisar" já preenchida, mostrando qual. Texto puro continua como antes: a página tira o texto da barra de endereço na hora e o nginx não registra essa rota no log. Sem service worker, o nginx responde o `POST` com 303 para `/compartilhar?falhou=1`, e a página explica. Fora isso, o service worker guarda só o app, nunca respostas da API. Ícones gerados por `frontend/scripts/make-icons.mjs`. Funciona no Chrome do Android com o app instalado; iPhone não tem share target. Quem instalou antes do Marco 5 recebe o novo `share_target` quando o Chrome atualiza o app instalado (pode levar um dia); reinstalar resolve na hora.
 
 **Identidade visual:** fonte **Atkinson Hyperlegible** (feita para baixa visão), alvos de toque grandes, verde "nenhum sinal", âmbar "suspeito", vermelho "golpe provável", azul do guardião; tema claro e escuro; modo "letra grande" por usuário.
 
 ## 14. Infraestrutura
 
-- **Compose `scam-radar`:** `db` (postgres:17), `api` (JRE 25 glibc + Claude Code CLI; Tesseract se o spike do OCR escolher), `web` (nginx com o Angular e proxy de `/api`; `proxy_buffering off` na rota de SSE), `backup` (`pg_dump` na subida e a cada 24 h, guarda 30, igual ao provas-app), `tunnel` (profile opcional: Cloudflare Tunnel ou Tailscale Funnel, conforme a decisão).
+- **Compose `scam-radar`:** `db` (postgres:17), `api` (JRE 25 glibc + Claude Code CLI + Tesseract com o modelo `por`, também instalado no CI), `web` (nginx com o Angular e proxy de `/api`; `proxy_buffering off` na rota de SSE), `backup` (`pg_dump` na subida e a cada 24 h, guarda 30, igual ao provas-app), `tunnel` (profile opcional: Cloudflare Tunnel ou Tailscale Funnel, conforme a decisão).
 - **Porta 8050** na rede de casa; HTTPS pelo túnel para o celular fora de casa e para o PWA.
 - `.env.example` com `DB_PASSWORD`, `MAIL_*`, `CLAUDE_CODE_OAUTH_TOKEN`, `SAFE_BROWSING_KEY` (vazias).
 - **CI (GitHub Actions):** `mvn -B verify` (testes, ArchUnit, Modulith, Spotless, JaCoCo) + `npm ci && npm test && ng build`; Playwright nos fluxos principais.
@@ -441,7 +457,7 @@ frontend/src/app/
 ## 15. Segurança e privacidade
 
 - Sessão por cookie `HttpOnly`/`Secure`/`SameSite=Lax`, CSRF, limite de tentativas de login (padrão do cartao-app).
-- O compartilhamento de texto é um `GET /compartilhar` atendido pelo Angular: a análise é criada pela API normal, com CSRF. O texto passa pela URL só até a página abrir (sai da barra na hora e fica fora do log do nginx). Arquivos compartilhados (Marco 5) vão precisar de `POST`.
+- O compartilhamento de texto é um `GET /compartilhar` atendido pelo Angular: a análise é criada pela API normal, com CSRF. O texto passa pela URL só até a página abrir (sai da barra na hora e fica fora do log do nginx). Arquivos compartilhados chegam por `POST` ao service worker, ficam no Cache Storage do próprio celular só até a página mandá-los pela API (com CSRF) e são apagados em seguida; não há exceção de CSRF.
 - **Cabeçalhos de segurança** (CSP, X-Frame-Options...) num arquivo só, incluído em todo `location` do nginx que define cabeçalhos próprios: o nginx descarta os herdados nesse caso.
 - **Autorização no serviço**, não só na rota: protegido só enxerga o que é dele; guardião enxerga a família.
 - **Anti-SSRF:** `SafeHttpClient` (§8). Os servidores RDAP e o Safe Browsing são endereços fixos ou vindos do bootstrap oficial da IANA.
@@ -491,5 +507,5 @@ frontend/src/app/
 | PC desligado = mãe sem resposta | Decisão de hospedagem (VPS) e aviso offline no service worker |
 | Share Target exige HTTPS e Android | Túnel HTTPS; no iPhone, colar ou print |
 | RDAP lento ou fora | Cache, timeout e "não verificado" |
-| OCR ruim em print | OCR é Should; spike Tesseract × visão do Claude; dá para colar o texto |
+| OCR ruim em print | OCR é Should; texto lido por OCR só vale com dígito verificador ou CRC batendo, e endereço oficial mal lido fica de fora (§4.4); spike com prints reais decide se a visão do Claude entra; dá para colar o texto |
 | Escopo grande | Marcos que terminam usáveis; MVP = Marcos 0–4 |
