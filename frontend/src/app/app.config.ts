@@ -29,8 +29,9 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline' } },
-    // the installed app opens even with the PC off, to say so; API answers are never cached (privacy)
-    provideServiceWorker('ngsw-worker.js', {
+    // the installed app opens even with the PC off, to say so; API answers are never cached (privacy).
+    // sw.js wraps the Angular worker and takes the files shared from other apps (RF04)
+    provideServiceWorker('sw.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),

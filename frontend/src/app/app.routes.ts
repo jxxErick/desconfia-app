@@ -62,7 +62,8 @@ export const routes: Routes = [
         loadComponent: () => import('./features/family/members.page').then((m) => m.MembersPage),
       },
       {
-        // the Android share sheet (PWA share target, RF04): GET with title, text and url
+        // the Android share sheet (PWA share target, RF04): a message comes by GET with title, text and url;
+        // prints and PDFs by POST to the service worker (public/sw.js), which opens this page with "recebido"
         path: 'compartilhar',
         title: 'Compartilhado · Desconfia',
         loadComponent: () => import('./features/share/share.page').then((m) => m.SharePage),

@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { messageOf } from '../../core/api/problem';
 import { AuthStore } from '../../core/auth/auth.store';
 import { AnalysisApi } from './analysis.api';
+import { AnalyzeDraft } from './analyze-draft';
 import {
   ACCEPTED_TYPES,
   Attachment,
@@ -71,6 +72,13 @@ export class AnalyzePage {
   protected readonly sendError = signal<string | null>(null);
 
   constructor() {
+    // a share with a file that could not go straight to the analysis
+    const draft = inject(AnalyzeDraft).take();
+    if (draft) {
+      this.content.set(draft.text);
+      this.settled.set(draft.text);
+      this.add(draft.files);
+    }
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.inspectTimer);
       this.attachments().forEach(release);

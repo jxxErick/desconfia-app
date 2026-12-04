@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 
 import { AuthStore } from '../../core/auth/auth.store';
 import { AnalysisApi } from './analysis.api';
+import { AnalyzeDraft } from './analyze-draft';
 import { AnalyzePage } from './analyze.page';
 
 const CAMERA = 0;
@@ -159,5 +160,41 @@ describe('AnalyzePage files', () => {
     fixture.destroy();
 
     expect(released).toEqual(['blob:preview-1', 'blob:preview-2']);
+  });
+});
+
+describe('AnalyzePage with a share that could not go', () => {
+  it('opens with the message and the good files, saying what is wrong', () => {
+    URL.createObjectURL = () => 'blob:preview';
+    URL.revokeObjectURL = () => undefined;
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AnalysisApi, useValue: {} },
+        { provide: AuthStore, useValue: { user: signal({ name: 'Maria Silva' }) } },
+      ],
+    });
+    TestBed.inject(AnalyzeDraft).keep({
+      text: 'Olha isso',
+      files: [
+        new File(['png'], 'print.png', { type: 'image/png' }),
+        new File(['mp4'], 'video.mp4', { type: 'video/mp4' }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(AnalyzePage);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('textarea')?.value).toBe('Olha isso');
+    expect(page.querySelectorAll('.attachment')).toHaveLength(1);
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('"video.mp4"');
+    expect(TestBed.inject(AnalyzeDraft).take()).toBeNull();
+
+    fixture.destroy();
+    Reflect.deleteProperty(URL, 'createObjectURL');
+    Reflect.deleteProperty(URL, 'revokeObjectURL');
   });
 });
