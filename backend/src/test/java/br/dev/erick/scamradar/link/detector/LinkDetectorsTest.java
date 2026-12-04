@@ -13,8 +13,10 @@ import br.dev.erick.scamradar.analysis.spi.Finding;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
+import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.brand.Brands;
 import br.dev.erick.scamradar.link.dto.LinkXray;
+import br.dev.erick.scamradar.link.model.OcrMisreads;
 import br.dev.erick.scamradar.link.model.RdapAnswer;
 import br.dev.erick.scamradar.link.model.RdapStatus;
 import br.dev.erick.scamradar.link.service.DomainAgeService;
@@ -266,6 +268,45 @@ class LinkDetectorsTest {
 
         private static Evidence scanned(String text, String payload) {
             return Evidence.of(text, List.of(new DecodedCode(CodeFormat.QR_CODE, payload)));
+        }
+    }
+
+    @Nested
+    class ReadByOcr {
+
+        private final LookalikeDomainDetector lookalike = new LookalikeDomainDetector(INSPECTOR);
+
+        @Test
+        void anOfficialAddressWithAMisreadLetterIsNoImitation() {
+            assertThat(lookalike
+                            .detect(fromAPrint("Acesse ltau.com.br pelo app"))
+                            .signals())
+                    .isEmpty();
+            assertThat(lookalike.detect(fromAPrint("Acesse nubank.corn.br")).signals())
+                    .isEmpty();
+            assertThat(signals(lookalike, "Acesse ltau.com.br pelo app"))
+                    .extracting(Signal::code)
+                    .containsExactly("LINK_LOOKALIKE");
+        }
+
+        @Test
+        void anImitationIsStillAnImitationInAPrint() {
+            assertThat(lookalike
+                            .detect(fromAPrint("Atualize em itau-seguranca-app.com"))
+                            .signals())
+                    .extracting(Signal::code)
+                    .containsExactly("LINK_LOOKALIKE");
+        }
+
+        @Test
+        void misreadsShareOneShape() {
+            assertThat(OcrMisreads.canonical("ltau.corn.br")).isEqualTo(OcrMisreads.canonical("itau.com.br"));
+            assertThat(OcrMisreads.canonical("itaú.c0m.br")).isEqualTo(OcrMisreads.canonical("itau.com.br"));
+            assertThat(OcrMisreads.canonical("itau-seguranca.com")).isNotEqualTo(OcrMisreads.canonical("itau.com.br"));
+        }
+
+        private static Evidence fromAPrint(String text) {
+            return Evidence.of(text, List.of(), List.of(new Span(0, text.length())));
         }
     }
 

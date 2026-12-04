@@ -60,11 +60,15 @@ final class PaymentEvidence {
         return found;
     }
 
-    /** Boletos written in the text, each once (a boleto PDF prints its line twice). */
+    /**
+     * Boletos written in the text, each once (a boleto PDF prints its line twice). A line read by OCR counts only when
+     * its check digits add up: one misread digit would otherwise look like a tampered boleto.
+     */
     static List<FoundBoleto> writtenBoletos(Evidence evidence) {
         var found = new ArrayList<FoundBoleto>();
         for (Token token : evidence.tokens(TokenKind.DIGITS)) {
             BoletoParser.parse(token.value())
+                    .filter(boleto -> boleto.addsUp() || !evidence.readByOcr(token.span()))
                     .filter(boleto ->
                             found.stream().noneMatch(seen -> seen.boleto().equals(boleto)))
                     .ifPresent(boleto -> found.add(new FoundBoleto(boleto, token.span(), false)));
@@ -87,12 +91,15 @@ final class PaymentEvidence {
                 .toList();
     }
 
+    /** Pix codes pasted in the text or read from QR codes; one read by OCR counts only with a matching CRC. */
     static List<FoundPix> pixCodes(Evidence evidence) {
         var found = new ArrayList<FoundPix>();
         Matcher matcher = PIX_CODE.matcher(evidence.text());
         while (matcher.find()) {
             Span span = new Span(matcher.start(), matcher.end());
-            BrCodeParser.parse(matcher.group()).ifPresent(code -> found.add(new FoundPix(code, span)));
+            BrCodeParser.parse(matcher.group())
+                    .filter(code -> code.crcValid() || !evidence.readByOcr(span))
+                    .ifPresent(code -> found.add(new FoundPix(code, span)));
         }
         for (DecodedCode code : evidence.codes()) {
             if (code.format() == CodeFormat.QR_CODE) {

@@ -5,6 +5,7 @@ import br.dev.erick.scamradar.analysis.spi.ContentExtractor;
 import br.dev.erick.scamradar.analysis.spi.DecodedCode;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.Extraction;
+import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.analysis.spi.Submission;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,17 +42,26 @@ public class EvidenceBuilder {
                 .filter(extractor -> extractor.supports(submission))
                 .map(extractor -> start(extractor, submission))
                 .toList();
-        var texts = new ArrayList<String>();
+        var text = new StringBuilder();
         var codes = new ArrayList<DecodedCode>();
+        var ocrSpans = new ArrayList<Span>();
         // joined in the extractors' order, so the typed message always comes first
         for (CompletableFuture<Extraction> extraction : running) {
             Extraction done = extraction.join();
-            if (!done.text().isBlank()) {
-                texts.add(done.text().strip());
+            String part = done.text().strip();
+            if (!part.isEmpty()) {
+                if (!text.isEmpty()) {
+                    text.append(BETWEEN_PARTS);
+                }
+                int start = text.length();
+                text.append(part);
+                if (done.readByOcr()) {
+                    ocrSpans.add(new Span(start, text.length()));
+                }
             }
             codes.addAll(done.codes());
         }
-        return Evidence.of(String.join(BETWEEN_PARTS, texts), codes);
+        return Evidence.of(text.toString(), codes, ocrSpans);
     }
 
     private CompletableFuture<Extraction> start(ContentExtractor extractor, Submission submission) {

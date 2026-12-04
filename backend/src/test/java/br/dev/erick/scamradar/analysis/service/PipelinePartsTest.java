@@ -19,6 +19,7 @@ import br.dev.erick.scamradar.analysis.spi.Extraction;
 import br.dev.erick.scamradar.analysis.spi.ScamType;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
+import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.analysis.spi.Submission;
 import br.dev.erick.scamradar.analysis.spi.Verdict;
 import java.time.Duration;
@@ -65,6 +66,20 @@ class PipelinePartsTest {
 
             assertThat(evidence.text()).isEqualTo("texto colado\n\ntexto do print");
             assertThat(evidence.codes()).hasSize(1);
+        }
+
+        @Test
+        void marksTheTextReadByOcr() {
+            var builder = builder(
+                    extractor(true, Extraction.text("olha isso")), extractor(true, Extraction.ocr(" Pague hoje ")));
+
+            var evidence = builder.build(Submission.text("x"));
+
+            assertThat(evidence.text()).isEqualTo("olha isso\n\nPague hoje");
+            assertThat(evidence.ocrSpans()).containsExactly(new Span(11, 21));
+            assertThat(evidence.readByOcr(new Span(11, 16))).isTrue();
+            assertThat(evidence.readByOcr(new Span(5, 12))).isTrue();
+            assertThat(evidence.readByOcr(new Span(0, 9))).isFalse();
         }
 
         @Test

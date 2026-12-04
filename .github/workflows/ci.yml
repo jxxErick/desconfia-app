@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      # the OCR tests run against the real Tesseract, the same one the API image ships (RF05)
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
       # tests, ArchUnit, Modulith verify, Spotless, JaCoCo floors (Postgres via Testcontainers)
       - run: mvn -B verify
       - uses: actions/upload-artifact@v7

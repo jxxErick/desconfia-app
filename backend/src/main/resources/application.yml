@@ -100,6 +100,12 @@ scamradar:
     live-updates-timeout: 3m
     max-files: 3
     extraction-timeout: 45s
+  ocr:
+    # the text of prints and photos (RF05), read on this machine by Tesseract; off by itself when it is missing
+    enabled: ${OCR_ENABLED:true}
+    command: ${OCR_COMMAND:tesseract}
+    languages: por
+    timeout: 20s
   link:
     # registration date of linked domains (RF22); only the domain name leaves the machine
     rdap-enabled: ${RDAP_ENABLED:true}

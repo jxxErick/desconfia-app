@@ -8,7 +8,9 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.oned.ITFWriter;
 import com.google.zxing.qrcode.QRCodeWriter;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -93,6 +95,23 @@ public final class TestFiles {
         Graphics2D graphics = image.createGraphics();
         graphics.setColor(Color.WHITE);
         graphics.fillRect(0, 0, width, height);
+        graphics.dispose();
+        return image;
+    }
+
+    /** A phone screenshot with these lines of text, in light or dark mode: what the OCR gets from a print. */
+    public static BufferedImage print(boolean darkMode, String... lines) {
+        int lineHeight = 56;
+        var image = new BufferedImage(1080, 80 + lines.length * lineHeight, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setColor(darkMode ? new Color(0x11, 0x1B, 0x21) : Color.WHITE);
+        graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
+        graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        graphics.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 30));
+        graphics.setColor(darkMode ? new Color(0xE9, 0xED, 0xEF) : new Color(0x11, 0x1B, 0x21));
+        for (int i = 0; i < lines.length; i++) {
+            graphics.drawString(lines[i], 40, 70 + i * lineHeight);
+        }
         graphics.dispose();
         return image;
     }

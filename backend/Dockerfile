@@ -9,8 +9,9 @@ RUN mvn -B -q package -DskipTests -Djacoco.skip=true
 
 # Runtime
 FROM eclipse-temurin:25-jre
+# Tesseract with the Portuguese model reads the text of prints (RF05), offline
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && apt-get install -y --no-install-recommends curl ca-certificates tesseract-ocr tesseract-ocr-por \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 app \
     && mkdir -p /data && chown app:app /data

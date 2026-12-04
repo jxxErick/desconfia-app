@@ -5,6 +5,7 @@ import br.dev.erick.scamradar.brand.Brands;
 import br.dev.erick.scamradar.link.model.EditDistance;
 import br.dev.erick.scamradar.link.model.LinkFacts;
 import br.dev.erick.scamradar.link.model.LinkLists;
+import br.dev.erick.scamradar.link.model.OcrMisreads;
 import br.dev.erick.scamradar.link.model.ParsedUrl;
 import br.dev.erick.scamradar.link.parser.UrlParser;
 import java.util.ArrayList;
@@ -87,6 +88,18 @@ public class LinkInspector {
                 freeHosting,
                 fakeGov,
                 flags(url, shortener, riskyTld, freeHosting, fakeGov));
+    }
+
+    /** Whether OCR could have turned an official address into this one ("ltau.com.br", "nubank.corn.br"). */
+    public boolean couldBeMisreadOfficial(ParsedUrl url) {
+        if (url.ipAddress()) {
+            return false;
+        }
+        String read = OcrMisreads.canonical(url.host());
+        return brands.all().stream()
+                .flatMap(brand -> brand.officialDomains().stream())
+                .map(OcrMisreads::canonical)
+                .anyMatch(official -> read.equals(official) || read.endsWith("." + official));
     }
 
     private @Nullable BrandInfo imitatedBrand(ParsedUrl url) {

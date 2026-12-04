@@ -50,6 +50,7 @@ final class Pictures {
         }
     }
 
+    /** The picture the right way up (photos carry it in EXIF) and at most {@link #MAX_SIDE} pixels long. */
     static BufferedImage read(byte[] bytes) throws IOException {
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             ImageReader reader = readerFor(input).orElseThrow(() -> new IOException("no reader for this picture"));
@@ -59,7 +60,7 @@ final class Pictures {
                 int step = Math.max(1, (longest + MAX_SIDE - 1) / MAX_SIDE);
                 ImageReadParam param = reader.getDefaultReadParam();
                 param.setSourceSubsampling(step, step, 0, 0);
-                return reader.read(0, param);
+                return ExifOrientation.upright(reader.read(0, param), ExifOrientation.of(bytes));
             } finally {
                 reader.dispose();
             }

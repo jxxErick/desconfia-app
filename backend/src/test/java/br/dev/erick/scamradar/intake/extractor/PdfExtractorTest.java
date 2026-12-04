@@ -52,9 +52,8 @@ class PdfExtractorTest {
 
     @Test
     void rendersPagesAt300DpiButNeverBeyondTheDecodingLimit() {
-        assertThat(PdfExtractor.scaleFor(PDRectangle.A4)).isEqualTo(300f / 72f);
-        assertThat(PdfExtractor.scaleFor(new PDRectangle(14_400, 14_400)) * 14_400)
-                .isLessThanOrEqualTo(Pictures.MAX_SIDE);
+        assertThat(PdfPages.scaleFor(PDRectangle.A4)).isEqualTo(300f / 72f);
+        assertThat(PdfPages.scaleFor(new PDRectangle(14_400, 14_400)) * 14_400).isLessThanOrEqualTo(Pictures.MAX_SIDE);
     }
 
     @Test
@@ -100,7 +99,7 @@ class PdfExtractorTest {
 
     @Test
     void tidiesTheLayoutSpaces() {
-        assertThat(PdfExtractor.tidy("  Banco   Itaú  \r\n\n\n\n  Valor:\tR$ 10,00 "))
+        assertThat(PdfPages.tidy("  Banco   Itaú  \r\n\n\n\n  Valor:\tR$ 10,00 "))
                 .isEqualTo("Banco Itaú\n\nValor: R$ 10,00");
     }
 

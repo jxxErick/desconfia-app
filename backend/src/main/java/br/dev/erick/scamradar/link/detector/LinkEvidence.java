@@ -41,7 +41,14 @@ final class LinkEvidence {
         for (Token token : evidence.tokens(TokenKind.URL)) {
             String written =
                     evidence.text().substring(token.span().start(), token.span().end());
-            inspector.inspect(written).ifPresent(facts -> links.add(new FoundLink(facts, token.span())));
+            boolean readByOcr = evidence.readByOcr(token.span());
+            inspector
+                    .inspect(written)
+                    // from a print, "ltau.com.br" is more likely a misread "itau.com.br" than a copy: say nothing
+                    .filter(facts -> !readByOcr
+                            || facts.officialBrand() != null
+                            || !inspector.couldBeMisreadOfficial(facts.url()))
+                    .ifPresent(facts -> links.add(new FoundLink(facts, token.span())));
         }
         Set<String> seen = new HashSet<>();
         links.forEach(found -> seen.add(found.facts().url().text()));

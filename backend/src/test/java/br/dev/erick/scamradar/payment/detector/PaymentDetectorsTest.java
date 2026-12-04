@@ -12,6 +12,7 @@ import br.dev.erick.scamradar.analysis.spi.Finding;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
+import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.brand.Brands;
 import br.dev.erick.scamradar.payment.dto.BoletoXray;
 import br.dev.erick.scamradar.payment.model.PixCodeBuilder;
@@ -52,6 +53,11 @@ class PaymentDetectorsTest {
 
     private static Evidence withBars(String text, String bars) {
         return Evidence.of(text, List.of(new DecodedCode(CodeFormat.ITF, bars)));
+    }
+
+    // the whole text came from a print, read by OCR
+    private static Evidence readByOcr(String text) {
+        return Evidence.of(text, List.of(), List.of(new Span(0, text.length())));
     }
 
     // the fifth digit of the bars is the general check digit: any other value does not add up
@@ -126,6 +132,16 @@ class PaymentDetectorsTest {
                     detect(detector, "Recibo do pagador: " + ITAU_LINE + "\nFicha de compensação: " + ITAU_LINE);
 
             assertThat(detection.findings()).hasSize(1);
+        }
+
+        @Test
+        void aLineReadByOcrWithAWrongDigitIsTakenForAMisread() {
+            String misread = "34191.79011 01043.510047 79102.015009 1 16500000015000";
+
+            assertThat(detector.supports(readByOcr("Boleto: " + misread))).isFalse();
+            assertThat(detector.detect(readByOcr("Boleto: " + ITAU_LINE)).findings())
+                    .extracting(Finding::kind)
+                    .containsExactly("BOLETO");
         }
 
         @Test
@@ -312,6 +328,17 @@ class PaymentDetectorsTest {
             assertThat(detect(detector, edited).signals())
                     .extracting(Signal::code)
                     .containsExactly("PIX_CRC_INVALID");
+        }
+
+        @Test
+        void aCodeReadByOcrCountsOnlyWithAMatchingCrc() {
+            String misread = PixCodeBuilder.BCB_EXAMPLE.replace("Fulano de Tal", "Fulano de TaI");
+
+            assertThat(detector.supports(readByOcr("Copia e cola: " + misread))).isFalse();
+            assertThat(detector.detect(readByOcr("Copia e cola: " + PixCodeBuilder.BCB_EXAMPLE))
+                            .findings())
+                    .extracting(Finding::kind)
+                    .containsExactly("PIX");
         }
     }
 
