@@ -26,28 +26,65 @@ final class PaymentEvidence {
 
     private static final Pattern PIX_CODE = Pattern.compile("000201.*?6304[0-9A-Fa-f]{4}");
     private static final Pattern NOT_DIGIT = Pattern.compile("\\D");
+    private static final Pattern BARCODE = Pattern.compile("\\d{" + Barcode.LENGTH + "}");
     private static final int KEY_CONTEXT = 40;
-    private static final int BARCODE_LENGTH = 44;
 
     private PaymentEvidence() {}
 
-    record FoundBoleto(ParsedBoleto boleto, @Nullable Span span) {}
+    /**
+     * @param span where it is written; none when it was read from the bars
+     * @param barsConfirmed the bars read from a print or PDF say the same as this written boleto
+     */
+    record FoundBoleto(ParsedBoleto boleto, @Nullable Span span, boolean barsConfirmed) {}
 
     record FoundPix(BrCode code, @Nullable Span span) {}
 
     record FoundKey(PixKey key, Span span) {}
 
+    /** Boletos written in the text and read from bars; bars that repeat a written boleto confirm it. */
     static List<FoundBoleto> boletos(Evidence evidence) {
+        List<FoundBoleto> written = writtenBoletos(evidence);
+        List<Barcode> bars = boletoBars(evidence);
         var found = new ArrayList<FoundBoleto>();
-        for (Token token : evidence.tokens(TokenKind.DIGITS)) {
-            BoletoParser.parse(token.value()).ifPresent(boleto -> found.add(new FoundBoleto(boleto, token.span())));
+        for (FoundBoleto boleto : written) {
+            found.add(new FoundBoleto(
+                    boleto.boleto(),
+                    boleto.span(),
+                    bars.contains(boleto.boleto().barcode())));
         }
-        for (DecodedCode code : evidence.codes()) {
-            if (code.format() == CodeFormat.ITF && code.payload().length() == BARCODE_LENGTH) {
-                found.add(new FoundBoleto(BoletoParser.fromBarcode(new Barcode(code.payload())), null));
+        for (Barcode bar : bars) {
+            if (written.stream().noneMatch(boleto -> boleto.boleto().barcode().equals(bar))) {
+                found.add(new FoundBoleto(BoletoParser.fromBarcode(bar), null, false));
             }
         }
         return found;
+    }
+
+    /** Boletos written in the text, each once (a boleto PDF prints its line twice). */
+    static List<FoundBoleto> writtenBoletos(Evidence evidence) {
+        var found = new ArrayList<FoundBoleto>();
+        for (Token token : evidence.tokens(TokenKind.DIGITS)) {
+            BoletoParser.parse(token.value())
+                    .filter(boleto ->
+                            found.stream().noneMatch(seen -> seen.boleto().equals(boleto)))
+                    .ifPresent(boleto -> found.add(new FoundBoleto(boleto, token.span(), false)));
+        }
+        return found;
+    }
+
+    /**
+     * Bars read from prints and PDFs. Interleaved 2 of 5 has no check of its own, so bars whose general check digit
+     * fails are taken for a misread and dropped: a false alarm on a real boleto would cost the family's trust.
+     */
+    static List<Barcode> boletoBars(Evidence evidence) {
+        return evidence.codes().stream()
+                .filter(code -> code.format() == CodeFormat.ITF)
+                .map(DecodedCode::payload)
+                .filter(payload -> BARCODE.matcher(payload).matches())
+                .map(Barcode::new)
+                .filter(bar -> BoletoParser.fromBarcode(bar).addsUp())
+                .distinct()
+                .toList();
     }
 
     static List<FoundPix> pixCodes(Evidence evidence) {

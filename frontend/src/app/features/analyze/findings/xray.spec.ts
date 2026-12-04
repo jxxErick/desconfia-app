@@ -72,6 +72,20 @@ describe('BoletoXrayComponent', () => {
     expect(element.querySelectorAll('.piece')).toHaveLength(5);
   });
 
+  it('says where the number came from when there were bars', () => {
+    const typed = render(BoletoXrayComponent, BOLETO);
+    TestBed.resetTestingModule();
+    const confirmed = render(BoletoXrayComponent, { ...BOLETO, barsConfirmed: true });
+    TestBed.resetTestingModule();
+    const fromBars = render(BoletoXrayComponent, { ...BOLETO, source: 'BARCODE' });
+
+    expect(typed.querySelector('.origin')).toBeNull();
+    expect(confirmed.querySelector('.origin.ok')?.textContent).toContain(
+      'As barras do boleto conferem com este número',
+    );
+    expect(fromBars.querySelector('.origin')?.textContent).toContain('a partir das barras');
+  });
+
   it('marks the check digit that does not add up', () => {
     const broken: BoletoXray = {
       ...BOLETO,

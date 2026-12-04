@@ -85,13 +85,18 @@ public class BoletoService {
     }
 
     public BoletoXray inspect(ParsedBoleto boleto) {
+        return inspect(boleto, false);
+    }
+
+    /** @param barsConfirmed the bars read from a print or PDF say the same as this boleto */
+    public BoletoXray inspect(ParsedBoleto boleto, boolean barsConfirmed) {
         return switch (boleto) {
-            case ParsedBoleto.BankSlip slip -> bankSlip(slip.line(), slip.source());
-            case ParsedBoleto.Utility utility -> utility(utility.line(), utility.source());
+            case ParsedBoleto.BankSlip slip -> bankSlip(slip.line(), slip.source(), barsConfirmed);
+            case ParsedBoleto.Utility utility -> utility(utility.line(), utility.source(), barsConfirmed);
         };
     }
 
-    private BoletoXray bankSlip(BankSlipLine line, Source source) {
+    private BoletoXray bankSlip(BankSlipLine line, Source source, boolean barsConfirmed) {
         LocalDate today = LocalDate.now(clock);
         LocalDate dueDate = DueDateFactor.resolve(line.dueFactor(), today).orElse(null);
         List<DigitCheck> checks = line.checks();
@@ -109,10 +114,11 @@ public class BoletoService {
                 dueDate,
                 dueDate != null && dueDate.isBefore(today),
                 checks,
-                allOk(checks));
+                allOk(checks),
+                barsConfirmed);
     }
 
-    private BoletoXray utility(UtilityLine line, Source source) {
+    private BoletoXray utility(UtilityLine line, Source source, boolean barsConfirmed) {
         List<DigitCheck> checks = line.checks();
         return new BoletoXray(
                 SlipKind.UTILITY,
@@ -128,7 +134,8 @@ public class BoletoService {
                 null,
                 false,
                 checks,
-                allOk(checks));
+                allOk(checks),
+                barsConfirmed);
     }
 
     private static @Nullable BigDecimal reais(long cents) {

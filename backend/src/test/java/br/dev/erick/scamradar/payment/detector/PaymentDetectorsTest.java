@@ -4,6 +4,8 @@ import static br.dev.erick.scamradar.payment.model.BoletoBuilder.aBoleto;
 import static br.dev.erick.scamradar.payment.model.PixCodeBuilder.aPixCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.dev.erick.scamradar.analysis.spi.CodeFormat;
+import br.dev.erick.scamradar.analysis.spi.DecodedCode;
 import br.dev.erick.scamradar.analysis.spi.Detection;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.Finding;
@@ -11,7 +13,9 @@ import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
 import br.dev.erick.scamradar.brand.Brands;
+import br.dev.erick.scamradar.payment.dto.BoletoXray;
 import br.dev.erick.scamradar.payment.model.PixCodeBuilder;
+import br.dev.erick.scamradar.payment.model.Source;
 import br.dev.erick.scamradar.payment.service.BankService;
 import br.dev.erick.scamradar.payment.service.BoletoService;
 import br.dev.erick.scamradar.payment.service.PixService;
@@ -23,6 +27,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -38,8 +43,21 @@ class PaymentDetectorsTest {
     /** Itaú (341), R$ 150,00, due 04/12/2026. */
     private static final String ITAU_LINE = "34191.79001 01043.510047 79102.015009 1 16500000015000";
 
+    /** The same boleto, as its bars carry it. */
+    private static final String ITAU_BARS = aBoleto().barcode().digits();
+
     private static Detection detect(SignalDetector detector, String text) {
         return detector.detect(Evidence.of(text));
+    }
+
+    private static Evidence withBars(String text, String bars) {
+        return Evidence.of(text, List.of(new DecodedCode(CodeFormat.ITF, bars)));
+    }
+
+    // the fifth digit of the bars is the general check digit: any other value does not add up
+    private static String withWrongGeneralDigit(String bars) {
+        int wrong = (bars.charAt(4) - '0' + 1) % 10;
+        return bars.substring(0, 4) + wrong + bars.substring(5);
     }
 
     private static FileStorageService files() {
@@ -78,6 +96,110 @@ class PaymentDetectorsTest {
             assertThat(signal.severity()).isEqualTo(Severity.HIGH);
             assertThat(text.substring(signal.span().start(), signal.span().end()))
                     .startsWith("34191.79011");
+        }
+
+        @Test
+        void barsThatRepeatTheLineConfirmItInsteadOfShowingTwice() {
+            var detection = detector.detect(withBars("Segue o boleto: " + ITAU_LINE, ITAU_BARS));
+
+            assertThat(detection.findings())
+                    .singleElement()
+                    .satisfies(finding ->
+                            assertThat(((BoletoXray) finding).barsConfirmed()).isTrue());
+        }
+
+        @Test
+        void barsAloneDrawTheirOwnXray() {
+            var detection = detector.detect(withBars("", ITAU_BARS));
+
+            assertThat(detection.findings()).singleElement().satisfies(finding -> {
+                var xray = (BoletoXray) finding;
+                assertThat(xray.source()).isEqualTo(Source.BARCODE);
+                assertThat(xray.barsConfirmed()).isFalse();
+                assertThat(xray.valid()).isTrue();
+            });
+        }
+
+        @Test
+        void aLinePrintedTwiceIsOneBoleto() {
+            var detection =
+                    detect(detector, "Recibo do pagador: " + ITAU_LINE + "\nFicha de compensação: " + ITAU_LINE);
+
+            assertThat(detection.findings()).hasSize(1);
+        }
+
+        @Test
+        void misreadBarsAreDropped() {
+            assertThat(detector.supports(withBars("", withWrongGeneralDigit(ITAU_BARS))))
+                    .isFalse();
+        }
+    }
+
+    @Nested
+    class BarcodeMismatch extends SignalDetectorContract {
+
+        private final BoletoBarcodeMismatchDetector detector = new BoletoBarcodeMismatchDetector(BANKS);
+
+        @Override
+        protected SignalDetector detector() {
+            return detector;
+        }
+
+        @Test
+        void catchesALineEditedToPayAnotherAccount() {
+            String text = "Linha digitável: "
+                    + aBoleto().bank("237").amount("1500.00").build().digits();
+
+            var signal = detector.detect(withBars(text, ITAU_BARS)).signals().getFirst();
+
+            assertThat(signal.severity()).isEqualTo(Severity.CRITICAL);
+            assertThat(signal.title()).isEqualTo("O número do boleto não bate com as barras");
+            assertThat(signal.why()).contains("237", "341", "ITAÚ UNIBANCO", "1.500,00", "150,00");
+            assertThat(text.substring(signal.span().start(), signal.span().end()))
+                    .startsWith("237");
+        }
+
+        @Test
+        void saysWhenOnlyTheAccountChanged() {
+            String text =
+                    aBoleto().freeField("9999999999999999999999999").build().digits();
+
+            var signal = detector.detect(withBars(text, ITAU_BARS)).signals().getFirst();
+
+            assertThat(signal.why())
+                    .contains("os dados de quem recebe são outros")
+                    .doesNotContain("o banco é");
+        }
+
+        @Test
+        void staysQuietWhenTheBarsConfirmTheLine() {
+            assertThat(detector.detect(withBars("Segue o boleto: " + ITAU_LINE, ITAU_BARS))
+                            .signals())
+                    .isEmpty();
+        }
+
+        @Test
+        void neverBlamesABoletoForAMisreadBar() {
+            String misread =
+                    withWrongGeneralDigit(aBoleto().amount("1500.00").barcode().digits());
+
+            assertThat(detector.supports(withBars(ITAU_LINE, misread))).isFalse();
+        }
+
+        @Test
+        void leavesATypoInTheLineToTheCheckDigits() {
+            String typo = "34191.79011 01043.510047 79102.015009 1 16500000015000";
+
+            assertThat(detector.detect(withBars(
+                                    typo, aBoleto().amount("1500.00").barcode().digits()))
+                            .signals())
+                    .isEmpty();
+        }
+
+        @Test
+        void needsBothTheLineAndTheBars() {
+            assertThat(detector.supports(Evidence.of(ITAU_LINE))).isFalse();
+            assertThat(detector.supports(withBars("", ITAU_BARS))).isFalse();
         }
     }
 

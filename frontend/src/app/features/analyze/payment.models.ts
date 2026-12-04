@@ -43,6 +43,8 @@ export interface BoletoXray {
   overdue: boolean;
   checks: DigitCheck[];
   valid: boolean;
+  /** The bars read from the picture or PDF say the same as the written line; absent in older analyses. */
+  barsConfirmed?: boolean;
 }
 
 export interface PixXray {

@@ -41,7 +41,7 @@ public class BoletoCheckDigitDetector implements SignalDetector {
         var signals = new ArrayList<Signal>();
         var findings = new ArrayList<Finding>();
         for (FoundBoleto found : PaymentEvidence.boletos(evidence)) {
-            BoletoXray xray = boletos.inspect(found.boleto());
+            BoletoXray xray = boletos.inspect(found.boleto(), found.barsConfirmed());
             findings.add(xray);
             if (!xray.valid()) {
                 signals.add(new Signal(

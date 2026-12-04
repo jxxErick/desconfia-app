@@ -93,6 +93,20 @@
   color: var(--role-free);
 }
 
+.origin {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--app-muted);
+
+  &.ok {
+    color: var(--verdict-clear);
+    font-weight: 600;
+  }
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;

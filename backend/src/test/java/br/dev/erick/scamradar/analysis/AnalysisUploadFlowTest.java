@@ -142,6 +142,20 @@ class AnalysisUploadFlowTest {
     }
 
     @Test
+    void aBoletoPdfWithAnEditedLineIsCritical() throws Exception {
+        String editedLine = aBoleto().bank("237").amount("1500.00").build().digits();
+        String originalBars = aBoleto().amount("150.00").barcode().digits();
+        byte[] pdf = TestFiles.pdfWithImage("Linha digitável: " + editedLine, TestFiles.boletoBars(originalBars), 400);
+
+        String id = upload(mom, null, file("boleto.pdf", "application/pdf", pdf));
+        String result = awaitDone(mom, id);
+
+        assertThat(JsonPath.<String>read(result, "$.verdict")).isEqualTo("LIKELY_SCAM");
+        assertThat(JsonPath.<List<String>>read(result, "$.signals[?(@.code == 'BOLETO_BARCODE_MISMATCH')].severity"))
+                .containsExactly("CRITICAL");
+    }
+
+    @Test
     void theFileIsSeenByItsOwnerAndTheGuardianOnly() throws Exception {
         String id = upload(mom, null, file("conversa.pdf", "application/pdf", TestFiles.pdf(CONVERSATION)));
         int fileId = JsonPath.read(awaitDone(mom, id), "$.files[0].id");

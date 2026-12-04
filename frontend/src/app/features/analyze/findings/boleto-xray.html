@@ -32,6 +32,16 @@
     }
   </div>
 
+  @if (xray().barsConfirmed) {
+    <p class="origin ok">
+      <mat-icon aria-hidden="true">barcode</mat-icon> As barras do boleto conferem com este número.
+    </p>
+  } @else if (xray().source === 'BARCODE') {
+    <p class="origin">
+      <mat-icon aria-hidden="true">barcode</mat-icon> Número montado a partir das barras do boleto.
+    </p>
+  }
+
   <ul class="legend" aria-label="Legenda das cores">
     @for (item of legend(); track item.role) {
       <li><span class="swatch role-{{ item.role }}"></span>{{ item.label }}</li>

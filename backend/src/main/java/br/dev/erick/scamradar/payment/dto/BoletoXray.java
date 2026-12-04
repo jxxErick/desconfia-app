@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
  * @param valueKind utility slips only: reais or a currency quantity, and the check digit module
  * @param amount empty when the payer types the value (zeros in the line) or for currency quantities
  * @param dueDate bank slips only; empty for factor 0000
+ * @param barsConfirmed the bars read from a print or PDF say the same as this line (RF17)
  */
 public record BoletoXray(
         SlipKind slipKind,
@@ -35,7 +36,8 @@ public record BoletoXray(
         @Nullable LocalDate dueDate,
         boolean overdue,
         List<DigitCheck> checks,
-        boolean valid)
+        boolean valid,
+        boolean barsConfirmed)
         implements Finding {
 
     public static final String KIND = "BOLETO";
