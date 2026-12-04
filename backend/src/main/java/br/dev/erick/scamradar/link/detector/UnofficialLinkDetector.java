@@ -6,6 +6,7 @@ import br.dev.erick.scamradar.analysis.spi.ScamType;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
+import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.brand.BrandInfo;
 import br.dev.erick.scamradar.brand.BrandMention;
 import br.dev.erick.scamradar.brand.Brands;
@@ -62,9 +63,13 @@ public class UnofficialLinkDetector implements SignalDetector {
 
     // a name that only shows up inside an address is the business of the lookalike check
     private static boolean insideALink(BrandMention mention, List<FoundLink> links) {
-        return links.stream()
-                .anyMatch(found -> mention.start() >= found.span().start()
-                        && mention.end() <= found.span().end());
+        for (FoundLink found : links) {
+            Span span = found.span();
+            if (span != null && mention.start() >= span.start() && mention.end() <= span.end()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // official sites, imitations, shorteners and free hosting have checks of their own
@@ -78,9 +83,9 @@ public class UnofficialLinkDetector implements SignalDetector {
                 Severity.LOW,
                 0.8,
                 "O link não é do site de " + brand.name(),
-                "A mensagem fala em nome de " + brand.name() + ", mas o link leva para "
+                found.why("A mensagem fala em nome de " + brand.name() + ", mas o link leva para "
                         + found.facts().url().site() + ", que não é endereço de " + brand.name()
-                        + " (o oficial é " + brand.officialDomains().getFirst() + ").",
+                        + " (o oficial é " + brand.officialDomains().getFirst() + ")."),
                 found.span(),
                 ScamType.PHISHING,
                 brand.name());

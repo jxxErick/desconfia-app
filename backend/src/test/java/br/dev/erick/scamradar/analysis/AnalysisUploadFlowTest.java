@@ -1,5 +1,7 @@
 package br.dev.erick.scamradar.analysis;
 
+import static br.dev.erick.scamradar.payment.model.BoletoBuilder.aBoleto;
+import static br.dev.erick.scamradar.payment.model.PixCodeBuilder.aPixCode;
 import static br.dev.erick.scamradar.testing.Xsrf.xsrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -108,6 +110,35 @@ class AnalysisUploadFlowTest {
 
         assertThat(JsonPath.<String>read(result, "$.text")).startsWith("olha isso que chegou");
         assertThat(JsonPath.<List<String>>read(result, "$.files[*].name")).containsExactly("print.png", "conversa.pdf");
+    }
+
+    @Test
+    void showsWhoGetsThePixOfAQrCodePrint() throws Exception {
+        String pix = aPixCode()
+                .key("52998224725")
+                .receiver("MARIA GOLPE", "SAO PAULO")
+                .amount("150.00")
+                .build();
+
+        String id = upload(mom, null, file("print.png", "image/png", TestFiles.png(TestFiles.qrCode(pix, 400))));
+        String result = awaitDone(mom, id);
+
+        assertThat(JsonPath.<List<String>>read(result, "$.findings[?(@.kind == 'PIX')].payload.receiverName"))
+                .containsExactly("MARIA GOLPE");
+    }
+
+    @Test
+    void readsTheBoletoFromTheBarsOfAPdf() throws Exception {
+        String barcode = aBoleto().amount("189.90").barcode().digits();
+        byte[] pdf = TestFiles.pdfWithImage("Boleto de cobrança", TestFiles.boletoBars(barcode), 400);
+
+        String id = upload(mom, null, file("boleto.pdf", "application/pdf", pdf));
+        String result = awaitDone(mom, id);
+
+        assertThat(JsonPath.<List<String>>read(result, "$.findings[?(@.kind == 'BOLETO')].payload.barcode"))
+                .containsExactly(barcode);
+        assertThat(JsonPath.<List<String>>read(result, "$.findings[?(@.kind == 'BOLETO')].payload.source"))
+                .containsExactly("BARCODE");
     }
 
     @Test

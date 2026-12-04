@@ -24,6 +24,7 @@
         <jqwik.version>1.10.2</jqwik.version>
         <guava.version>33.8.0-jre</guava.version>
         <greenmail.version>2.1.15</greenmail.version>
+        <zxing.version>3.5.4</zxing.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
         <errorprone.version>2.53.0</errorprone.version>
@@ -107,7 +108,13 @@
             <groupId>org.apache.httpcomponents.client5</groupId>
             <artifactId>httpclient5</artifactId>
         </dependency>
-        <!-- PDFs sent for analysis: page limit and text layer (docs/02-design.md §7.4) -->
+        <!-- QR codes (Pix, links) and boleto bars (ITF) in prints, photos and PDF pages (RF03) -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
+        </dependency>
+        <!-- PDFs sent for analysis: page limit, text layer and pages rendered for the codes (docs/02-design.md §7.4) -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>

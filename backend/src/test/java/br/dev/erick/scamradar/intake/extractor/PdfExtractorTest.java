@@ -1,12 +1,17 @@
 package br.dev.erick.scamradar.intake.extractor;
 
+import static br.dev.erick.scamradar.payment.model.BoletoBuilder.aBoleto;
+import static br.dev.erick.scamradar.payment.model.PixCodeBuilder.aPixCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.dev.erick.scamradar.analysis.spi.CodeFormat;
+import br.dev.erick.scamradar.analysis.spi.DecodedCode;
 import br.dev.erick.scamradar.analysis.spi.Submission;
 import br.dev.erick.scamradar.analysis.spi.SubmittedFile;
 import br.dev.erick.scamradar.testing.TestFiles;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.junit.jupiter.api.Test;
 
 /** PDFs: at most 5 pages, no password, and their text reaches the evidence (RF02, RF03). */
@@ -22,6 +27,34 @@ class PdfExtractorTest {
 
         assertThat(extraction.text()).contains("Pague até amanhã", "R$ 150,00", "Segunda página");
         assertThat(extraction.codes()).isEmpty();
+    }
+
+    @Test
+    void readsTheQrCodeDrawnOnAPage() {
+        String pix =
+                aPixCode().receiver("MARIA GOLPE", "SAO PAULO").amount("89.90").build();
+        var file = pdf("cobranca.pdf", TestFiles.pdfWithImage("Pague com Pix", TestFiles.qrCode(pix, 300), 150));
+
+        var extraction = extractor.extract(new Submission("", List.of(file)));
+
+        assertThat(extraction.text()).isEqualTo("Pague com Pix");
+        assertThat(extraction.codes()).containsExactly(new DecodedCode(CodeFormat.QR_CODE, pix));
+    }
+
+    @Test
+    void readsTheBoletoBarsDrawnOnAPage() {
+        String barcode = aBoleto().amount("189.90").barcode().digits();
+        var file = pdf("boleto.pdf", TestFiles.pdfWithImage("Boleto", TestFiles.boletoBars(barcode), 400));
+
+        assertThat(extractor.extract(new Submission("", List.of(file))).codes())
+                .containsExactly(new DecodedCode(CodeFormat.ITF, barcode));
+    }
+
+    @Test
+    void rendersPagesAt300DpiButNeverBeyondTheDecodingLimit() {
+        assertThat(PdfExtractor.scaleFor(PDRectangle.A4)).isEqualTo(300f / 72f);
+        assertThat(PdfExtractor.scaleFor(new PDRectangle(14_400, 14_400)) * 14_400)
+                .isLessThanOrEqualTo(Pictures.MAX_SIDE);
     }
 
     @Test

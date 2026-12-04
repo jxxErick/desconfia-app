@@ -54,8 +54,8 @@ public class FlaggedLinkDetector implements SignalDetector {
                         Severity.CRITICAL,
                         0.95,
                         "Link já denunciado como golpe",
-                        "O Google Safe Browsing lista " + found.facts().url().host()
-                                + " como site perigoso (golpe ou vírus). Não abra.",
+                        found.why("O Google Safe Browsing lista "
+                                + found.facts().url().host() + " como site perigoso (golpe ou vírus). Não abra."),
                         found.span(),
                         ScamType.PHISHING,
                         found.facts().url().host()))

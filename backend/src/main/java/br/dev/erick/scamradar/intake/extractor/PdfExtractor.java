@@ -1,22 +1,31 @@
 package br.dev.erick.scamradar.intake.extractor;
 
 import br.dev.erick.scamradar.analysis.spi.ContentExtractor;
+import br.dev.erick.scamradar.analysis.spi.DecodedCode;
 import br.dev.erick.scamradar.analysis.spi.Extraction;
 import br.dev.erick.scamradar.analysis.spi.Submission;
 import br.dev.erick.scamradar.analysis.spi.SubmittedFile;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
+import org.apache.pdfbox.rendering.ImageType;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** PDFs sent for analysis (RF02, RF03): at most 5 pages and no password; the text of the pages goes to the evidence. */
+/**
+ * PDFs sent for analysis (RF02, RF03): at most 5 pages and no password. The text of the pages goes to the evidence,
+ * and each page is rendered to look for QR codes and boleto bars (the bars are drawn, not written).
+ */
 @Component
 @Order(3)
 public class PdfExtractor implements ContentExtractor {
@@ -24,6 +33,9 @@ public class PdfExtractor implements ContentExtractor {
     static final String MEDIA_TYPE = "application/pdf";
     static final int MAX_PAGES = 5;
 
+    private static final Logger log = LoggerFactory.getLogger(PdfExtractor.class);
+    // 300 dpi gives the thin bars of a boleto (about 0.25 mm) three pixels each
+    private static final float RENDER_SCALE = 300f / 72f;
     private static final Pattern SPACES = Pattern.compile("[ \\t\\u00A0]+");
     private static final Pattern BLANK_LINES = Pattern.compile("\\n\\s*\\n(\\s*\\n)+");
 
@@ -35,12 +47,20 @@ public class PdfExtractor implements ContentExtractor {
     @Override
     public Extraction extract(Submission submission) {
         var texts = new ArrayList<String>();
+        var codes = new ArrayList<DecodedCode>();
         for (SubmittedFile file : submission.files()) {
-            if (isPdf(file)) {
-                texts.add(textOf(file));
+            if (!isPdf(file)) {
+                continue;
+            }
+            try (PDDocument document = Loader.loadPDF(file.bytes())) {
+                int pages = Math.min(document.getNumberOfPages(), MAX_PAGES);
+                texts.add(textOf(document, pages));
+                codes.addAll(codesOf(document, pages));
+            } catch (IOException e) {
+                log.warn("Could not read a PDF: {}", e.getClass().getSimpleName());
             }
         }
-        return Extraction.text(String.join("\n\n", texts));
+        return new Extraction(String.join("\n\n", texts), codes);
     }
 
     @Override
@@ -71,15 +91,31 @@ public class PdfExtractor implements ContentExtractor {
         return MEDIA_TYPE.equals(file.mediaType());
     }
 
-    private static String textOf(SubmittedFile file) {
-        try (PDDocument document = Loader.loadPDF(file.bytes())) {
-            var stripper = new PDFTextStripper();
-            stripper.setSortByPosition(true);
-            stripper.setEndPage(Math.min(document.getNumberOfPages(), MAX_PAGES));
-            return tidy(stripper.getText(document));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read a PDF", e);
+    private static String textOf(PDDocument document, int pages) throws IOException {
+        var stripper = new PDFTextStripper();
+        stripper.setSortByPosition(true);
+        stripper.setEndPage(pages);
+        return tidy(stripper.getText(document));
+    }
+
+    private static List<DecodedCode> codesOf(PDDocument document, int pages) {
+        var renderer = new PDFRenderer(document);
+        var codes = new ArrayList<DecodedCode>();
+        for (int page = 0; page < pages; page++) {
+            try {
+                float scale = scaleFor(document.getPage(page).getCropBox());
+                codes.addAll(CodeReader.read(renderer.renderImage(page, scale, ImageType.GRAY)));
+            } catch (IOException | RuntimeException e) {
+                log.warn("Could not render a PDF page: {}", e.getClass().getSimpleName());
+            }
         }
+        return codes;
+    }
+
+    // a page drawn huge on purpose would need gigabytes at 300 dpi: keep the picture within the decoding limit
+    static float scaleFor(PDRectangle box) {
+        float longest = Math.max(box.getWidth(), box.getHeight());
+        return longest <= 0 ? RENDER_SCALE : Math.min(RENDER_SCALE, Pictures.MAX_SIDE / longest);
     }
 
     // PDF text comes with runs of spaces and empty lines from the layout

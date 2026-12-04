@@ -15,4 +15,6 @@ export interface LinkXray {
   ageDays: number | null;
   ageStatus: DomainAgeStatus;
   flags: string[];
+  /** Read from a QR code, so nobody could see the address; absent in analyses made before QR codes were read. */
+  fromQrCode?: boolean;
 }

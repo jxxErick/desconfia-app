@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  * The link x-ray (RF21-RF24): what the address really is, how old the site is and what it imitates.
  *
  * @param ageStatus FOUND, NOT_FOUND, UNKNOWN or OFF (RDAP turned off)
+ * @param fromQrCode read from a QR code, so nobody could see the address (RF03)
  */
 public record LinkXray(
         String url,
@@ -25,7 +26,8 @@ public record LinkXray(
         @Nullable LocalDate registeredOn,
         @Nullable Long ageDays,
         String ageStatus,
-        List<String> flags)
+        List<String> flags,
+        boolean fromQrCode)
         implements Finding {
 
     public static final String KIND = "LINK";
@@ -35,7 +37,7 @@ public record LinkXray(
         flags = List.copyOf(flags);
     }
 
-    public static LinkXray of(LinkFacts facts, @Nullable RdapAnswer age, Instant now) {
+    public static LinkXray of(LinkFacts facts, boolean fromQrCode, @Nullable RdapAnswer age, Instant now) {
         Instant registered = age == null ? null : age.registeredAt();
         return new LinkXray(
                 facts.url().text(),
@@ -47,7 +49,8 @@ public record LinkXray(
                 registered == null ? null : LocalDate.ofInstant(registered, BRASILIA),
                 registered == null ? null : ChronoUnit.DAYS.between(registered, now),
                 age == null ? "OFF" : age.status().name(),
-                facts.flags());
+                facts.flags(),
+                fromQrCode);
     }
 
     @Override

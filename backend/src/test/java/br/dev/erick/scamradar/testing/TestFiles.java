@@ -1,11 +1,19 @@
 package br.dev.erick.scamradar.testing;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.Writer;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.oned.ITFWriter;
+import com.google.zxing.qrcode.QRCodeWriter;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -87,6 +95,71 @@ public final class TestFiles {
         graphics.fillRect(0, 0, width, height);
         graphics.dispose();
         return image;
+    }
+
+    /** A QR code as a screen shows it: black squares on white, with the quiet zone around. */
+    public static BufferedImage qrCode(String payload, int size) {
+        return draw(
+                new QRCodeWriter(),
+                payload,
+                BarcodeFormat.QR_CODE,
+                size,
+                size,
+                Map.of(EncodeHintType.CHARACTER_SET, "UTF-8", EncodeHintType.MARGIN, 4));
+    }
+
+    /** The bars of a boleto: Interleaved 2 of 5 with the 44 digits of the barcode, three pixels per thin bar. */
+    public static BufferedImage boletoBars(String digits) {
+        return draw(new ITFWriter(), digits, BarcodeFormat.ITF, 1500, 160, Map.of(EncodeHintType.MARGIN, 20));
+    }
+
+    /** The picture turned a quarter, as a photo taken with the phone sideways. */
+    public static BufferedImage turned(BufferedImage image) {
+        var turned = new BufferedImage(image.getHeight(), image.getWidth(), BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                turned.setRGB(image.getHeight() - 1 - y, x, image.getRGB(x, y));
+            }
+        }
+        return turned;
+    }
+
+    /** Black where the picture is dark and see-through everywhere else, like a QR code saved as PNG. */
+    public static BufferedImage transparent(BufferedImage image) {
+        var clear = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                boolean dark = (image.getRGB(x, y) & 0xFF) < 128;
+                clear.setRGB(x, y, dark ? 0xFF000000 : 0x00000000);
+            }
+        }
+        return clear;
+    }
+
+    /** Pictures side by side on white, like a print with two codes. */
+    public static BufferedImage sideBySide(BufferedImage left, BufferedImage right) {
+        var both = blank(left.getWidth() + right.getWidth(), Math.max(left.getHeight(), right.getHeight()));
+        Graphics2D graphics = both.createGraphics();
+        graphics.drawImage(left, 0, 0, null);
+        graphics.drawImage(right, left.getWidth(), 0, null);
+        graphics.dispose();
+        return both;
+    }
+
+    private static BufferedImage draw(
+            Writer writer, String contents, BarcodeFormat format, int width, int height, Map<EncodeHintType, ?> hints) {
+        try {
+            BitMatrix matrix = writer.encode(contents, format, width, height, hints);
+            var image = new BufferedImage(matrix.getWidth(), matrix.getHeight(), BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < matrix.getHeight(); y++) {
+                for (int x = 0; x < matrix.getWidth(); x++) {
+                    image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+                }
+            }
+            return image;
+        } catch (WriterException e) {
+            throw new IllegalArgumentException(e);
+        }
     }
 
     private static void addTextPage(PDDocument document, String text) throws IOException {

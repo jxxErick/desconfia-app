@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,13 +43,23 @@ class PipelinePartsTest {
     @Nested
     class Evidence {
 
+        private static final AnalysisProperties QUICK_EXTRACTION = new AnalysisProperties(
+                Duration.ofSeconds(1), Duration.ofSeconds(2), 90, Duration.ofMinutes(1), 3, Duration.ofMillis(300));
+
+        private final AnalysisWorkers workers = new AnalysisWorkers();
+
+        @AfterEach
+        void stopWorkers() {
+            workers.close();
+        }
+
         @Test
         void joinsTheTextAndCodesOfEveryExtractorThatApplies() {
-            var builder = new EvidenceBuilder(List.of(
+            var builder = builder(
                     extractor(true, new Extraction("texto colado", List.of())),
                     extractor(
                             true, new Extraction("texto do print", List.of(new DecodedCode(CodeFormat.QR_CODE, "x")))),
-                    extractor(false, new Extraction("ignorado", List.of()))));
+                    extractor(false, new Extraction("ignorado", List.of())));
 
             var evidence = builder.build(Submission.text("qualquer"));
 
@@ -69,9 +80,40 @@ class PipelinePartsTest {
                     throw new IllegalStateException("corrupted image");
                 }
             };
-            var builder = new EvidenceBuilder(List.of(broken, extractor(true, Extraction.text("ok"))));
+            var builder = builder(broken, extractor(true, Extraction.text("ok")));
 
             assertThat(builder.build(Submission.text("x")).text()).isEqualTo("ok");
+        }
+
+        @Test
+        void anExtractorThatHangsIsLeftBehind() {
+            ContentExtractor stuck = new ContentExtractor() {
+                @Override
+                public boolean supports(Submission submission) {
+                    return true;
+                }
+
+                @Override
+                public Extraction extract(Submission submission) {
+                    try {
+                        Thread.sleep(Duration.ofSeconds(10));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    return Extraction.text("tarde demais");
+                }
+            };
+            var builder = builder(extractor(true, Extraction.text("a tempo")), stuck);
+
+            long started = System.nanoTime();
+            var evidence = builder.build(Submission.text("x"));
+
+            assertThat(evidence.text()).isEqualTo("a tempo");
+            assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(5));
+        }
+
+        private EvidenceBuilder builder(ContentExtractor... extractors) {
+            return new EvidenceBuilder(List.of(extractors), QUICK_EXTRACTION, workers);
         }
 
         private ContentExtractor extractor(boolean applies, Extraction extraction) {

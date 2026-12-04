@@ -1,10 +1,13 @@
 package br.dev.erick.scamradar.link.detector;
 
+import static br.dev.erick.scamradar.payment.model.PixCodeBuilder.aPixCode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import br.dev.erick.scamradar.analysis.spi.CodeFormat;
+import br.dev.erick.scamradar.analysis.spi.DecodedCode;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.Finding;
 import br.dev.erick.scamradar.analysis.spi.Severity;
@@ -199,6 +202,70 @@ class LinkDetectorsTest {
             assertThat(detection.signals()).isEmpty();
             assertThat(detection.findings()).extracting(Finding::kind).containsExactly("LINK");
             assertThat(((LinkXray) detection.findings().getFirst()).ageStatus()).isEqualTo("OFF");
+        }
+    }
+
+    @Nested
+    class FromQrCodes {
+
+        @Test
+        void aLinkInAQrCodeIsCheckedLikeAWrittenOne() {
+            var detector = new LookalikeDomainDetector(INSPECTOR);
+            var evidence = scanned("", "https://itau-seguranca-app.com/login");
+
+            assertThat(detector.supports(evidence)).isTrue();
+            var signal = detector.detect(evidence).signals().getFirst();
+            assertThat(signal.title()).isEqualTo("Parece site de Itaú, mas não é");
+            assertThat(signal.span()).isNull();
+            assertThat(signal.why()).endsWith("Esse link estava no QR code.");
+        }
+
+        @Test
+        void aPixCodeIsNoLinkEvenWithTheBankAddressInside() {
+            String dynamic = aPixCode().dynamic("pix.example.com/qr/v2/abc").build();
+
+            assertThat(LinkEvidence.hasLinks(scanned("", dynamic))).isFalse();
+        }
+
+        @Test
+        void theBrandInTheTextAndTheLinkInTheQrCode() {
+            var detector = new UnofficialLinkDetector(INSPECTOR, Brands.catalog());
+
+            var detection = detector.detect(
+                    scanned("Receita Federal: aponte a câmera para regularizar seu CPF", "https://cpf-regulariza.com"));
+
+            assertThat(detection.signals()).extracting(Signal::code).containsExactly("LINK_NOT_OFFICIAL");
+        }
+
+        @Test
+        void theXrayTellsTheAddressCameFromAQrCode() {
+            var detection = ageDetector().detect(scanned("", "https://loja-nova.com.br/pix"));
+
+            assertThat(detection.findings())
+                    .singleElement()
+                    .satisfies(finding ->
+                            assertThat(((LinkXray) finding).fromQrCode()).isTrue());
+        }
+
+        @Test
+        void aLinkBothWrittenAndInTheQrCodeIsShownOnce() {
+            var detection = ageDetector()
+                    .detect(scanned("Pague em https://loja-nova.com.br/pix", "https://loja-nova.com.br/pix"));
+
+            assertThat(detection.findings())
+                    .singleElement()
+                    .satisfies(finding ->
+                            assertThat(((LinkXray) finding).fromQrCode()).isFalse());
+        }
+
+        private static DomainAgeDetector ageDetector() {
+            DomainAgeService ages = mock(DomainAgeService.class);
+            when(ages.lookup(anyString())).thenReturn(Optional.empty());
+            return new DomainAgeDetector(INSPECTOR, ages, NOW);
+        }
+
+        private static Evidence scanned(String text, String payload) {
+            return Evidence.of(text, List.of(new DecodedCode(CodeFormat.QR_CODE, payload)));
         }
     }
 

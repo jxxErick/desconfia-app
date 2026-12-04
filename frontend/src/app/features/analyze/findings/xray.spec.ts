@@ -132,6 +132,15 @@ describe('LinkXrayComponent', () => {
     expect(text(element)).toContain('O que vale é o final do endereço: conta-segura.app');
   });
 
+  it('tells when the address came from a QR code', () => {
+    const written = render(LinkXrayComponent, LOOKALIKE);
+    TestBed.resetTestingModule();
+    const scanned = render(LinkXrayComponent, { ...LOOKALIKE, fromQrCode: true });
+
+    expect(written.querySelector('h2')?.textContent?.trim()).toBe('Este link leva para');
+    expect(scanned.querySelector('h2')?.textContent?.trim()).toBe('O QR code leva para');
+  });
+
   it('names the imitated brand, its real site and the age of the copy', () => {
     const element = render(LinkXrayComponent, LOOKALIKE);
 

@@ -64,7 +64,7 @@ public class DomainAgeDetector implements SignalDetector {
         for (FoundLink found : LinkEvidence.links(evidence, inspector)) {
             LinkFacts facts = found.facts();
             RdapAnswer age = ageOf(facts);
-            LinkXray xray = LinkXray.of(facts, age, now);
+            LinkXray xray = LinkXray.of(facts, found.fromQrCode(), age, now);
             findings.add(xray);
             Long days = xray.ageDays();
             if (days != null && days < YOUNG_DAYS && !facts.isOfficial()) {
@@ -90,8 +90,8 @@ public class DomainAgeDetector implements SignalDetector {
                 veryYoung ? Severity.HIGH : Severity.LOW,
                 veryYoung ? 0.85 : 0.6,
                 veryYoung ? "Site criado " + age : "Site novo (criado " + age + ")",
-                "O endereço " + found.facts().url().registrableDomain() + " foi registrado " + age
-                        + ". Golpistas criam sites novos toda semana; empresas de verdade têm sites antigos.",
+                found.why("O endereço " + found.facts().url().registrableDomain() + " foi registrado " + age
+                        + ". Golpistas criam sites novos toda semana; empresas de verdade têm sites antigos."),
                 found.span(),
                 ScamType.PHISHING,
                 found.facts().url().registrableDomain());

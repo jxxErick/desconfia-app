@@ -59,6 +59,14 @@ abstract class LinkFlagDetector implements SignalDetector {
 
     private Signal signal(FoundLink found) {
         LinkFacts facts = found.facts();
-        return new Signal(code, severity, confidence, title(facts), why(facts), found.span(), scamType, subject(facts));
+        return new Signal(
+                code,
+                severity,
+                confidence,
+                title(facts),
+                found.why(why(facts)),
+                found.span(),
+                scamType,
+                subject(facts));
     }
 }
