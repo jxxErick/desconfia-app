@@ -88,12 +88,12 @@
 ## Marco 6 — IA
 *Pronto quando:* mensagens que os detectores não pegam ganham sinais da IA, a explicação vem em linguagem simples, e sem token tudo continua funcionando.
 
-- [ ] **T6.1** `ai`: `ClaudeCodeClient` (mesmo esquema do Finanças), timeout, `@ConcurrencyLimit(1)`, limite diário
-- [ ] **T6.2** `AiContextDetector` com schema, trecho literal obrigatório e teto p ≤ 0,5 **(RF28)**
-- [ ] **T6.3** `AiExplanationWriter` com plano B no modelo de texto **(RF29)**
-- [ ] **T6.4** Defesa contra prompt injection + mensagens "que tentam mandar na IA" no corpus
-- [ ] **T6.5** Liga/desliga e aviso "analisado também pela IA" **(RF30)**
-- [ ] **T6.6** (se o spike do OCR pedir) Visão do Claude como segundo `OcrProvider`, desligada por padrão: a imagem sairia de casa **(RF05)**
+- [x] **T6.1** `ai`: `ClaudeCodeClient` (mesmo esquema do Finanças), timeout, `@ConcurrencyLimit(1)`, limite diário
+- [x] **T6.2** `AiContextDetector` com schema, trecho literal obrigatório e teto p ≤ 0,5 **(RF28)**. Roda depois do primeiro veredito (duas fases), com o texto mascarado (CPF, contas, telefones, nome dos e-mails, Pix)
+- [x] **T6.3** `AiExplanationWriter` com plano B no modelo de texto **(RF29)**. Só para "Suspeito" e "Golpe provável", com a resposta conferida pelo `ExplanationCheck`
+- [x] **T6.4** Defesa contra prompt injection + mensagens "que tentam mandar na IA" no corpus. Regra fixa `MSG_AI_INSTRUCTIONS` e tags com nome aleatório
+- [x] **T6.5** Liga/desliga e aviso "analisado também pela IA" **(RF30)**. Página "Ajustes da família" (menu da conta, só guardião), "A IA também está lendo…" e marca "IA" nos cartões
+- [ ] **T6.6** (se o spike do OCR pedir) Visão do Claude como segundo `OcrProvider`, desligada por padrão: a imagem sairia de casa **(RF05)**. Espera o Erick medir os 20 prints reais (T5.4)
 
 ## Marco 7 — Escola anti-golpe
 *Pronto quando:* a mãe joga 10 cartas do "Golpe ou não?" e entende cada uma.

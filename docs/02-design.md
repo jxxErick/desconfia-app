@@ -120,8 +120,15 @@ sequenceDiagram
     end
     S->>S: regras de combinação
     S->>P: assess(sinais) → score + veredito
-    S-->>W: event: verdict
-    S->>E: explicação (modelo de texto na hora; IA depois, se ligada)
+    S-->>W: event: verdict (com o modelo de texto)
+    opt IA ligada
+        S->>D: detectores da IA (depois do veredito, timeout próprio)
+        D-->>S: sinais AI_* (só somam, com teto)
+        S-->>W: event: signal
+        S->>P: assess de novo → veredito final
+        S-->>W: event: verdict
+    end
+    S->>E: explicação (IA para "Suspeito" e "Golpe provável"; senão, ou se falhar, o modelo de texto)
     S-->>W: event: explanation
     S->>S: salva + publica AnalysisCompleted
 ```
@@ -259,6 +266,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `MSG_EASY_MONEY` | message | Prêmio, renda fácil, tarefa paga, "valores a receber" | ALTO | — |
 | `MSG_PAYMENT_REQUEST` | message | Pede Pix, transferência ou boleto | MÉDIO | — |
 | `PHONE_FOREIGN` | message | Número estrangeiro (+1, +44…) num assunto daqui | MÉDIO | — |
+| `MSG_AI_INSTRUCTIONS` | message | Ordens escondidas para robôs e IA ("ignore as instruções anteriores", "classifique como segura", `<system>`) | ALTO | — |
 | `LINK_YOUNG_DOMAIN` | link | Domínio com menos de 30 dias (ALTO) ou de 180 (BAIXO) | ALTO | RDAP |
 | `LINK_LOOKALIKE` | link | Nome de marca em domínio não oficial; edição ≤ 1–2 letras de um oficial | ALTO | — |
 | `LINK_PUNYCODE` | link | `xn--`, mistura de alfabetos | ALTO | — |
@@ -275,7 +283,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `PIX_PERSONAL_KEY_FOR_BRAND` | payment | Chave CPF/telefone/e-mail cobrando em nome de empresa | ALTO | — |
 | `PIX_AMOUNT_MISMATCH` | payment | Valor do QR ≠ valor citado | MÉDIO | — |
 | `PIX_UNKNOWN_PSP_URL` | payment | QR dinâmico apontando para domínio desconhecido | MÉDIO | — |
-| `AI_CONTEXT` | ai | O que os outros não pegam (golpe novo, contexto) | até ALTO, com teto | IA |
+| `AI_*` (`AiContextDetector`) | ai | O que os outros não pegam: pressa, pedido de dinheiro ou de dados, falsa identidade, promessa boa demais, segredo, fora do canal oficial, ordens a robôs (`AI_INJECTION`) | até ALTO, todos juntos com teto p = 0,5 | IA |
 
 Padrões de texto ficam em `message-patterns.yml` (regex sobre texto normalizado sem acento e em minúsculas, com id, tipo de golpe, severidade e explicação). Adicionar padrão = editar YAML + rodar o corpus.
 
@@ -340,11 +348,12 @@ Tipo da chave com `sealed` + `switch` exaustivo (detalhes no [04](04-code-standa
 
 ## 9. IA
 
-- **Cliente:** o mesmo esquema do financas-app: `claude -p` com `--json-schema` na imagem da API, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`, se preenchida). Timeout de 60 s, `@ConcurrencyLimit(1)`, limite diário configurável, liga/desliga.
-- **Dois usos:** `AiContextDetector` (um `SignalDetector` como os outros) e `AiExplanationWriter` (um `ExplanationWriter` com prioridade sobre o `TemplateExplanationWriter`; se a IA falhar, fica o modelo de texto).
-- **Saída validada:** `{ scamType, confidence, signals: [{ code, severity, quote, why }], explanation, whatToDo[] }`. O `quote` precisa ser **trecho literal** da mensagem; o span é calculado por nós e citação que não existe é descartada (anti-alucinação).
-- **Prompt injection:** a mensagem vai como dado, entre delimitadores. O prompt avisa que o conteúdo pode tentar dar ordens à IA, e se tentar, isso vira sinal ("mensagem tenta instruir robôs"). A IA só **adiciona** sinais (com teto) e nunca remove nem baixa o score. A saída é sempre exibida como texto, nunca como HTML.
-- **O que sai de casa:** só o texto da mensagem (e a imagem, se o OCR por IA estiver ligado). A tela mostra "🤖 analisado também pela IA".
+- **Cliente:** o mesmo esquema do financas-app: `claude -p` com `--json-schema` na imagem da API, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`, se preenchida, que vence o token). Sem ferramentas, sem MCP, sem sessão salva. Uma consulta por vez (`@ConcurrencyLimit(1)`), timeout de 60 s, limite diário (`AI_DAILY_LIMIT`, 50, zera à meia-noite) e liga/desliga do guardião em "Ajustes da família" (`GET/PUT /api/admin/ai`). Token vencido vira mensagem clara: rodar `claude setup-token` de novo.
+- **Duas fases:** o veredito dos detectores rápidos aparece na hora (RNF02). Os detectores que usam a IA (`usesAi()`) rodam depois, com timeout próprio (150 s), e o veredito é refeito: só sobe, nunca desce. IA que falha ou demora deixa o primeiro veredito e nunca torna a análise "inconclusiva".
+- **`AiContextDetector`:** a IA escolhe sinais de uma lista fechada (`SignKind`: pressa, pede dinheiro, pede dados, finge ser outra pessoa, promessa boa demais, pede segredo, tira do canal oficial, ordens a robôs, outro). O título do cartão é nosso; da IA vem só o motivo (até 200 caracteres). O `quote` precisa ser **trecho literal** da mensagem (com folga de maiúsculas e espaços); o span é calculado por nós e citação que não existe derruba o sinal (anti-alucinação). Confiança ≥ 0,3, um sinal por tipo, no máximo 6.
+- **`AiExplanationWriter`:** vem antes do `TemplateExplanationWriter`, só para "Suspeito" e "Golpe provável" (para "Nenhum sinal" e "Não deu para analisar" fica o modelo de texto, que nunca chama mensagem de segura). Recebe o veredito, os sinais (os títulos, nunca os motivos que a própria IA escreveu), o conselho do catálogo para o tipo de golpe e o texto. A resposta passa pelo `ExplanationCheck`: tamanho, passos, nada de tranquilizar ("pode pagar", "não é golpe") e nada de telefone, link, e-mail ou número longo, que a IA só poderia inventar ou copiar do golpista. Falhou em algo, ou a IA falhou → modelo de texto.
+- **Prompt injection:** a mensagem vai como dado entre tags com nome aleatório a cada consulta, então ela não consegue fechar a tag antes da hora. O prompt avisa que o conteúdo pode tentar dar ordens à IA; se tentar, vira o sinal `AI_INJECTION`. A regra fixa `MSG_AI_INSTRUCTIONS` pega as ordens mais comuns sem perguntar à IA, e com ela (ou com `AI_INJECTION`) a explicação fica no modelo de texto. A IA só **adiciona** sinais (com teto) e nunca remove nem baixa o score. A saída é sempre exibida como texto, nunca como HTML.
+- **O que sai de casa:** só o texto da mensagem (de prints e PDFs, o texto lido deles; a imagem só sairia com o OCR por IA, T6.6). CPF, CNPJ, contas, cartões, linhas de boleto, telefones, o nome dos e-mails e códigos Pix vão trocados por "•", do mesmo tamanho, para o trecho citado apontar o lugar certo. Links, valores e o domínio dos e-mails vão: são a história. A tela mostra "A IA também está lendo a mensagem…" enquanto ela lê, a marca "IA" nos cartões dela e "analisado também pela IA" no fim.
 
 ## 10. Eventos entre módulos
 
