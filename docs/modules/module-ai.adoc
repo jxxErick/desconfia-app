@@ -2,4 +2,6 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.ai`
+|Bean references
+|* `b.d.e.s.s.service.SettingService` (in Shared)
 |===

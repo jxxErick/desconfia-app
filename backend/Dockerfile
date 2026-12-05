@@ -16,10 +16,15 @@ RUN apt-get update \
     && useradd --create-home --uid 10001 app \
     && mkdir -p /data && chown app:app /data
 USER app
+# Claude Code CLI for the AI (docs/02-design.md §9), signed in by CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY;
+# without either, the app works without AI
+RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 WORKDIR /app
 COPY --from=build /src/target/*.jar app.jar
 ENV TZ=America/Sao_Paulo \
     FILES_DIR=/data \
+    PATH="/home/app/.local/bin:${PATH}" \
+    DISABLE_AUTOUPDATER=1 \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -Duser.timezone=America/Sao_Paulo"
 EXPOSE 8081
 HEALTHCHECK --interval=15s --timeout=3s --start-period=60s --retries=5 \

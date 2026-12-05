@@ -116,3 +116,14 @@ scamradar:
     # optional (RF25): sends the links to Google Safe Browsing
     safe-browsing-key: ${SAFE_BROWSING_KEY:}
     safe-browsing-url: https://safebrowsing.googleapis.com/v4/threatMatches:find
+  ai:
+    # Claude through the official Claude Code CLI (docs/02-design.md §9): the owner's subscription token from
+    # "claude setup-token", or an API key (billed per use), which wins when both are there. Both empty = no AI
+    token: ${CLAUDE_CODE_OAUTH_TOKEN:}
+    api-key: ${ANTHROPIC_API_KEY:}
+    command: ${CLAUDE_CODE_COMMAND:claude}
+    model: ${AI_MODEL:claude-opus-5-5}
+    # per call; calls go one at a time
+    timeout: 60s
+    # calls per day (an analysis takes one or two), so a loop can't use up the subscription
+    daily-limit: ${AI_DAILY_LIMIT:50}
