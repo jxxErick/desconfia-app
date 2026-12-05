@@ -12,9 +12,15 @@ export interface Highlight {
 interface Segment {
   text: string;
   highlight: Highlight | null;
+  /** Touches another marked part on that side: drawn without a gap, which would read as a space. */
+  joinsBefore: boolean;
+  joinsAfter: boolean;
 }
 
-/** Splits the text at every highlight edge; where highlights overlap, the strongest one wins. */
+/**
+ * Splits the text at every highlight edge; where highlights overlap, the strongest one wins.
+ * Neighbours under the same highlight stay one part.
+ */
 export function segmentsOf(text: string, highlights: Highlight[]): Segment[] {
   const valid = highlights.filter((h) => h.start >= 0 && h.end <= text.length && h.end > h.start);
   const edges = new Set<number>([0, text.length]);
@@ -23,7 +29,7 @@ export function segmentsOf(text: string, highlights: Highlight[]): Segment[] {
     edges.add(h.end);
   });
   const sorted = [...edges].sort((a, b) => a - b);
-  const segments: Segment[] = [];
+  const parts: { text: string; highlight: Highlight | null }[] = [];
   for (let i = 0; i < sorted.length - 1; i++) {
     const [from, to] = [sorted[i], sorted[i + 1]];
     const covering = valid.filter((h) => h.start <= from && h.end >= to);
@@ -31,9 +37,18 @@ export function segmentsOf(text: string, highlights: Highlight[]): Segment[] {
       (best, h) => (best === null || h.rank > best.rank ? h : best),
       null,
     );
-    segments.push({ text: text.slice(from, to), highlight: strongest });
+    const last = parts.at(-1);
+    if (last?.highlight === strongest) {
+      last.text += text.slice(from, to);
+    } else {
+      parts.push({ text: text.slice(from, to), highlight: strongest });
+    }
   }
-  return segments;
+  return parts.map((part, i) => ({
+    ...part,
+    joinsBefore: part.highlight !== null && (parts[i - 1]?.highlight ?? null) !== null,
+    joinsAfter: part.highlight !== null && (parts[i + 1]?.highlight ?? null) !== null,
+  }));
 }
 
 /** The message with the suspicious parts marked; a tap shows why (RF11). */
@@ -45,6 +60,8 @@ export function segmentsOf(text: string, highlights: Highlight[]): Segment[] {
         @if (segment.highlight; as highlight) {
           <mark
             [class]="'tone-' + highlight.tone"
+            [class.joins-before]="segment.joinsBefore"
+            [class.joins-after]="segment.joinsAfter"
             [class.selected]="selected() === highlight"
             tabindex="0"
             role="button"

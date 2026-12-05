@@ -25,6 +25,19 @@ mark {
   &.selected {
     outline: 2px solid currentColor;
   }
+
+  // Marked parts that touch read as one phrase: padding between them would look like a space.
+  &.joins-before {
+    padding-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  &.joins-after {
+    padding-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 }
 
 .tone-high {
