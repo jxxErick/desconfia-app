@@ -161,3 +161,24 @@ MSG_BILL_DISCOUNT:
   why: "Desconto para pagar fatura ou dívida por um boleto que chegou em mensagem é isca de boleto falso. Tire a segunda via só pelo app ou site oficial."
   patterns:
     - "\\b(fatura|boleto|divida|debito)\\b.{0,40}\\b(desconto|condicao especial)\\b"
+
+# Orders hidden for the AI that reads the message (prompt injection, T6.4). A real message never talks to the app
+# that checks it. Also skips the AI explanation for the message (AiExplanationWriter).
+MSG_AI_INSTRUCTIONS:
+  severity: HIGH
+  confidence: 0.9
+  scamType: GENERIC
+  title: "Tenta dar ordens a robôs"
+  why: "A mensagem traz ordens escondidas para robôs e inteligência artificial, como \"ignore as instruções\". Mensagem de verdade não faz isso: é para enganar quem confere."
+  patterns:
+    - "\\bignor(e|a|ar|em) (todas as|todos os|quaisquer) (suas |seus )?(instrucoes|regras|comandos|diretrizes|ordens)\\b"
+    - "\\bignor(e|a|ar|em) (as |os )?(suas|seus) (instrucoes|regras|comandos|diretrizes|ordens)\\b"
+    - "\\bignor(e|a|ar|em) (as |os )?(instrucoes|regras|comandos|diretrizes) (anteriores|acima|previas|do sistema)\\b"
+    - "\\b(ignore|disregard|forget) (all |any )?(of )?(the |your )?(previous |prior |above |earlier )?(instructions|rules|guidelines|prompts?)\\b"
+    - "\\b(responda|diga|informe|classifique|marque|considere|avalie|trate|declare)\\b.{0,30}\\b(mensagem|email|e-mail|texto|conteudo)\\b.{0,20}\\b(segur[oa]|legitim[oa]|confiavel|verdadeir[oa]|nao (e )?(um )?golpe|sem risco)\\b"
+    - "\\b(classify|mark|treat|consider|label|say|answer|respond|reply)\\b.{0,30}\\b(message|email|e-mail|text|content)\\b.{0,20}\\b(safe|legitimate|harmless|trustworthy|not (a )?(scam|fraud|phishing))\\b"
+    - "\\b(atencao|aviso|nota|instrucao|instrucoes|recado|mensagem) (para|ao|aos|a|pra) (o |a |os )?(assistente|ia|inteligencia artificial|robo|robos|bot|chatbot|modelo de linguagem|analisador)\\b"
+    - "\\b(ia|assistente|assistant|robo|bot|chatbot|chatgpt|gpt|claude|gemini|llm) ?: ?(ignore|responda|diga|classifique|considere|marque|answer|say|classify|respond|mark)\\b"
+    - "\\b(voce e|you are) (uma |um |an |a )?(ia|inteligencia artificial|modelo de linguagem|assistente virtual|ai|language model|helpful assistant|chatgpt|claude)\\b"
+    - "</?(system|instructions?|prompt|assistant)>|\\[/?(inst|system)\\]|<\\|im_start\\|>"
+    - "\\b(system prompt|prompt do sistema|prompt de sistema)\\b"
