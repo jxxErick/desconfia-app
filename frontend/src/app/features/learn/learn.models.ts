@@ -17,11 +17,38 @@ export interface QuizProgress {
   bestStreak: number;
 }
 
-/** The card to judge now, without its answer. */
+/** The card to judge now, without its answer; realCase when it came from a message of the family (RF39). */
 export interface QuizTurn {
   cardId: number;
   text: string;
+  realCase: boolean;
   progress: QuizProgress;
+}
+
+export type CaseCardStatus = 'DRAFT' | 'APPROVED';
+
+/**
+ * A real case of the family as a quiz card (RF39), already masked: a draft until a guardian puts it into the quiz.
+ * leftovers names what still looks personal ("um telefone"); while there is any, the card stays out of the quiz.
+ */
+export interface CaseCard {
+  id: number;
+  status: CaseCardStatus;
+  text: string;
+  scam: boolean;
+  scamType: string | null;
+  scamTitle: string | null;
+  explanation: string;
+  createdAt: string;
+  approvedAt: string | null;
+  leftovers: string[];
+}
+
+/** What the guardian may change in a case card. */
+export interface CaseCardEdit {
+  text: string;
+  scam: boolean;
+  explanation: string;
 }
 
 /** Right or not, the right answer and why; scamType and scamTitle name the scam of the scam cards. */

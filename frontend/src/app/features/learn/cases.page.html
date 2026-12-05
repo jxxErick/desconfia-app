@@ -1,0 +1,56 @@
+<section class="page">
+  <a routerLink="/aprender" class="back"
+    ><mat-icon aria-hidden="true">arrow_back</mat-icon> Aprender</a
+  >
+  <h1>Casos reais da família</h1>
+  <p class="muted lead">
+    Quando alguém da família analisa uma mensagem suspeita, ela vira uma carta do quiz, já sem os
+    dados pessoais. Só você vê o caso até pôr no quiz.
+  </p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (cards(); as cards) {
+    @if (!cards.length) {
+      <p class="card muted empty">
+        Nenhum caso ainda. As mensagens suspeitas que a família analisar aparecem aqui para você
+        revisar.
+      </p>
+    } @else {
+      <section class="group" aria-labelledby="drafts-title">
+        <h2 id="drafts-title">Para revisar ({{ drafts().length }})</h2>
+        @if (drafts().length) {
+          <div class="cases">
+            @for (card of drafts(); track card.id) {
+              <app-case-editor
+                [card]="card"
+                (changed)="changed($event)"
+                (removed)="removed($event)"
+              />
+            }
+          </div>
+        } @else {
+          <p class="muted">Nenhum caso esperando. Tudo revisado!</p>
+        }
+      </section>
+      @if (approved().length) {
+        <section class="group" aria-labelledby="approved-title">
+          <h2 id="approved-title">No quiz ({{ approved().length }})</h2>
+          <div class="cases">
+            @for (card of approved(); track card.id) {
+              <app-case-editor
+                [card]="card"
+                (changed)="changed($event)"
+                (removed)="removed($event)"
+              />
+            }
+          </div>
+        </section>
+      }
+    }
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+</section>

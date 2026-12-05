@@ -19,5 +19,15 @@
       </span>
       <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
     </a>
+    @if (guardian()) {
+      <a class="option card" routerLink="/aprender/casos">
+        <mat-icon aria-hidden="true">rate_review</mat-icon>
+        <span class="text">
+          <strong>Casos reais da família</strong>
+          <span class="muted" [class.waiting]="casesWaiting()">{{ casesLine() }}</span>
+        </span>
+        <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
   </nav>
 </section>

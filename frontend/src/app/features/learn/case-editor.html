@@ -1,0 +1,105 @@
+<article class="case card" [class.draft]="draft()">
+  <header class="case-head">
+    <span class="status" [class.waiting]="draft()">{{ draft() ? 'Para revisar' : 'No quiz' }}</span>
+    @if (card().scamTitle; as title) {
+      <span class="tag">{{ title }}</span>
+    }
+    <span class="muted small">
+      @if (draft()) {
+        Chegou {{ card().createdAt | date: "dd/MM 'às' HH:mm" }}
+      } @else {
+        No quiz desde {{ card().approvedAt | date: 'dd/MM' }}
+      }
+    </span>
+  </header>
+
+  <label class="field-label" [for]="ids + '-text'">Texto da carta</label>
+  <textarea
+    [id]="ids + '-text'"
+    class="text"
+    rows="5"
+    maxlength="2000"
+    [value]="text()"
+    (input)="text.set(typed($event))"
+  ></textarea>
+
+  <fieldset class="answer-choice">
+    <legend class="field-label">A resposta certa</legend>
+    <label>
+      <input
+        type="radio"
+        class="is-scam"
+        [name]="ids + '-answer'"
+        [checked]="scam()"
+        (change)="scam.set(true)"
+      />
+      É golpe
+    </label>
+    <label>
+      <input
+        type="radio"
+        class="not-scam"
+        [name]="ids + '-answer'"
+        [checked]="!scam()"
+        (change)="scam.set(false)"
+      />
+      Não é golpe
+    </label>
+  </fieldset>
+
+  <label class="field-label" [for]="ids + '-why'">Por quê (aparece depois da resposta)</label>
+  <textarea
+    [id]="ids + '-why'"
+    class="why"
+    rows="3"
+    maxlength="1000"
+    [value]="explanation()"
+    (input)="explanation.set(typed($event))"
+  ></textarea>
+
+  @if (leftovers(); as line) {
+    <p class="notice leftovers">
+      <mat-icon aria-hidden="true">warning</mat-icon><span>{{ line }}</span>
+    </p>
+  } @else if (draft()) {
+    <p class="notice names muted">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      <span
+        >Telefones, CPF, e-mails, Pix, valores e os nomes mais comuns já saíram. Leia de novo e
+        troque qualquer nome ou apelido que sobrou por [nome].</span
+      >
+    </p>
+  }
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    @if (draft()) {
+      <button
+        mat-flat-button
+        type="button"
+        class="approve"
+        [disabled]="busy() !== null || blank()"
+        (click)="approve()"
+      >
+        <mat-icon aria-hidden="true">check</mat-icon>
+        {{ busy() === 'approve' ? 'Pondo no quiz…' : 'Pôr no quiz' }}
+      </button>
+    }
+    <button
+      mat-stroked-button
+      type="button"
+      class="save"
+      [disabled]="busy() !== null || !dirty() || blank()"
+      (click)="save()"
+    >
+      {{ busy() === 'save' ? 'Salvando…' : 'Salvar' }}
+    </button>
+    <button mat-button type="button" class="remove" [disabled]="busy() !== null" (click)="remove()">
+      <mat-icon aria-hidden="true">delete</mat-icon>
+      {{ draft() ? 'Descartar' : 'Tirar do quiz' }}
+    </button>
+  </div>
+</article>

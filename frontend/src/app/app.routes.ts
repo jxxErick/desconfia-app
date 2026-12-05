@@ -87,6 +87,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/learn/quiz.page').then((m) => m.QuizPage),
       },
       {
+        // real cases of the family, masked, waiting for a guardian (RF39)
+        path: 'aprender/casos',
+        canActivate: [guardianGuard],
+        title: 'Casos reais · Desconfia',
+        loadComponent: () => import('./features/learn/cases.page').then((m) => m.CasesPage),
+      },
+      {
         path: 'aprender/golpes',
         title: 'Golpes · Desconfia',
         loadComponent: () => import('./features/learn/library.page').then((m) => m.LibraryPage),

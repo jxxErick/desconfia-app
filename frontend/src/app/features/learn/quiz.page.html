@@ -33,6 +33,11 @@
       [class.revealed-safe]="result()?.scam === false"
       (swiped)="answer($event === 'left')"
     >
+      @if (turn.realCase) {
+        <p class="real-case">
+          <mat-icon aria-hidden="true">family_restroom</mat-icon> Caso real da família
+        </p>
+      }
       <p class="message">{{ turn.text }}</p>
     </app-swipe-card>
 

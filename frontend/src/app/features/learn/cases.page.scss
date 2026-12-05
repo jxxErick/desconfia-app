@@ -1,0 +1,17 @@
+.lead {
+  margin: 0 0 1.25rem;
+}
+
+.group + .group {
+  margin-top: 1.75rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+.cases {
+  display: grid;
+  gap: 1rem;
+}

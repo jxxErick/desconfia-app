@@ -4,10 +4,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
+import { AuthStore } from '../../core/auth/auth.store';
 import { LearnApi } from './learn.api';
-import { streakText } from './quiz-words';
+import { draftsText, streakText } from './quiz-words';
 
-/** "Aprender": the way into the quiz (RF38) and the scam library (RF37). */
+/** "Aprender": the way into the quiz (RF38), the scam library (RF37) and, for guardians, the real cases (RF39). */
 @Component({
   selector: 'app-learn-page',
   imports: [MatIconModule, RouterLink],
@@ -15,11 +16,16 @@ import { streakText } from './quiz-words';
   styleUrl: './learn.page.scss',
 })
 export class LearnPage {
+  private readonly api = inject(LearnApi);
+  protected readonly guardian = inject(AuthStore).isGuardian;
+
   /** Without the progress the quiz still opens: the line just invites to play. */
-  private readonly progress = toSignal(
-    inject(LearnApi)
-      .progress()
-      .pipe(catchError(() => of(null))),
+  private readonly progress = toSignal(this.api.progress().pipe(catchError(() => of(null))), {
+    initialValue: null,
+  });
+
+  private readonly drafts = toSignal(
+    this.guardian() ? this.api.draftCount().pipe(catchError(() => of(null))) : of(null),
     { initialValue: null },
   );
 
@@ -30,4 +36,7 @@ export class LearnPage {
     }
     return `${streakText(progress.streak)} · recorde ${progress.bestStreak}`;
   });
+
+  protected readonly casesLine = computed(() => draftsText(this.drafts()));
+  protected readonly casesWaiting = computed(() => (this.drafts() ?? 0) > 0);
 }

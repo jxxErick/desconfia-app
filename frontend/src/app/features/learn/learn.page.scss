@@ -33,6 +33,12 @@
     font-size: 1.15rem;
   }
 
+  // real cases waiting for the guardian
+  .waiting {
+    color: var(--app-primary);
+    font-weight: 700;
+  }
+
   .go {
     flex-shrink: 0;
   }

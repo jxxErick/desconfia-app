@@ -10,12 +10,14 @@ import { QuizPage } from './quiz.page';
 const FIRST: QuizTurn = {
   cardId: 7,
   text: 'Oi mãe, troquei de número, salva esse. Consegue fazer um Pix pra mim?',
+  realCase: false,
   progress: { answered: 0, correct: 0, streak: 0, bestStreak: 0 },
 };
 
 const SECOND: QuizTurn = {
   cardId: 8,
   text: 'Mãe, cheguei em casa. Amanhã passo aí no almoço.',
+  realCase: false,
   progress: { answered: 1, correct: 1, streak: 1, bestStreak: 1 },
 };
 
@@ -84,6 +86,17 @@ describe('QuizPage', () => {
     ).toEqual(['flag É golpe', 'check Não é golpe']);
     expect(page.querySelector('.result')).toBeNull();
     expect(page.querySelector('.progress')).toBeNull();
+    expect(page.querySelector('.real-case')).toBeNull();
+  });
+
+  it('a message of the family itself says it is a real case', async () => {
+    const { page } = await render(
+      fakeApi(RIGHT, { ...FIRST, text: 'Oi mãe, é a [nome]. Pix de [valor]?', realCase: true }),
+    );
+
+    expect(page.querySelector('app-swipe-card .real-case')?.textContent).toContain(
+      'Caso real da família',
+    );
   });
 
   it('a right answer says so, names the scam, explains and links to the library', async () => {
