@@ -180,9 +180,15 @@ describe('CasesPage', () => {
     await click(fixture, page.querySelector('button.approve')!);
 
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('Troque por [telefone]');
-    expect(page.querySelector('.leftovers')).not.toBeNull();
+    expect(page.querySelector('.leftovers')).toBeNull(); // the refusal already says it
     expect(drafts(page).querySelector('h2')?.textContent).toContain('Para revisar (1)');
     expect(page.querySelector<HTMLButtonElement>('button.approve')?.disabled).toBe(false);
+
+    await type(fixture, page.querySelector('textarea.text')!, 'Mãe, me liga no 99876-5431');
+    await click(fixture, page.querySelector('button.save')!);
+
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.querySelector('.leftovers')?.textContent).toContain('Ainda tem um telefone');
   });
 
   it('nothing is saved with the text or the reason blank', async () => {

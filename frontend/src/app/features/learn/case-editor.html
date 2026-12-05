@@ -57,7 +57,10 @@
     (input)="explanation.set(typed($event))"
   ></textarea>
 
-  @if (leftovers(); as line) {
+  <!-- one message at a time: what just went wrong, else what is still personal, else check the names -->
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  } @else if (leftovers(); as line) {
     <p class="notice leftovers">
       <mat-icon aria-hidden="true">warning</mat-icon><span>{{ line }}</span>
     </p>
@@ -69,10 +72,6 @@
         troque qualquer nome ou apelido que sobrou por [nome].</span
       >
     </p>
-  }
-
-  @if (error(); as message) {
-    <p class="form-error" role="alert">{{ message }}</p>
   }
 
   <div class="actions">
