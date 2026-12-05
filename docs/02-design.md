@@ -418,13 +418,13 @@ Erros sempre em Problem Details (RFC 9457) com `title` e `detail` em pt-BR.
 ```
 frontend/src/app/
 ├── core/          auth, interceptors (erro → aviso em pt-BR), shell, guards por papel
-├── shared/ui/     golpometer · highlighted-text · signal-card · finding-host · swipe-deck · speak-button
+├── shared/ui/     golpometer · highlighted-text · signal-card · finding-host · speak-button
 ├── features/
 │   ├── analyze/   analyze.page · result.page · analysis.store · analysis.api
 │   │   └── findings/   boleto-xray · pix-xray · link-xray
 │   ├── history/
 │   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page
-│   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page
+│   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card
 │   ├── dashboard/
 │   └── settings/  brands · detectors · ai · retention
 └── app.routes.ts
@@ -437,7 +437,7 @@ frontend/src/app/
 | Histórico | todos | Lista com a cor do veredito |
 | Pedidos de ajuda | guardião | Caixa com respostas de um toque e nota |
 | Minhas respostas | protegido | O que o guardião respondeu |
-| Golpe ou não? | todos | Cartas de deslizar, sequência de acertos |
+| Golpe ou não? (`/aprender/quiz`) | todos | Uma mensagem por vez: arrastar para a esquerda é golpe, para a direita não é, com botões grandes e setas do teclado fazendo o mesmo. Depois: "Acertou!" ou "Quase!", o golpe, o porquê, "Ouvir" e o link para a biblioteca. Sequência de acertos e recorde de cada membro |
 | Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
 | Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz |
 | Painel | guardião | Por mês, veredito, tipo de golpe, marcas imitadas, golpes evitados |
@@ -450,7 +450,7 @@ frontend/src/app/
 - `FindingHostComponent`: registro `kind → componente` (`BOLETO → BoletoXray`, `PIX → PixXray`, `LINK → LinkXray`) com `NgComponentOutlet`. Achado novo = componente novo + uma linha no registro (OCP também no front).
 - `BoletoXrayComponent`: os 47 dígitos em blocos coloridos (banco, moeda, DVs, vencimento, valor) com legenda.
 - `PixXrayComponent`: um "recibo" com "Você pagaria **R$ X** para **NOME** em **CIDADE**", tipo de chave e selo do CRC.
-- `SwipeDeckComponent`: cartas com arrastar (pointer events) e botões/teclado como alternativa.
+- `SwipeCardComponent` (no `learn`, só o quiz usa): carta de arrastar com pointer events (dedo, caneta ou mouse; mexer na vertical continua rolando a página), carimbo do lado que vai ganhar e setas do teclado; a página põe os botões, que são o caminho principal.
 - `SpeakButtonComponent`: `speechSynthesis` com voz pt-BR.
 
 **Enviar arquivos:** na tela "Analisar", "Tirar foto" abre a câmera do celular (`<input capture>`, só em tela de toque) e "Escolher print ou PDF" abre a galeria ou os arquivos; no computador, colar um print (Ctrl+V) também vale. Cada arquivo mostra prévia, tamanho e botão de tirar. A tela confere antes os mesmos limites da API (3 arquivos, 10 MB, JPG/PNG/WebP/PDF), fica com os bons e diz o que há de errado com os outros. Com arquivo a análise vai em multipart; só texto continua em JSON. O resultado lista os arquivos (cada um abre o original) e avisa que o texto lido dos prints pode ter uma letra ou um número trocado.

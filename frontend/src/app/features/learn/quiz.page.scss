@@ -1,0 +1,145 @@
+.lead {
+  margin: 0 0 0.75rem;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+
+  mat-icon {
+    color: var(--verdict-suspicious);
+  }
+}
+
+.message {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// After the answer, the card shows the right answer by its color.
+app-swipe-card.revealed-scam {
+  border: 2px solid var(--verdict-scam);
+}
+
+app-swipe-card.revealed-safe {
+  border: 2px solid var(--verdict-clear);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 64px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: var(--app-radius);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &.scam {
+    color: var(--verdict-scam);
+    background: var(--verdict-scam-bg);
+  }
+
+  &.safe {
+    color: var(--verdict-clear);
+    background: var(--verdict-clear-bg);
+  }
+}
+
+.hint {
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.result {
+  margin-top: 1rem;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    color: var(--verdict-suspicious);
+
+    &.right {
+      color: var(--verdict-clear);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .answer {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+
+    &.scam {
+      color: var(--verdict-scam);
+    }
+
+    &.safe {
+      color: var(--verdict-clear);
+    }
+  }
+
+  .explanation {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+}
+
+.learn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

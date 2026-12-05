@@ -99,7 +99,7 @@
 *Pronto quando:* a mãe joga 10 cartas do "Golpe ou não?" e entende cada uma.
 
 - [x] **T7.1** Biblioteca `scam_type` (carga com ~12 golpes) ligada aos sinais **(RF37)**. 12 golpes no `scam-types.yml` (entraram falso aviso do governo e empréstimo falso, com detectores e casos no corpus); aba "Aprender" e link do resultado para o golpe dele
-- [ ] **T7.2** Quiz de deslizar, com botões e teclado como alternativa, e sequência de acertos **(RF38)**
+- [x] **T7.2** Quiz de deslizar, com botões e teclado como alternativa, e sequência de acertos **(RF38)**. "Golpe ou não?" em `/aprender/quiz`: 26 cartas do catálogo (`education/quiz-cards.yml`, 14 golpes e 12 mensagens normais, uma para cada golpe da biblioteca), e um teste confere que o app dá a mesma resposta em cada carta. Arrastar para a esquerda é golpe e para a direita não é; os botões grandes e as setas fazem o mesmo. Depois da resposta: "Acertou!" ou "Quase!", o golpe, o porquê, "Ouvir" e o link para a biblioteca. Sequência e recorde por membro, também na aba "Aprender"
 - [ ] **T7.3** Caso real → carta: `PiiMasker` (telefone, CPF/CNPJ, chave, e-mail, valores, nomes) + aprovação do guardião **(RF39)**
 
 ## Marco 8 — Painel e afinação

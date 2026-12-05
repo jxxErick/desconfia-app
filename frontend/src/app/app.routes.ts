@@ -82,6 +82,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/learn/learn.page').then((m) => m.LearnPage),
       },
       {
+        path: 'aprender/quiz',
+        title: 'Golpe ou não? · Desconfia',
+        loadComponent: () => import('./features/learn/quiz.page').then((m) => m.QuizPage),
+      },
+      {
         path: 'aprender/golpes',
         title: 'Golpes · Desconfia',
         loadComponent: () => import('./features/learn/library.page').then((m) => m.LibraryPage),

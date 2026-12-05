@@ -3,6 +3,14 @@
   <p class="muted lead">Quem conhece os golpes cai menos neles.</p>
 
   <nav class="options" aria-label="O que aprender">
+    <a class="option card" routerLink="/aprender/quiz">
+      <mat-icon aria-hidden="true">style</mat-icon>
+      <span class="text">
+        <strong>Golpe ou não?</strong>
+        <span class="muted">{{ quizLine() }}</span>
+      </span>
+      <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+    </a>
     <a class="option card" routerLink="/aprender/golpes">
       <mat-icon aria-hidden="true">menu_book</mat-icon>
       <span class="text">

@@ -1,0 +1,58 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  // Vertical moves scroll the page; horizontal ones drag the card.
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  transition: transform 0.2s ease;
+}
+
+:host(.dragging) {
+  cursor: grabbing;
+  transition: none;
+}
+
+:host([aria-disabled='true']) {
+  cursor: default;
+}
+
+:host(:focus-visible) {
+  outline: 3px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+.stamp {
+  position: absolute;
+  top: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// "É golpe" shows up on the left drag; "Não é golpe" on the right one.
+.stamp-left {
+  right: 0.75rem;
+  color: var(--verdict-scam);
+  background: var(--verdict-scam-bg);
+  transform: rotate(8deg);
+}
+
+.stamp-right {
+  left: 0.75rem;
+  color: var(--verdict-clear);
+  background: var(--verdict-clear-bg);
+  transform: rotate(-8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}

@@ -1,0 +1,84 @@
+<section class="page">
+  <a routerLink="/aprender" class="back"
+    ><mat-icon aria-hidden="true">arrow_back</mat-icon> Aprender</a
+  >
+  <h1>Golpe ou não?</h1>
+  <p class="muted lead">Leia a mensagem e diga: é golpe ou não é?</p>
+
+  @if (progress(); as progress) {
+    @if (progress.answered > 0) {
+      <p class="progress">
+        <span class="streak"
+          ><mat-icon aria-hidden="true">local_fire_department</mat-icon>
+          {{ streakText(progress.streak) }}</span
+        >
+        <span class="muted"
+          >Recorde: {{ progress.bestStreak }} · Acertou {{ progress.correct }} de
+          {{ progress.answered }}</span
+        >
+      </p>
+    }
+  }
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (turn(); as turn) {
+    <app-swipe-card
+      leftLabel="É golpe"
+      rightLabel="Não é golpe"
+      [disabled]="answering() || result() !== null"
+      [class.revealed-scam]="result()?.scam === true"
+      [class.revealed-safe]="result()?.scam === false"
+      (swiped)="answer($event === 'left')"
+    >
+      <p class="message">{{ turn.text }}</p>
+    </app-swipe-card>
+
+    @if (result(); as result) {
+      <div class="result card" #resultPanel>
+        <h2 tabindex="-1" [class.right]="result.correct">
+          <mat-icon aria-hidden="true">{{
+            result.correct ? 'check_circle' : 'lightbulb'
+          }}</mat-icon>
+          {{ result.correct ? 'Acertou!' : 'Quase!' }}
+        </h2>
+        <p class="answer" [class.scam]="result.scam" [class.safe]="!result.scam">
+          {{ answerLine(result) }}
+        </p>
+        <p class="explanation">{{ result.explanation }}</p>
+        @if (libraryCode(result); as code) {
+          <a class="learn-more" [routerLink]="['/aprender/golpes', code]"
+            ><mat-icon aria-hidden="true">menu_book</mat-icon
+            ><span>Como funciona esse golpe</span></a
+          >
+        }
+        <div class="actions">
+          <app-speak-button [text]="speech(result)" />
+          <button mat-flat-button type="button" class="next" (click)="nextCard()">
+            Próxima carta
+            <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="choices">
+        <button type="button" class="choice scam" [disabled]="answering()" (click)="answer(true)">
+          <mat-icon aria-hidden="true">flag</mat-icon> É golpe
+        </button>
+        <button type="button" class="choice safe" [disabled]="answering()" (click)="answer(false)">
+          <mat-icon aria-hidden="true">check</mat-icon> Não é golpe
+        </button>
+      </div>
+      <p class="muted hint">
+        Toque num botão ou arraste a carta: para a esquerda se for golpe, para a direita se não for.
+      </p>
+      <app-speak-button [text]="turn.text" />
+    }
+  } @else if (turn() === null) {
+    <p class="card muted">Ainda não tem cartas para jogar. Volte mais tarde.</p>
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+</section>
