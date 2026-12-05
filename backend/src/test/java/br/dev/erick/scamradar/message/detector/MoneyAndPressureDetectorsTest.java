@@ -32,7 +32,9 @@ class MoneyAndPressureDetectorsTest {
                     "Pagamento somente no Pix para a chave 11987654321",
                     "a chave é o CPF do nosso gerente",
                     "faça um depósito inicial de R$ 50",
-                    "Me empresta 300 reais por Pix?"
+                    "Me empresta 300 reais por Pix?",
+                    "Para receber, pague só o frete de R$ 24,90",
+                    "pague somente a taxa de liberação"
                 })
         void firesWhenMoneyIsAskedFor(String text) {
             assertThat(fires(detector, text)).isTrue();
@@ -44,7 +46,8 @@ class MoneyAndPressureDetectorsTest {
                     "Mãe, fiz o Pix do aluguel, confere aí?",
                     "Pode deixar que eu pago a conta de luz hoje no app",
                     "Nubank: seu boleto vence amanhã. Você pode pagar pelo app.",
-                    "Pix recebido: R$ 150,00 de JOAO SILVA"
+                    "Pix recebido: R$ 150,00 de JOAO SILVA",
+                    "Pague só quando receber o produto em casa."
                 })
         void staysQuietOnOrdinaryMoneyTalk(String text) {
             assertThat(fires(detector, text)).isFalse();
