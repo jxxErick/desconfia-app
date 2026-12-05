@@ -61,7 +61,19 @@ public class AnalysisRecorder {
         signals.forEach(signal -> analysis.addSignal(RULES, signal));
     }
 
-    /** Verdict and explanation; other modules hear about it after the commit. */
+    /** The verdict so far, shown while the AI still reads; the analysis keeps running. */
+    @Transactional
+    public void recordVerdict(UUID id, RiskAssessment assessment, Explanation explanation) {
+        find(id).updateVerdict(assessment, explanation);
+    }
+
+    /** Before the text goes to the AI, so the screen can say it (RF30). */
+    @Transactional
+    public void markAiUsed(UUID id) {
+        find(id).markAiUsed();
+    }
+
+    /** Final verdict and explanation; other modules hear about it after the commit. */
     @Transactional
     public void complete(UUID id, RiskAssessment assessment, Explanation explanation) {
         Analysis analysis = find(id);

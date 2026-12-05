@@ -30,7 +30,13 @@ import org.junit.jupiter.api.io.TempDir;
 class AnalysisUploadsTest {
 
     private static final AnalysisProperties PROPERTIES = new AnalysisProperties(
-            Duration.ofSeconds(1), Duration.ofSeconds(2), 90, Duration.ofMinutes(1), 3, Duration.ofSeconds(5));
+            Duration.ofSeconds(1),
+            Duration.ofSeconds(2),
+            90,
+            Duration.ofMinutes(1),
+            3,
+            Duration.ofSeconds(5),
+            Duration.ofSeconds(5));
 
     @TempDir
     Path folder;

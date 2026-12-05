@@ -54,16 +54,17 @@ rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh
   component "==Payment\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Payment
   component "==Notification\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Notification
   component "==Shared\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Shared
-  component "==Ai\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Ai
   component "==Analysis\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Analysis
   component "==Brand\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Brand
   component "==Identity\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Identity
+  component "==Ai\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Ai
 }
 
-Desconfia.Desconfia.Ai --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Brand --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Identity --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Ai --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Ai --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "listens to"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Identity <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"

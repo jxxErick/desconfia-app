@@ -135,17 +135,23 @@ public class Analysis {
                 this, files.size() + 1, file.name(), file.type(), file.size(), file.sha256(), file.path()));
     }
 
-    public void complete(RiskAssessment assessment, Explanation explanation, Instant now) {
+    /** The verdict so far: the screen shows it while slower checks (the AI) still run. */
+    public void updateVerdict(RiskAssessment assessment, Explanation explanation) {
         this.score = assessment.score();
         this.verdict = assessment.verdict();
         this.scamType = assessment.scamType();
         this.summary = explanation.summary();
         this.whatToDo = new ArrayList<>(explanation.whatToDo());
         this.aiUsed = this.aiUsed || explanation.writtenByAi();
+    }
+
+    public void complete(RiskAssessment assessment, Explanation explanation, Instant now) {
+        updateVerdict(assessment, explanation);
         this.status = AnalysisStatus.DONE;
         this.completedAt = now;
     }
 
+    /** The text went (or is about to go) to the AI: the screen says so from now on (RF30). */
     public void markAiUsed() {
         this.aiUsed = true;
     }

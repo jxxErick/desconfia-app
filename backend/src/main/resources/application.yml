@@ -100,6 +100,8 @@ scamradar:
     live-updates-timeout: 3m
     max-files: 3
     extraction-timeout: 45s
+    # detectors that ask the AI: their turn (one call at a time) plus the call; the verdict does not wait for them
+    ai-detector-timeout: 150s
   ocr:
     # the text of prints and photos (RF05), read on this machine by Tesseract; off by itself when it is missing
     enabled: ${OCR_ENABLED:true}

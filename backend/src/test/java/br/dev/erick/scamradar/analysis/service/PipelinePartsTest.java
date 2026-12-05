@@ -45,7 +45,13 @@ class PipelinePartsTest {
     class Evidence {
 
         private static final AnalysisProperties QUICK_EXTRACTION = new AnalysisProperties(
-                Duration.ofSeconds(1), Duration.ofSeconds(2), 90, Duration.ofMinutes(1), 3, Duration.ofMillis(300));
+                Duration.ofSeconds(1),
+                Duration.ofSeconds(2),
+                90,
+                Duration.ofMinutes(1),
+                3,
+                Duration.ofMillis(300),
+                Duration.ofSeconds(5));
 
         private final AnalysisWorkers workers = new AnalysisWorkers();
 
@@ -223,6 +229,7 @@ class PipelinePartsTest {
                         90,
                         Duration.ofMinutes(1),
                         3,
+                        Duration.ofSeconds(5),
                         Duration.ofSeconds(5)));
 
         @Test

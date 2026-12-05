@@ -22,7 +22,13 @@ import org.junit.jupiter.api.Test;
 class DetectorRunnerTest {
 
     private static final AnalysisProperties FAST = new AnalysisProperties(
-            Duration.ofMillis(200), Duration.ofMillis(400), 90, Duration.ofMinutes(1), 3, Duration.ofSeconds(5));
+            Duration.ofMillis(200),
+            Duration.ofMillis(400),
+            90,
+            Duration.ofMinutes(1),
+            3,
+            Duration.ofSeconds(5),
+            Duration.ofMillis(600));
 
     private final AnalysisWorkers workers = new AnalysisWorkers();
 
@@ -85,6 +91,37 @@ class DetectorRunnerTest {
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofMillis(400));
     }
 
+    @Test
+    void leavesTheAiDetectorsOutOfTheQuickRun() {
+        var runner = new DetectorRunner(
+                List.of(
+                        detector("QUICK", evidence -> Detection.of(signal("QUICK"))),
+                        new AiDetector("AI_ON", true, evidence -> Detection.of(signal("AI_X"))),
+                        new AiDetector("AI_OFF", false, evidence -> Detection.nothing())),
+                FAST,
+                workers);
+
+        var report = runner.run(Evidence.of("oi"), result -> {});
+
+        assertThat(report.results()).extracting(DetectorResult::detectorId).containsExactly("QUICK");
+        assertThat(runner.aiDetectorsFor(Evidence.of("oi")))
+                .extracting(SignalDetector::id)
+                .containsExactly("AI_ON");
+    }
+
+    @Test
+    void givesTheAiDetectorsTheirOwnLongerTimeout() {
+        var slowAi = new AiDetector("AI_SLOW", true, evidence -> sleepThen(Duration.ofMillis(500)));
+        var runner = new DetectorRunner(List.of(slowAi), FAST, workers);
+        List<String> delivered = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        var report = runner.runAi(List.of(slowAi), Evidence.of("oi"), result -> delivered.add(result.detectorId()));
+
+        // 500 ms would be a timeout for any other detector (200 ms, or 400 ms with network)
+        assertThat(report.results()).extracting(DetectorResult::status).containsExactly(DetectorRunStatus.OK);
+        assertThat(delivered).containsExactly("AI_SLOW");
+    }
+
     private static FakeDetector detector(String id, Function<Evidence, Detection> behavior) {
         return new FakeDetector(id, false, true, behavior);
     }
@@ -105,6 +142,25 @@ class DetectorRunnerTest {
     private record FakeDetector(
             String id, boolean requiresNetwork, boolean applies, Function<Evidence, Detection> behavior)
             implements SignalDetector {
+
+        @Override
+        public boolean supports(Evidence evidence) {
+            return applies;
+        }
+
+        @Override
+        public Detection detect(Evidence evidence) {
+            return behavior.apply(evidence);
+        }
+    }
+
+    private record AiDetector(String id, boolean applies, Function<Evidence, Detection> behavior)
+            implements SignalDetector {
+
+        @Override
+        public boolean usesAi() {
+            return true;
+        }
 
         @Override
         public boolean supports(Evidence evidence) {

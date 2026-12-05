@@ -13,6 +13,8 @@ import org.springframework.validation.annotation.Validated;
  * @param liveUpdatesTimeout how long the live results stream stays open
  * @param maxFiles prints, photos or PDFs per analysis (each up to the multipart limit, RF02)
  * @param extractionTimeout per extractor: reading a PDF or the text of a print
+ * @param aiDetectorTimeout for detectors that ask the AI, after the first verdict: waiting for its turn (one AI call
+ *     at a time) plus the call itself
  */
 @Validated
 @ConfigurationProperties("scamradar.analysis")
@@ -22,4 +24,5 @@ public record AnalysisProperties(
         @Min(1) int retentionDays,
         @NotNull Duration liveUpdatesTimeout,
         @Min(1) int maxFiles,
-        @NotNull Duration extractionTimeout) {}
+        @NotNull Duration extractionTimeout,
+        @NotNull Duration aiDetectorTimeout) {}

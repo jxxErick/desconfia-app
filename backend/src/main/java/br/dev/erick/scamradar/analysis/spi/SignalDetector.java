@@ -11,6 +11,14 @@ public interface SignalDetector {
         return false;
     }
 
+    /**
+     * Sends the text to the AI (RF28). Such a check runs after the first verdict, with a long timeout of its own, so
+     * the screen never waits for it (RNF02); the analysis is marked as seen by the AI before it starts (RF30).
+     */
+    default boolean usesAi() {
+        return false;
+    }
+
     /** Cheap pre-check, e.g. "the text has links". */
     boolean supports(Evidence evidence);
 

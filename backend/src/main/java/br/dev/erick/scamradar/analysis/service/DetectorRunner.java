@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Runs every applicable detector in parallel on virtual threads, each with its own timeout (RF07). A detector that
- * throws or takes too long becomes "not checked"; the others carry on. Results are handed over as they arrive.
+ * throws or takes too long becomes "not checked"; the others carry on. Results are handed over as they arrive. The
+ * detectors that ask the AI run apart, after the first verdict ({@link SignalDetector#usesAi()}).
  */
 @Component
 public class DetectorRunner {
@@ -37,23 +38,53 @@ public class DetectorRunner {
         this.workers = workers;
     }
 
+    /** The quick detectors: the first verdict waits for these only (RNF02). */
     public DetectorReport run(Evidence evidence, Consumer<DetectorResult> onResult) {
-        List<CompletableFuture<DetectorResult>> running = detectors.stream()
+        return run(
+                detectors.stream()
+                        .filter(detector -> !detector.usesAi())
+                        .filter(detector -> supports(detector, evidence))
+                        .toList(),
+                evidence,
+                onResult);
+    }
+
+    /** The detectors that would send this evidence to the AI; none when the AI is off. */
+    public List<SignalDetector> aiDetectorsFor(Evidence evidence) {
+        return detectors.stream()
+                .filter(SignalDetector::usesAi)
                 .filter(detector -> supports(detector, evidence))
-                .map(detector -> start(detector, evidence, onResult))
                 .toList();
-        return new DetectorReport(running.stream().map(CompletableFuture::join).toList());
+    }
+
+    /** Runs the detectors {@link #aiDetectorsFor} found, each with the long AI timeout. */
+    public DetectorReport runAi(
+            List<SignalDetector> aiDetectors, Evidence evidence, Consumer<DetectorResult> onResult) {
+        return run(aiDetectors, evidence, onResult);
     }
 
     public List<String> detectorIds() {
         return detectors.stream().map(SignalDetector::id).toList();
     }
 
+    private DetectorReport run(List<SignalDetector> applicable, Evidence evidence, Consumer<DetectorResult> onResult) {
+        List<CompletableFuture<DetectorResult>> running = applicable.stream()
+                .map(detector -> start(detector, evidence, onResult))
+                .toList();
+        return new DetectorReport(running.stream().map(CompletableFuture::join).toList());
+    }
+
+    private Duration timeoutOf(SignalDetector detector) {
+        if (detector.usesAi()) {
+            return properties.aiDetectorTimeout();
+        }
+        return detector.requiresNetwork() ? properties.networkDetectorTimeout() : properties.detectorTimeout();
+    }
+
     private CompletableFuture<DetectorResult> start(
             SignalDetector detector, Evidence evidence, Consumer<DetectorResult> onResult) {
         long started = System.nanoTime();
-        Duration timeout =
-                detector.requiresNetwork() ? properties.networkDetectorTimeout() : properties.detectorTimeout();
+        Duration timeout = timeoutOf(detector);
         return CompletableFuture.supplyAsync(() -> detector.detect(evidence), workers.executor())
                 .orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
                 .handle((detection, error) -> result(detector, detection, error, started))
