@@ -77,6 +77,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/share/share.page').then((m) => m.SharePage),
       },
       {
+        path: 'aprender',
+        title: 'Aprender · Desconfia',
+        loadComponent: () => import('./features/learn/learn.page').then((m) => m.LearnPage),
+      },
+      {
+        path: 'aprender/golpes',
+        title: 'Golpes · Desconfia',
+        loadComponent: () => import('./features/learn/library.page').then((m) => m.LibraryPage),
+      },
+      {
+        // from a result: opens that scam (RF37)
+        path: 'aprender/golpes/:code',
+        title: 'Golpes · Desconfia',
+        loadComponent: () => import('./features/learn/library.page').then((m) => m.LibraryPage),
+      },
+      {
         path: 'conta',
         title: 'Conta · Desconfia',
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),

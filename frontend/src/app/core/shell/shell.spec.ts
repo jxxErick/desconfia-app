@@ -46,13 +46,13 @@ describe('Shell', () => {
   it('gives guardians the requests and the family', () => {
     const { labels } = render('GUARDIAN');
 
-    expect(labels).toEqual(['Analisar', 'Histórico', 'Pedidos', 'Família', 'Conta']);
+    expect(labels).toEqual(['Analisar', 'Histórico', 'Pedidos', 'Família', 'Aprender']);
   });
 
   it('gives protected members their answers', () => {
     const { labels } = render('PROTECTED');
 
-    expect(labels).toEqual(['Analisar', 'Histórico', 'Respostas', 'Conta']);
+    expect(labels).toEqual(['Analisar', 'Histórico', 'Respostas', 'Aprender']);
   });
 
   it('keeps the family settings in the account menu, for guardians only', async () => {

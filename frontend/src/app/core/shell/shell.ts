@@ -19,14 +19,17 @@ interface NavItem {
   badge?: boolean;
 }
 
-/** At most five on the phone's bottom bar: guardians get five, protected members four. */
+/**
+ * At most five on the phone's bottom bar: guardians get five, protected members four. The account (and large
+ * text) stays in the menu at the top, so the last tab is for learning.
+ */
 const NAV_ITEMS: NavItem[] = [
   { path: '/analisar', label: 'Analisar', icon: 'policy' },
   { path: '/historico', label: 'Histórico', icon: 'history' },
   { path: '/ajuda', label: 'Pedidos', icon: 'support_agent', only: 'GUARDIAN', badge: true },
   { path: '/respostas', label: 'Respostas', icon: 'mark_chat_read', only: 'PROTECTED' },
   { path: '/familia', label: 'Família', icon: 'family_restroom', only: 'GUARDIAN' },
-  { path: '/conta', label: 'Conta', icon: 'manage_accounts' },
+  { path: '/aprender', label: 'Aprender', icon: 'school' },
 ];
 
 const BADGE_REFRESH_MS = 60_000;

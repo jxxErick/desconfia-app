@@ -93,6 +93,39 @@ describe('ResultPage and the AI', () => {
   });
 });
 
+describe('ResultPage and the scam library', () => {
+  const done: AnalysisView = {
+    ...analysis([]),
+    status: 'DONE',
+    verdict: 'LIKELY_SCAM',
+    verdictLabel: 'Golpe provável',
+    score: 94,
+    scamType: 'FAKE_RELATIVE',
+    scamTitle: 'Golpe do falso parente',
+    summary: 'Isto tem cara de golpe.',
+    whatToDo: ['Não faça o Pix agora.'],
+  };
+
+  it('links a finished warning to how that scam works', () => {
+    const page = render(done);
+
+    const link = page.querySelector<HTMLAnchorElement>('.todo a.learn-more');
+    expect(link?.getAttribute('href')).toBe('/aprender/golpes/FAKE_RELATIVE');
+    expect(link?.textContent).toContain('Como funciona: Golpe do falso parente');
+  });
+
+  it('has no link while running, without signs or for a scam with no name', () => {
+    for (const view of [
+      { ...done, status: 'RUNNING' as const },
+      { ...done, verdict: 'NO_SIGNS' as const },
+      { ...done, scamType: 'GENERIC' },
+    ]) {
+      TestBed.resetTestingModule();
+      expect(render(view).querySelector('a.learn-more')).toBeNull();
+    }
+  });
+});
+
 describe('ResultPage files', () => {
   it('lists the prints and PDFs that were sent, each opening the file', () => {
     const page = render(

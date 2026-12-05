@@ -382,7 +382,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `brand` | id, name, aliases `text[]`, official_domains `text[]`, official_phones `text[]`, category, active |
 | `bank` | code, ispb, short_name, full_name, updated_at |
 | `domain_info` | domain, registered_at, rdap_server, status, fetched_at |
-| `scam_type` | code, title, how_it_works, signs, what_to_do |
+| *(catálogo)* `scam-types.yml` | code, title, howItWorks, signs, whatToDo. Fica em YAML, não em tabela: muda junto com os detectores, e o resultado, a IA e a biblioteca leem o mesmo texto |
 | `quiz_card` | id, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), approved_at |
 | `quiz_answer` | user_id, card_id, said_scam, correct, answered_at |
 | `detector_setting` | detector_id, enabled, weight |
@@ -423,7 +423,7 @@ frontend/src/app/
 │   │   └── findings/   boleto-xray · pix-xray · link-xray
 │   ├── history/
 │   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page
-│   ├── learn/     library.page · quiz.page
+│   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page
 │   ├── dashboard/
 │   └── settings/  brands · detectors · ai · retention
 └── app.routes.ts
@@ -437,7 +437,8 @@ frontend/src/app/
 | Pedidos de ajuda | guardião | Caixa com respostas de um toque e nota |
 | Minhas respostas | protegido | O que o guardião respondeu |
 | Golpe ou não? | todos | Cartas de deslizar, sequência de acertos |
-| Biblioteca | todos | Golpes, sinais, o que fazer |
+| Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
+| Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz |
 | Painel | guardião | Por mês, veredito, tipo de golpe, marcas imitadas, golpes evitados |
 | Configurações | guardião | Membros e convites, marcas, detectores, IA, retenção |
 

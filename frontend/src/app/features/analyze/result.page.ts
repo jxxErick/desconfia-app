@@ -43,6 +43,14 @@ export class ResultPage {
   protected readonly sizeLabel = sizeLabel;
 
   protected readonly running = computed(() => this.analysis()?.status === 'RUNNING');
+  /** The scam in the library, once the verdict is final and names a known scam (RF37). */
+  protected readonly libraryCode = computed(() => {
+    const analysis = this.analysis();
+    const flagged = analysis?.verdict === 'SUSPICIOUS' || analysis?.verdict === 'LIKELY_SCAM';
+    return analysis?.status === 'DONE' && flagged && analysis.scamType !== 'GENERIC'
+      ? analysis.scamType
+      : null;
+  });
   protected readonly alerts = computed(() =>
     (this.analysis()?.signals ?? [])
       .filter((signal) => signal.severity !== 'INFO')

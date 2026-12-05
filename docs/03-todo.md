@@ -98,7 +98,7 @@
 ## Marco 7 — Escola anti-golpe
 *Pronto quando:* a mãe joga 10 cartas do "Golpe ou não?" e entende cada uma.
 
-- [ ] **T7.1** Biblioteca `scam_type` (carga com ~12 golpes) ligada aos sinais **(RF37)**
+- [x] **T7.1** Biblioteca `scam_type` (carga com ~12 golpes) ligada aos sinais **(RF37)**. 12 golpes no `scam-types.yml` (entraram falso aviso do governo e empréstimo falso, com detectores e casos no corpus); aba "Aprender" e link do resultado para o golpe dele
 - [ ] **T7.2** Quiz de deslizar, com botões e teclado como alternativa, e sequência de acertos **(RF38)**
 - [ ] **T7.3** Caso real → carta: `PiiMasker` (telefone, CPF/CNPJ, chave, e-mail, valores, nomes) + aprovação do guardião **(RF39)**
 

@@ -1,0 +1,44 @@
+<section class="page">
+  <a routerLink="/aprender" class="back"
+    ><mat-icon aria-hidden="true">arrow_back</mat-icon> Aprender</a
+  >
+  <h1>Golpes que existem por aí</h1>
+  <p class="muted lead">
+    Como cada golpe funciona, os sinais para reconhecer e o que fazer. Toque num golpe para abrir.
+  </p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (entries(); as entries) {
+    <div class="entries">
+      @for (entry of entries; track entry.code) {
+        <details class="entry card" [id]="'golpe-' + entry.code" [open]="entry.code === code()">
+          <summary>
+            <h2>{{ entry.title }}</h2>
+            <mat-icon class="chevron" aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <div class="body">
+            <p>{{ entry.howItWorks }}</p>
+            <h3>Sinais</h3>
+            <ul>
+              @for (sign of entry.signs; track sign) {
+                <li>{{ sign }}</li>
+              }
+            </ul>
+            <h3>O que fazer</h3>
+            <ol>
+              @for (step of entry.whatToDo; track step) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+            <app-speak-button [text]="speech(entry)" />
+          </div>
+        </details>
+      }
+    </div>
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+</section>

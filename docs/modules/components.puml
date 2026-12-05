@@ -58,6 +58,7 @@ rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh
   component "==Brand\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Brand
   component "==Identity\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Identity
   component "==Ai\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Ai
+  component "==Education\n<size:16>[Component: Module]</size>" <<Element-RWxlbWVudCxDb21wb25lbnQ=>> as Desconfia.Desconfia.Education
 }
 
 Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
@@ -65,6 +66,7 @@ Desconfia.Desconfia.Brand --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRp
 Desconfia.Desconfia.Identity --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Ai --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Ai --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
+Desconfia.Desconfia.Education --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "listens to"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Identity <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 Desconfia.Desconfia.Family --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"

@@ -38,6 +38,12 @@
             <li>{{ step }}</li>
           }
         </ol>
+        @if (libraryCode(); as code) {
+          <a class="learn-more" [routerLink]="['/aprender/golpes', code]">
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
+            <span>Como funciona: {{ analysis.scamTitle }}</span>
+          </a>
+        }
       </section>
     }
 
