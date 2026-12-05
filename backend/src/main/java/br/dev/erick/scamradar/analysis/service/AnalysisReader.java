@@ -1,5 +1,6 @@
 package br.dev.erick.scamradar.analysis.service;
 
+import br.dev.erick.scamradar.analysis.AnalysisCase;
 import br.dev.erick.scamradar.analysis.AnalysisOverview;
 import br.dev.erick.scamradar.analysis.AnalysisQueries;
 import br.dev.erick.scamradar.analysis.dto.AnalysisResponse;
@@ -47,6 +48,19 @@ public class AnalysisReader implements AnalysisQueries {
     @Override
     public Optional<AnalysisOverview> overview(UUID id) {
         return repository.findById(id).map(AnalysisReader::overviewOf);
+    }
+
+    @Override
+    public Optional<AnalysisCase> caseOf(UUID id) {
+        return repository
+                .findById(id)
+                .map(analysis -> new AnalysisCase(
+                        analysis.id(),
+                        analysis.userId(),
+                        analysis.verdict(),
+                        analysis.scamType(),
+                        analysis.contentText(),
+                        analysis.summary()));
     }
 
     @Override

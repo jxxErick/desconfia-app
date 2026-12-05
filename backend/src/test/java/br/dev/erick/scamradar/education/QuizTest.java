@@ -54,6 +54,7 @@ class QuizTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cardId").isNumber())
                 .andExpect(jsonPath("$.text").isNotEmpty())
+                .andExpect(jsonPath("$.realCase").value(false))
                 .andExpect(jsonPath("$.scam").doesNotExist())
                 .andExpect(jsonPath("$.explanation").doesNotExist())
                 .andExpect(jsonPath("$.progress.answered").value(0))

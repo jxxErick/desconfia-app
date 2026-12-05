@@ -53,7 +53,8 @@ rectangle "Desconfia\n<size:16>[Software System]</size>" <<Boundary-RGVzY29uZmlh
 }
 
 Desconfia.Desconfia.Analysis --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
+Desconfia.Desconfia.Education --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "listens to"
 Desconfia.Desconfia.Education --> Desconfia.Desconfia.Shared <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
-Desconfia.Desconfia.Education --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "depends on"
+Desconfia.Desconfia.Education --> Desconfia.Desconfia.Analysis <<Relationship-UmVsYXRpb25zaGlw>> : "uses"
 
 @enduml

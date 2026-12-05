@@ -2,6 +2,9 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.education`
+|Bean references
+|* `b.d.e.s.a.AnalysisQueries` (in Analysis)
 |Events listened to
-|* `org.springframework.boot.context.event.ApplicationReadyEvent` 
+|* `b.d.e.s.a.AnalysisCompleted` (async) 
+* `org.springframework.boot.context.event.ApplicationReadyEvent` 
 |===

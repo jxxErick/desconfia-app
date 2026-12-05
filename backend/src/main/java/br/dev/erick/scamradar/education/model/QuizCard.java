@@ -10,7 +10,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /** A card of the "Golpe ou não?" quiz (RF38): a message, the right answer and why. */
@@ -52,6 +55,13 @@ public class QuizCard {
     @Column(name = "approved_at")
     private @Nullable Instant approvedAt;
 
+    /** The analysis a draft came from; cleared on approval, so the card no longer points to anyone's message. */
+    @Column(name = "analysis_id")
+    private @Nullable UUID analysisId;
+
+    @Column(name = "approved_by")
+    private @Nullable Long approvedBy;
+
     protected QuizCard() {}
 
     private QuizCard(SeedCard seed, Instant now) {
@@ -66,9 +76,61 @@ public class QuizCard {
         this.approvedAt = now;
     }
 
+    private QuizCard(UUID analysisId, String text, @Nullable ScamType scamType, String explanation, Instant now) {
+        this.origin = CardOrigin.CASE;
+        this.status = CardStatus.DRAFT;
+        this.analysisId = analysisId;
+        this.text = text;
+        this.scam = true;
+        this.scamType = scamType;
+        this.explanation = explanation;
+        this.createdAt = now;
+    }
+
     /** A catalog card goes straight into the quiz. */
     public static QuizCard seed(SeedCard seed, Instant now) {
         return new QuizCard(seed, now);
+    }
+
+    /** A suspicious real case, already masked, waiting for a guardian (RF39). */
+    public static QuizCard draftOf(
+            UUID analysisId, String maskedText, @Nullable ScamType scamType, String explanation, Instant now) {
+        return new QuizCard(analysisId, maskedText, scamType, explanation, now);
+    }
+
+    /** The guardian's words: the text (masked by hand where needed), the right answer and why. */
+    public void edit(String text, boolean scam, String explanation) {
+        requireCase();
+        this.text = text;
+        this.scam = scam;
+        this.explanation = explanation;
+    }
+
+    /** Into the quiz; the card stands on its own from now on, with no link to the analysis. */
+    public void approve(long guardianId, Instant now) {
+        requireCase();
+        this.status = CardStatus.APPROVED;
+        this.approvedAt = now;
+        this.approvedBy = guardianId;
+        this.analysisId = null;
+    }
+
+    public boolean fromCase() {
+        return origin == CardOrigin.CASE;
+    }
+
+    /** Personal data still in the text or in the explanation; a case card goes into the quiz only without any. */
+    public Set<Leftover> leftovers() {
+        Set<Leftover> found = EnumSet.noneOf(Leftover.class);
+        found.addAll(PiiMasker.leftovers(text));
+        found.addAll(PiiMasker.leftovers(explanation));
+        return found;
+    }
+
+    private void requireCase() {
+        if (!fromCase()) {
+            throw new IllegalStateException("catalog cards change only in education/quiz-cards.yml");
+        }
     }
 
     /** The catalog changed the card: same card, so the answers already given stay. */
@@ -129,5 +191,13 @@ public class QuizCard {
 
     public @Nullable Instant approvedAt() {
         return approvedAt;
+    }
+
+    public @Nullable UUID analysisId() {
+        return analysisId;
+    }
+
+    public @Nullable Long approvedBy() {
+        return approvedBy;
     }
 }
