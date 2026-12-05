@@ -58,6 +58,7 @@ MSG_NEW_NUMBER:
     - "\\bperdi (o |meu )?celular\\b"
     - "\\bcelular (caiu|quebrou|foi roubado|deu problema|deu pau)\\b"
     - "\\bo outro (numero |celular )?deu problema\\b"
+    - "\\b(usando|to no|estou no|falando do|falando pelo|mandando do|escrevendo do) (o )?(celular|telefone|whats|zap) (de um|de uma|do meu|da minha) (amig|colega|vizinh|namorad)"
 
 MSG_PAYMENT_REQUEST:
   severity: MEDIUM
@@ -69,6 +70,7 @@ MSG_PAYMENT_REQUEST:
     - "\\b(faz|faca|fazer|manda|mande|envia|envie|transfere|transfira|me passa)\\b.{0,25}\\b(pix|transferencia|deposito|ted)\\b"
     - "\\b(empresta|emprestar|um emprestimo de)\\b.{0,20}(r\\$|\\d|reais|pix)"
     - "\\bpagamento antecipado\\b"
+    - "\\bpreciso de (r\\$ ?\\d[\\d.,]*|\\d[\\d.,]* reais)"
     - "\\bpaga(r)? (um |uma |o |a )?(boleto|conta|taxa|frete)\\b"
     - "\\bpague (so |somente |apenas )?(a taxa|o frete|o boleto|a fatura|pelo boleto)\\b|\\bpague (agora|em ate|hoje|apenas)\\b"
     - "\\bpagando o boleto\\b|\\baguardando pagamento\\b"

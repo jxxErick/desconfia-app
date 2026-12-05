@@ -383,8 +383,8 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `bank` | code, ispb, short_name, full_name, updated_at |
 | `domain_info` | domain, registered_at, rdap_server, status, fetched_at |
 | *(catálogo)* `scam-types.yml` | code, title, howItWorks, signs, whatToDo. Fica em YAML, não em tabela: muda junto com os detectores, e o resultado, a IA e a biblioteca leem o mesmo texto |
-| `quiz_card` | id, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), approved_at |
-| `quiz_answer` | user_id, card_id, said_scam, correct, answered_at |
+| `quiz_card` | id, seed_key, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), created_at, approved_at. As cartas do catálogo (`SEED`) vêm de `education/quiz-cards.yml`, sincronizadas na subida pela `seed_key` (mudar o texto mantém as respostas; tirar do YAML tira do quiz), e um teste confere que o app dá a mesma resposta em cada uma |
+| `quiz_answer` | id, user_id, card_id, said_scam, correct, answered_at. A próxima carta e a sequência de acertos saem daqui, por membro |
 | `detector_setting` | detector_id, enabled, weight |
 | `setting` | key, value |
 | `event_publication` | registro de eventos do Spring Modulith (schema conforme a versão, criado pelo Flyway) |
@@ -403,7 +403,8 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `POST /api/analyses/{id}/help-requests` · `GET /api/analyses/{id}/help-request` | Pedir ajuda · o pedido daquela análise (204 se não houver) |
 | `GET /api/help-requests?status=` · `GET /api/help-requests/open-count` · `POST /api/help-requests/{id}/answer` | Caixa do guardião (e as respostas do protegido) |
 | `PUT /api/me/preferences` | Letra grande, alto contraste e avisos por e-mail de cada membro |
-| `GET /api/library/scam-types` · `GET /api/quiz/next` · `POST /api/quiz/{cardId}/answers` | Educação |
+| `GET /api/library/scam-types` | Biblioteca de golpes |
+| `GET /api/quiz/next` · `POST /api/quiz/cards/{cardId}/answers` · `GET /api/quiz/progress` | "Golpe ou não?": a próxima carta sem a resposta (204 se não houver carta), a resposta (certo ou não, o golpe e o porquê) e a sequência de acertos de cada membro. Cartas nunca vistas vêm primeiro, em ordem aleatória; depois as que o membro errou; depois a respondida há mais tempo |
 | `GET /api/dashboard?months=` | Painel |
 | `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
 | `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |

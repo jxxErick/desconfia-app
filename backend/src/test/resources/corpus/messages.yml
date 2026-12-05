@@ -21,6 +21,9 @@
 - scam: true
   type: FAKE_RELATIVE
   text: "Tia, salva meu novo contato. Estou numa situação chata, preciso de R$ 950 agora pra resolver, faz um pix que depois te explico"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Tio, é o Pedro, tô falando do celular de um colega. Preciso de 400 reais hoje pra pagar o aluguel, consegue me ajudar?"
 
 # --- WhatsApp cloning / codes ---
 - scam: true

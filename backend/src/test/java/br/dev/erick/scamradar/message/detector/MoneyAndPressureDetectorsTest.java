@@ -36,7 +36,9 @@ class MoneyAndPressureDetectorsTest {
                     "Para receber, pague só o frete de R$ 24,90",
                     "pague somente a taxa de liberação",
                     "preciso de um empréstimo de 500 reais",
-                    "basta o pagamento antecipado do seguro"
+                    "basta o pagamento antecipado do seguro",
+                    "aconteceu uma coisa e preciso de R$ 800 agora",
+                    "preciso de 1.500 reais até amanhã"
                 })
         void firesWhenMoneyIsAskedFor(String text) {
             assertThat(fires(detector, text)).isTrue();

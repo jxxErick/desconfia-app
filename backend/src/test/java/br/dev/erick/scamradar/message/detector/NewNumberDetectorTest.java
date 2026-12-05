@@ -29,14 +29,22 @@ class NewNumberDetectorTest extends SignalDetectorContract {
                 "tô usando esse número provisório",
                 "salva meu novo contato",
                 "perdi meu celular, esse é emprestado",
-                "MUDEI DE CHIP"
+                "MUDEI DE CHIP",
+                "Vó, tô usando o celular de um amigo",
+                "tô falando do celular da minha namorada"
             })
     void firesWhenSomeoneSaysTheyChangedNumbers(String text) {
         assertThat(fires(detector, text)).isTrue();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Chego aí no domingo pro almoço", "O número do pedido é 48213", "Anota aí a receita"})
+    @ValueSource(
+            strings = {
+                "Chego aí no domingo pro almoço",
+                "O número do pedido é 48213",
+                "Anota aí a receita",
+                "Vi no celular da minha amiga a foto do casamento"
+            })
     void staysQuietOnOrdinaryMessages(String text) {
         assertThat(fires(detector, text)).isFalse();
     }

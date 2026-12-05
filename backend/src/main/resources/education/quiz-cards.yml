@@ -1,0 +1,154 @@
+# Cards of the "Golpe ou não?" quiz (RF38), seeded into quiz_card on start.
+# All synthetic, written for the app: never paste real family messages here (the repository is public). Real cases
+# become cards only after masking and the guardian's approval (T7.3).
+#
+# key: stable id (changing the text keeps the answers; removing the card removes it from the quiz)
+# scam: the right answer; type: the scam in the library (scam cards only)
+# explanation: shown after the answer, under "É golpe" or "Não é golpe"; plain words, for an elderly reader
+# A test checks that the app agrees with every card: scams flagged, the others not.
+
+# --- Scams ---
+- key: falso-parente-numero-novo
+  scam: true
+  type: FAKE_RELATIVE
+  text: "Oi mãe, troquei de número, salva esse. Tô com um problema no banco e preciso pagar um boleto hoje. Consegue fazer um Pix pra mim? Amanhã te devolvo."
+  explanation: "Número novo que logo pede dinheiro é o golpe do falso parente. Antes de qualquer Pix, ligue para o número antigo da pessoa ou para alguém da família."
+
+- key: falso-parente-celular-do-amigo
+  scam: true
+  type: FAKE_RELATIVE
+  text: "Vó, sou eu, tô usando o celular de um amigo. Aconteceu uma coisa e preciso de R$ 800 agora. Não conta pra mãe, depois te explico."
+  explanation: "Celular \"de um amigo\", pressa e segredo: o golpista não quer que você confira. Ligue para o neto no número de sempre ou fale com a mãe dele."
+
+- key: codigo-do-whatsapp
+  scam: true
+  type: ACCOUNT_TAKEOVER
+  text: "Oi! Mandei um código de 6 dígitos para o seu celular por engano. Pode me passar? É urgente."
+  explanation: "Esse código é a chave do seu WhatsApp. Quem tem o código entra na sua conta e pede dinheiro aos seus contatos. Nunca passe para ninguém."
+
+- key: link-do-banco
+  scam: true
+  type: PHISHING
+  text: "Itaú: seu acesso foi bloqueado por segurança. Para desbloquear, atualize seus dados no link itau-desbloqueio.top ainda hoje."
+  explanation: "O nome é do banco, mas o endereço do link não é do site oficial. Banco não pede para atualizar dados por link: entre só pelo app."
+
+- key: falsa-central-pix-de-teste
+  scam: true
+  type: FAKE_BANK_CALL
+  text: "Aqui é da central de segurança do seu banco. Identificamos uma compra de R$ 3.200 no seu cartão. Para cancelar, faça um Pix de teste para a conta segura que vou te passar."
+  explanation: "Banco não pede Pix de teste e não existe \"conta segura\". Desligue e ligue você mesmo para o número que está no verso do cartão."
+
+- key: senha-do-cartao
+  scam: true
+  type: FAKE_BANK_CALL
+  text: "Bradesco: seu cadastro está desatualizado. Responda esta mensagem com seu CPF e a senha do cartão para evitar o bloqueio da conta."
+  explanation: "Banco nenhum pede senha por mensagem, nem para \"atualizar cadastro\". Com o CPF e a senha, o golpista usa o seu cartão."
+
+- key: boleto-com-desconto
+  scam: true
+  type: BOLETO_FRAUD
+  text: "Sua fatura de energia está com 40% de desconto para pagamento hoje. Segue o boleto atualizado, é só pagar pelo app do seu banco."
+  explanation: "Desconto para pagar conta por um boleto que chegou em mensagem é isca de boleto falso. Tire a segunda via só pelo app ou site da empresa."
+
+- key: pix-no-celular-da-vendedora
+  scam: true
+  type: PIX_FRAUD
+  text: "Olá, aqui é da loja do seu pedido do sofá. O sistema da loja está fora do ar, então faça o Pix para a chave da nossa vendedora: (11) 98765-4321."
+  explanation: "Loja de verdade recebe na conta da empresa, não no celular de uma pessoa. Antes de confirmar um Pix, veja no app o nome de quem recebe."
+
+- key: taxa-dos-correios
+  scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Correios: sua encomenda foi taxada e está retida. Pague a taxa de R$ 39,90 no link correios-entrega.top para liberar a entrega hoje."
+  explanation: "Os Correios não cobram taxa por mensagem com link. Confira o rastreio só no app ou no site oficial dos Correios."
+
+- key: premio-com-frete
+  scam: true
+  type: FAKE_PRIZE
+  text: "Parabéns! Você ganhou uma TV de 50 polegadas na promoção de aniversário do mercado. Para receber, pague só o frete de R$ 29,90."
+  explanation: "Você não participou de sorteio nenhum, e prêmio de verdade não cobra frete nem taxa para ser entregue."
+
+- key: dinheiro-facil
+  scam: true
+  type: EASY_MONEY
+  text: "Vaga de meio período: ganhe R$ 300 por dia curtindo vídeos no celular. Para liberar o primeiro saque, faça um depósito inicial de R$ 50."
+  explanation: "Ninguém paga para curtir vídeos. No fim, sempre pedem um depósito para liberar o saque, e o dinheiro nunca volta."
+
+- key: loja-so-no-pix
+  scam: true
+  type: FAKE_STORE
+  text: "Queima de estoque! Air fryer de R$ 600 por R$ 89,90, só hoje e somente no Pix. Últimas unidades, garanta a sua."
+  explanation: "Preço bom demais, pressa e \"só no Pix\" são o jeito da loja falsa: o Pix não tem como ser cancelado e a loja some."
+
+- key: aviso-do-inss
+  scam: true
+  type: FAKE_AGENCY
+  text: "INSS: seu benefício será suspenso por falta de prova de vida. Regularize em até 48 horas pelo link meuinss-provadevida.top"
+  explanation: "O INSS não manda link por mensagem, e a prova de vida agora é automática. Confira só no app Meu INSS, abrindo você mesmo."
+
+- key: emprestimo-com-taxa
+  scam: true
+  type: FAKE_LOAN
+  text: "Parabéns! Seu empréstimo consignado de R$ 10.000 foi aprovado, sem consulta ao SPC. Para liberar hoje, pague a taxa de cadastro de R$ 250."
+  explanation: "Empréstimo de verdade não chega aprovado por mensagem e nunca cobra taxa antes: as taxas saem do próprio empréstimo."
+
+# --- Not scams ---
+- key: fatura-no-app
+  scam: false
+  text: "Nubank: a fatura do seu cartão vence amanhã. Você pode pagar pelo app, na área de faturas."
+  explanation: "Não tem link, não pede dados nem dinheiro por mensagem e manda você para o app do banco, que você mesmo abre. Mesmo assim, pague sempre pelo app."
+
+- key: pix-recebido
+  scam: false
+  text: "Pix recebido: R$ 150,00 de Maria. O valor já está disponível na sua conta."
+  explanation: "É só um aviso de dinheiro que entrou, sem pedir nada. Se depois alguém disser que mandou um Pix por engano e pedir de volta, confira no app antes."
+
+- key: pedido-saiu-para-entrega
+  scam: false
+  text: "Seu pedido saiu para entrega e chega hoje até as 18h. Acompanhe pelo app da loja."
+  explanation: "Só avisa da entrega, sem cobrar taxa e sem link estranho. Para conferir, abra o app da loja onde você comprou."
+
+- key: codigo-de-verificacao
+  scam: false
+  text: "Seu código de verificação é 482913. Não compartilhe este código com ninguém."
+  explanation: "É o código que chega quando você mesmo entra num app. O perigo é alguém pedir esse código depois: nunca passe para ninguém."
+
+- key: recado-do-filho
+  scam: false
+  text: "Mãe, cheguei em casa. Amanhã passo aí no almoço e levo a sobremesa."
+  explanation: "Recado de família que não pede dinheiro, código nem segredo. Na dúvida sobre quem mandou, ligue para o número de sempre da pessoa."
+
+- key: consulta-marcada
+  scam: false
+  text: "Clínica Bem Estar: lembramos da sua consulta amanhã às 9h. Para remarcar, ligue para a recepção."
+  explanation: "Lembra de uma consulta que você marcou, sem pedir pagamento nem dados. Se você não marcou nada, é só ignorar."
+
+- key: prova-de-vida-automatica
+  scam: false
+  text: "Mãe, a prova de vida do INSS agora é automática, não precisa mais ir ao banco."
+  explanation: "É um recado com uma informação verdadeira: a prova de vida ficou automática. Golpe é quando chega um link ameaçando bloquear o benefício."
+
+- key: alerta-do-banco
+  scam: false
+  text: "Banco do Brasil: nunca pedimos senha, código ou dados por telefone ou mensagem. Desconfie de quem pedir."
+  explanation: "É um alerta que não pede nada. Bancos de verdade avisam exatamente isso: eles nunca pedem senha nem código por mensagem."
+
+- key: vacina-na-farmacia
+  scam: false
+  text: "Farmácia do bairro: nesta semana, vacina da gripe com desconto para maiores de 60. Venha até a loja com seu documento."
+  explanation: "Convida para ir até a loja, sem link, sem Pix e sem pedir dados pela mensagem."
+
+- key: reuniao-do-condominio
+  scam: false
+  text: "Pessoal do prédio, a reunião de condomínio ficou para quinta às 19h, no salão de festas."
+  explanation: "Recado do condomínio, sem pedir dinheiro, dados nem clique em link."
+
+- key: me-liga
+  scam: false
+  text: "Pai, me liga quando puder? Quero combinar o aniversário da vó."
+  explanation: "Pede para você ligar, que é justamente o jeito certo de conferir. Golpista foge de ligação."
+
+- key: acesso-novo-na-conta
+  scam: false
+  text: "Detectamos um acesso novo à sua conta pelo celular. Se não foi você, abra o app do seu banco e vá em Segurança."
+  explanation: "Não tem link, não pede dados nem código e manda você para o app que você mesmo abre. Na dúvida, ligue para o número do verso do cartão."

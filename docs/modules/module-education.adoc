@@ -2,4 +2,6 @@
 |===
 |Base package
 |`br.dev.erick.scamradar.education`
+|Events listened to
+|* `org.springframework.boot.context.event.ApplicationReadyEvent` 
 |===
