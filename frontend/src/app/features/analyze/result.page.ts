@@ -77,6 +77,11 @@ export class ResultPage {
     });
   }
 
+  /** The AI's signals have codes of their own (AI_PRESSURE, AI_INJECTION…); the card says so. */
+  protected isAi(signal: SignalView): boolean {
+    return signal.code.startsWith('AI_');
+  }
+
   protected fileUrl(analysisId: string, fileId: number): string {
     return `/api/analyses/${analysisId}/files/${fileId}`;
   }

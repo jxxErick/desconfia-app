@@ -1,0 +1,53 @@
+<section class="page">
+  <h1>Ajustes da família</h1>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="ai-title">
+    <h2 id="ai-title">Inteligência artificial</h2>
+    @if (ai(); as ai) {
+      <p>
+        Depois das verificações, a IA lê a mensagem e pode apontar sinais que elas não pegam. Ela só
+        aumenta o alerta, nunca diminui, e explica o resultado em palavras simples.
+      </p>
+      @if (!ai.configured) {
+        <p class="notice">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>
+            A IA não está configurada neste servidor: falta o token do Claude Code no arquivo .env.
+          </span>
+        </p>
+      }
+      <mat-slide-toggle
+        [checked]="ai.enabled"
+        [disabled]="!ai.configured || saving()"
+        (change)="toggle($event)"
+      >
+        Usar a IA nas análises
+      </mat-slide-toggle>
+      @if (ai.configured) {
+        <p class="muted usage">
+          Hoje: {{ ai.usedToday }} de {{ ai.dailyLimit }} consultas. Passou disso, as análises
+          seguem sem a IA até amanhã.
+        </p>
+      }
+
+      <h3>O que vai para a IA</h3>
+      <ul class="sent">
+        <li>Só o texto da mensagem. Prints e PDFs não saem de casa: vai o texto lido deles.</li>
+        <li>CPF, números de conta, telefones, o nome dos e-mails e códigos Pix vão escondidos.</li>
+        <li>O resultado avisa quando a análise passou pela IA.</li>
+      </ul>
+    } @else if (!error()) {
+      <p class="muted" role="status">Carregando…</p>
+    }
+  </section>
+
+  <p class="status muted" role="status">
+    @if (saving()) {
+      Salvando…
+    }
+  </p>
+</section>

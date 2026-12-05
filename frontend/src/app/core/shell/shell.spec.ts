@@ -26,7 +26,20 @@ function render(role: Member['role'], open = 0) {
   const labels = [...element.querySelectorAll('.bottombar .tab-link .label')].map((label) =>
     (label.textContent ?? '').trim(),
   );
-  return { element, labels };
+  return { fixture, element, labels };
+}
+
+/** The links of the account menu, which only exist in the page while it is open. */
+async function accountMenuLinks(role: Member['role']): Promise<(string | null)[]> {
+  const { fixture, element } = render(role);
+  element.querySelector<HTMLButtonElement>('button.account')?.click();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const links = [...document.querySelectorAll('.mat-mdc-menu-panel a')].map((link) =>
+    link.getAttribute('href'),
+  );
+  fixture.destroy();
+  return links;
 }
 
 describe('Shell', () => {
@@ -40,6 +53,12 @@ describe('Shell', () => {
     const { labels } = render('PROTECTED');
 
     expect(labels).toEqual(['Analisar', 'Histórico', 'Respostas', 'Conta']);
+  });
+
+  it('keeps the family settings in the account menu, for guardians only', async () => {
+    expect(await accountMenuLinks('GUARDIAN')).toEqual(['/conta', '/ajustes']);
+    TestBed.resetTestingModule();
+    expect(await accountMenuLinks('PROTECTED')).toEqual(['/conta']);
   });
 
   it('shows how many requests wait for an answer', () => {

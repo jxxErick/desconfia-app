@@ -62,6 +62,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/family/members.page').then((m) => m.MembersPage),
       },
       {
+        // in the account menu: the bottom bar already has the five tabs a phone fits
+        path: 'ajustes',
+        canActivate: [guardianGuard],
+        title: 'Ajustes · Desconfia',
+        loadComponent: () =>
+          import('./features/settings/settings.page').then((m) => m.SettingsPage),
+      },
+      {
         // the Android share sheet (PWA share target, RF04): a message comes by GET with title, text and url;
         // prints and PDFs by POST to the service worker (public/sw.js), which opens this page with "recebido"
         path: 'compartilhar',

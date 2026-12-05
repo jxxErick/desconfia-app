@@ -85,6 +85,11 @@
           @for (signal of alerts(); track signal.code + $index) {
             <li class="signal card sev-{{ signal.severity }}">
               <span class="chip">{{ severityLabels[signal.severity] }}</span>
+              @if (isAi(signal)) {
+                <span class="chip ai" title="Sinal apontado pela IA">
+                  <mat-icon aria-hidden="true">smart_toy</mat-icon> IA
+                </span>
+              }
               <strong>{{ signal.title }}</strong>
               <p>{{ signal.why }}</p>
             </li>
@@ -107,7 +112,11 @@
 
     @if (running()) {
       <p class="muted running" role="status">
-        <mat-icon aria-hidden="true">hourglass_top</mat-icon> Ainda verificando…
+        @if (analysis.aiUsed) {
+          <mat-icon aria-hidden="true">smart_toy</mat-icon> A IA também está lendo a mensagem…
+        } @else {
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon> Ainda verificando…
+        }
       </p>
     }
     @if (analysis.notChecked > 0) {

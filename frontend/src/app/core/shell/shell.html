@@ -15,6 +15,12 @@
       <mat-icon>manage_accounts</mat-icon>
       <span>Conta e letra grande</span>
     </a>
+    @if (isGuardian()) {
+      <a mat-menu-item routerLink="/ajustes">
+        <mat-icon>tune</mat-icon>
+        <span>Ajustes da família</span>
+      </a>
+    }
     <button mat-menu-item (click)="logout()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>

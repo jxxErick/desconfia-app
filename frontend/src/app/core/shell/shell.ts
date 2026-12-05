@@ -51,6 +51,7 @@ export class Shell {
   private readonly router = inject(Router);
 
   protected readonly user = this.auth.user;
+  protected readonly isGuardian = this.auth.isGuardian;
   protected readonly openRequests = signal(0);
   protected readonly items = computed(() => {
     const role = this.user()?.role;

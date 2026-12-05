@@ -80,6 +80,20 @@ h2 {
   letter-spacing: 0.05em;
   color: var(--app-muted);
   margin-right: 0.5rem;
+
+  // the signals the AI pointed out: a small robot next to the severity
+  &.ai {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    vertical-align: middle;
+
+    mat-icon {
+      font-size: 1rem;
+      width: 1rem;
+      height: 1rem;
+    }
+  }
 }
 
 .context {
