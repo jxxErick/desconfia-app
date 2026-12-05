@@ -100,14 +100,14 @@
 
 - [x] **T7.1** Biblioteca `scam_type` (carga com ~12 golpes) ligada aos sinais **(RF37)**. 12 golpes no `scam-types.yml` (entraram falso aviso do governo e empréstimo falso, com detectores e casos no corpus); aba "Aprender" e link do resultado para o golpe dele
 - [x] **T7.2** Quiz de deslizar, com botões e teclado como alternativa, e sequência de acertos **(RF38)**. "Golpe ou não?" em `/aprender/quiz`: 26 cartas do catálogo (`education/quiz-cards.yml`, 14 golpes e 12 mensagens normais, uma para cada golpe da biblioteca), e um teste confere que o app dá a mesma resposta em cada carta. Arrastar para a esquerda é golpe e para a direita não é; os botões grandes e as setas fazem o mesmo. Depois da resposta: "Acertou!" ou "Quase!", o golpe, o porquê, "Ouvir" e o link para a biblioteca. Sequência e recorde por membro, também na aba "Aprender"
-- [ ] **T7.3** Caso real → carta: `PiiMasker` (telefone, CPF/CNPJ, chave, e-mail, valores, nomes) + aprovação do guardião **(RF39)**
+- [x] **T7.3** Caso real → carta: `PiiMasker` (telefone, CPF/CNPJ, chave, e-mail, valores, nomes) + aprovação do guardião **(RF39)**. Resultado Suspeito ou Golpe provável vira rascunho já mascarado (o link fica só com o site; nomes comuns em `education/person-names.yml`, e os que também são palavra, como Rosa e Graças, só com maiúscula fora do começo da frase). O guardião revisa em "Aprender › Casos reais": edita texto, resposta e porquê, põe no quiz ou descarta; a aprovação é recusada enquanto sobrar telefone, CPF/CNPJ, e-mail ou Pix. No quiz, a carta vem com o selo "Caso real da família"
 
 ## Marco 8 — Painel e afinação
 *Pronto quando:* o painel mostra os golpes evitados no mês e o benchmark do corpus roda no CI com metas.
 
 - [ ] **T8.1** Painel do guardião **(RF41)**
 - [ ] **T8.2** Detectores: ligar/desligar e peso **(RF43)**
-- [ ] **T8.3** Retenção: job que limpa o conteúdo bruto **(RF44)**
+- [ ] **T8.3** Retenção: job que limpa o conteúdo bruto **(RF44)**. Também apaga os rascunhos de carta (`quiz_card` `CASE`/`DRAFT`) das análises que limpar, porque eles guardam o texto (mascarado); as cartas já aprovadas ficam
 - [ ] **T8.4** Métricas por detector (Actuator/Micrometer) **(RNF08)**
 - [ ] **T8.5** Benchmark no CI: recall de golpe ≥ 90%, falso positivo ≤ 10%
 

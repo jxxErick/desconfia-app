@@ -361,7 +361,7 @@ Tipo da chave com `sealed` + `switch` exaustivo (detalhes no [04](04-code-standa
 | Evento | Publicado por | Ouvido por | Efeito |
 |---|---|---|---|
 | `AnalysisCompleted(analysisId, userId, verdict, score, scamType)` | analysis | family | Cria pedido de ajuda automático se o protegido tiver `auto_help` e o veredito for ≥ Suspeito |
-| `AnalysisCompleted` | analysis | education | Marca a análise como candidata a carta do quiz (só vira carta depois de anonimizada e aprovada) |
+| `AnalysisCompleted` | analysis | education (`CaseCardListener`) | Resultado Suspeito ou Golpe provável vira rascunho de carta do quiz, já passado pelo `PiiMasker` (lê o texto e o resumo por `AnalysisQueries.caseOf`). Só entra no quiz depois que o guardião revisa e aprova. A mesma análise ou o mesmo texto mascarado não fazem um segundo rascunho |
 | `HelpRequested(helpRequestId, guardianId)` | family | family (`HelpRequestNotifier`) | Chama `notification.Notifier` → e-mail ao guardião |
 | `HelpAnswered(helpRequestId, answer)` | family | family (`HelpRequestNotifier`) | Avisa o protegido (se ele quiser) |
 
@@ -383,7 +383,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `bank` | code, ispb, short_name, full_name, updated_at |
 | `domain_info` | domain, registered_at, rdap_server, status, fetched_at |
 | *(catálogo)* `scam-types.yml` | code, title, howItWorks, signs, whatToDo. Fica em YAML, não em tabela: muda junto com os detectores, e o resultado, a IA e a biblioteca leem o mesmo texto |
-| `quiz_card` | id, seed_key, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), created_at, approved_at. As cartas do catálogo (`SEED`) vêm de `education/quiz-cards.yml`, sincronizadas na subida pela `seed_key` (mudar o texto mantém as respostas; tirar do YAML tira do quiz), e um teste confere que o app dá a mesma resposta em cada uma |
+| `quiz_card` | id, seed_key, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), created_at, approved_at, analysis_id, approved_by. As cartas do catálogo (`SEED`) vêm de `education/quiz-cards.yml`, sincronizadas na subida pela `seed_key` (mudar o texto mantém as respostas; tirar do YAML tira do quiz), e um teste confere que o app dá a mesma resposta em cada uma. Os casos reais (`CASE`) nascem rascunho com o `analysis_id` de origem (único; apagar a análise apaga o rascunho) e, aprovados, perdem esse vínculo e guardam quem aprovou (`approved_by`) |
 | `quiz_answer` | id, user_id, card_id, said_scam, correct, answered_at. A próxima carta e a sequência de acertos saem daqui, por membro |
 | `detector_setting` | detector_id, enabled, weight |
 | `setting` | key, value |
@@ -404,7 +404,8 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/help-requests?status=` · `GET /api/help-requests/open-count` · `POST /api/help-requests/{id}/answer` | Caixa do guardião (e as respostas do protegido) |
 | `PUT /api/me/preferences` | Letra grande, alto contraste e avisos por e-mail de cada membro |
 | `GET /api/library/scam-types` | Biblioteca de golpes |
-| `GET /api/quiz/next` · `POST /api/quiz/cards/{cardId}/answers` · `GET /api/quiz/progress` | "Golpe ou não?": a próxima carta sem a resposta (204 se não houver carta), a resposta (certo ou não, o golpe e o porquê) e a sequência de acertos de cada membro. Cartas nunca vistas vêm primeiro, em ordem aleatória; depois as que o membro errou; depois a respondida há mais tempo |
+| `GET /api/quiz/next` · `POST /api/quiz/cards/{cardId}/answers` · `GET /api/quiz/progress` | "Golpe ou não?": a próxima carta sem a resposta (204 se não houver carta; `realCase` diz se veio da família), a resposta (certo ou não, o golpe e o porquê) e a sequência de acertos de cada membro. Cartas nunca vistas vêm primeiro, em ordem aleatória; depois as que o membro errou; depois a respondida há mais tempo |
+| `GET /api/admin/quiz-cases` · `GET /api/admin/quiz-cases/draft-count` · `PUT /api/admin/quiz-cases/{id}` · `POST /api/admin/quiz-cases/{id}/approve` · `DELETE /api/admin/quiz-cases/{id}` | Casos reais (guardião, RF39): rascunhos primeiro, cada um com o que ainda parece pessoal (`leftovers`); editar texto, resposta e porquê; aprovar (422 enquanto sobrar telefone, CPF/CNPJ, e-mail, código ou chave Pix) e apagar. Carta do catálogo dá 404 aqui |
 | `GET /api/dashboard?months=` | Painel |
 | `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
 | `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |
@@ -424,7 +425,7 @@ frontend/src/app/
 │   │   └── findings/   boleto-xray · pix-xray · link-xray
 │   ├── history/
 │   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page
-│   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card
+│   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card · cases.page · case-editor
 │   ├── dashboard/
 │   └── settings/  brands · detectors · ai · retention
 └── app.routes.ts
@@ -437,9 +438,10 @@ frontend/src/app/
 | Histórico | todos | Lista com a cor do veredito |
 | Pedidos de ajuda | guardião | Caixa com respostas de um toque e nota |
 | Minhas respostas | protegido | O que o guardião respondeu |
-| Golpe ou não? (`/aprender/quiz`) | todos | Uma mensagem por vez: arrastar para a esquerda é golpe, para a direita não é, com botões grandes e setas do teclado fazendo o mesmo. Depois: "Acertou!" ou "Quase!", o golpe, o porquê, "Ouvir" e o link para a biblioteca. Sequência de acertos e recorde de cada membro |
+| Golpe ou não? (`/aprender/quiz`) | todos | Uma mensagem por vez: arrastar para a esquerda é golpe, para a direita não é, com botões grandes e setas do teclado fazendo o mesmo. Depois: "Acertou!" ou "Quase!", o golpe, o porquê, "Ouvir" e o link para a biblioteca. Sequência de acertos e recorde de cada membro. Carta de caso real vem com o selo "Caso real da família" |
+| Casos reais (`/aprender/casos`) | guardião | As mensagens suspeitas da família já mascaradas, para revisar: texto, resposta certa e porquê editáveis; aviso do que ainda é pessoal e pedido para conferir nomes; "Pôr no quiz" (salva antes o que mudou), "Salvar" e "Descartar" (ou "Tirar do quiz") |
 | Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
-| Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz |
+| Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz; para o guardião, também os casos reais, com quantos esperam revisão |
 | Painel | guardião | Por mês, veredito, tipo de golpe, marcas imitadas, golpes evitados |
 | Configurações | guardião | Membros e convites, marcas, detectores, IA, retenção |
 
@@ -477,6 +479,7 @@ frontend/src/app/
 - **Dados:** conteúdo bruto com retenção (padrão 90 dias); SHA-256 do conteúdo para reaproveitar análise repetida; backups como nos outros apps.
 - **XSS:** texto analisado e saída da IA sempre como texto, nunca `innerHTML`; CSP no nginx.
 - **Logs:** ids e códigos de sinal, nunca o texto da mensagem, chave Pix, CPF ou e-mail.
+- **Casos reais no quiz (RF39):** o rascunho nasce mascarado pelo `PiiMasker` (telefone, CPF/CNPJ, e-mail, código e chave Pix, valores e os nomes comuns de `education/person-names.yml`; o link fica só com o site, que é a lição) e só o guardião o vê, como já vê as análises da família. Entra no quiz só aprovado por ele, e a aprovação é recusada enquanto sobrar telefone, documento, e-mail ou Pix; nomes ficam para os olhos do guardião, e a tela pede para conferir. Aprovada, a carta perde o vínculo com a análise; o rascunho some junto com ela.
 
 ## 16. Estratégia de testes
 
