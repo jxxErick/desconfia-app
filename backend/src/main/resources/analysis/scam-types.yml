@@ -1,4 +1,5 @@
-# The scams the app explains (RF12, RF37). Used by the template explanation and, later, by the scam library.
+# The scams the app explains (RF12, RF37): the template explanation, the AI's advice and the scam library read it.
+# The order here is the order of the library.
 
 FAKE_RELATIVE:
   title: Golpe do falso parente
@@ -89,6 +90,24 @@ FAKE_STORE:
     - "Compre só em lojas e sites conhecidos."
     - "Desconfie de quem aceita só Pix."
     - "Procure o CNPJ e reclamações da loja antes de pagar."
+
+FAKE_AGENCY:
+  title: Falso aviso do governo
+  howItWorks: "Uma mensagem em nome do INSS, da Receita Federal, do Detran ou do gov.br ameaça bloquear o CPF, o benefício ou a CNH e manda um link ou cobra uma taxa para \"regularizar\"."
+  signs: ["Ameaça de bloquear CPF, benefício ou CNH", "Prazo curto para regularizar", "Link ou cobrança por mensagem"]
+  whatToDo:
+    - "Não clique no link nem pague nada pela mensagem."
+    - "Confira você mesmo no app gov.br ou no Meu INSS, abrindo pelo celular."
+    - "Prova de vida, multa e restituição só se resolvem pelos canais oficiais."
+
+FAKE_LOAN:
+  title: Empréstimo falso
+  howItWorks: "Oferece empréstimo ou consignado já aprovado, sem consulta, e pede uma taxa, um seguro ou um depósito para liberar o dinheiro, que nunca chega."
+  signs: ["Empréstimo aprovado sem você pedir", "Taxa ou depósito antes de liberar", "Conversa só pelo WhatsApp"]
+  whatToDo:
+    - "Não pague taxa, seguro nem depósito para liberar empréstimo."
+    - "Empréstimo, só pelo app ou na agência do seu banco."
+    - "Na dúvida, pergunte para o guardião antes de passar qualquer dado."
 
 GENERIC:
   title: Mensagem suspeita

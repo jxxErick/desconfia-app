@@ -67,7 +67,8 @@ MSG_PAYMENT_REQUEST:
   why: "A mensagem pede dinheiro. Antes de pagar qualquer coisa, confirme por outro caminho: ligue para a pessoa ou entre no app oficial."
   patterns:
     - "\\b(faz|faca|fazer|manda|mande|envia|envie|transfere|transfira|me passa)\\b.{0,25}\\b(pix|transferencia|deposito|ted)\\b"
-    - "\\b(empresta|emprestar|emprestimo de)\\b.{0,20}(r\\$|\\d|reais|pix)"
+    - "\\b(empresta|emprestar|um emprestimo de)\\b.{0,20}(r\\$|\\d|reais|pix)"
+    - "\\bpagamento antecipado\\b"
     - "\\bpaga(r)? (um |uma |o |a )?(boleto|conta|taxa|frete)\\b"
     - "\\bpague (so |somente |apenas )?(a taxa|o frete|o boleto|a fatura|pelo boleto)\\b|\\bpague (agora|em ate|hoje|apenas)\\b"
     - "\\bpagando o boleto\\b|\\baguardando pagamento\\b"
@@ -142,6 +143,9 @@ MSG_DELIVERY_FEE:
     - "\\bimposto de importacao\\b"
     - "\\b(nao conseguimos|nao foi possivel|tentativa de) (realizar a |fazer a )?entreg"
     - "\\breagendar (a |sua )?entrega\\b|\\bpara reagendar\\b"
+  unless:
+    # "taxa de liberação" of a loan is the loan scam (MSG_LOAN_OFFER), not a parcel
+    - "\\b(emprestimo|consignado|financiamento)\\b|\\bcredito (pre-aprovado|pre aprovado|aprovado|liberado)\\b"
 
 MSG_PIX_ONLY_DEAL:
   severity: MEDIUM
@@ -161,6 +165,39 @@ MSG_BILL_DISCOUNT:
   why: "Desconto para pagar fatura ou dívida por um boleto que chegou em mensagem é isca de boleto falso. Tire a segunda via só pelo app ou site oficial."
   patterns:
     - "\\b(fatura|boleto|divida|debito)\\b.{0,40}\\b(desconto|condicao especial)\\b"
+
+# Threats in the name of the government (T7.1). INSS, Receita, Detran and gov.br never threaten by message; the threat
+# is the pretext and the link or the charge is the channel. "seu"/"sua" keeps family talk about real problems quiet.
+MSG_GOVERNMENT_THREAT:
+  severity: MEDIUM
+  confidence: 0.85
+  scamType: FAKE_AGENCY
+  title: "Ameaça em nome do governo"
+  why: "INSS, Receita Federal, Detran e gov.br não mandam mensagem ameaçando cancelar CPF, benefício ou CNH. Confira só no app gov.br ou no Meu INSS, abrindo você mesmo."
+  patterns:
+    - "\\bseu cpf\\b.{0,30}\\b(cancelad|suspens|bloquead|irregular|pendente|pendencia)"
+    - "\\bseu beneficio\\b.{0,40}\\b(bloquead|suspens|cancelad|cortad)"
+    - "\\b(faca|realize|fazer|efetue|complete|atualize) (a |sua )?prova de vida\\b"
+    - "\\bprova de vida\\b.{0,60}\\b(link|acesse|clique|bloquead|suspens|cancelad)"
+    - "\\b(consta|existe|ha|possui|voce tem) (uma )?multa\\b|\\bmulta (pendente|em aberto)\\b"
+    - "\\b(sua )?cnh\\b.{0,30}\\b(sera |pode ser |vai ser )(suspensa|cassada|bloqueada)\\b"
+    - "\\bseu licenciamento\\b.{0,30}\\b(pendente|atrasado|vencido)\\b"
+    - "\\bsua restituicao\\b.{0,40}\\b(retida|bloqueada|disponivel para saque|liberada)\\b"
+    - "\\bpendencia\\b.{0,30}\\b(declaracao|receita federal|imposto de renda)\\b"
+    - "\\bdivida ativa\\b"
+
+# Loans that arrive approved (T7.1): retirees get "approved" payroll loans that ask for a fee before the money comes.
+MSG_LOAN_OFFER:
+  severity: MEDIUM
+  confidence: 0.85
+  scamType: FAKE_LOAN
+  title: "Empréstimo aprovado sem você pedir"
+  why: "Empréstimo de verdade não chega aprovado por mensagem e nunca cobra taxa, seguro ou depósito antes de liberar o dinheiro."
+  patterns:
+    - "\\b(seu|sua) (emprestimo|credito|consignado|financiamento)\\b.{0,40}\\b(aprovado|liberado|disponivel)\\b"
+    - "\\b(emprestimo|credito|consignado)\\b.{0,20}\\b(pre-aprovado|pre aprovado|sem consulta|para negativados?|para aposentados)\\b"
+    - "\\bmargem consignavel\\b"
+    - "\\b(liberar|liberacao d[oe]) (o |seu )?(emprestimo|credito|consignado)\\b"
 
 # Orders hidden for the AI that reads the message (prompt injection, T6.4). A real message never talks to the app
 # that checks it. Also skips the AI explanation for the message (AiExplanationWriter).

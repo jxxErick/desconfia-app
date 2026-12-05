@@ -34,7 +34,9 @@ class MoneyAndPressureDetectorsTest {
                     "faça um depósito inicial de R$ 50",
                     "Me empresta 300 reais por Pix?",
                     "Para receber, pague só o frete de R$ 24,90",
-                    "pague somente a taxa de liberação"
+                    "pague somente a taxa de liberação",
+                    "preciso de um empréstimo de 500 reais",
+                    "basta o pagamento antecipado do seguro"
                 })
         void firesWhenMoneyIsAskedFor(String text) {
             assertThat(fires(detector, text)).isTrue();
@@ -47,7 +49,8 @@ class MoneyAndPressureDetectorsTest {
                     "Pode deixar que eu pago a conta de luz hoje no app",
                     "Nubank: seu boleto vence amanhã. Você pode pagar pelo app.",
                     "Pix recebido: R$ 150,00 de JOAO SILVA",
-                    "Pague só quando receber o produto em casa."
+                    "Pague só quando receber o produto em casa.",
+                    "Seu empréstimo de R$ 5.000 foi aprovado e já está na sua conta."
                 })
         void staysQuietOnOrdinaryMoneyTalk(String text) {
             assertThat(fires(detector, text)).isFalse();

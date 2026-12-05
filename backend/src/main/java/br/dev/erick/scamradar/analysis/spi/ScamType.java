@@ -12,6 +12,8 @@ public enum ScamType {
     FAKE_PRIZE,
     EASY_MONEY,
     FAKE_STORE,
+    FAKE_AGENCY,
+    FAKE_LOAN,
     GENERIC;
 
     /**

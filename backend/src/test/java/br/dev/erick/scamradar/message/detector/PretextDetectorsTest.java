@@ -13,7 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Delivery fees, Pix-only bargains and discounted bills: the stories that say which scam it is. */
+/**
+ * Delivery fees, Pix-only bargains, discounted bills, government threats and approved loans: the stories that say
+ * which scam it is.
+ */
 class PretextDetectorsTest {
 
     @Nested
@@ -120,6 +123,95 @@ class PretextDetectorsTest {
         void pointsToTheFakeBoleto() {
             assertThat(signals(detector, "fatura com desconto").getFirst().scamType())
                     .isEqualTo(ScamType.BOLETO_FRAUD);
+        }
+    }
+
+    @Nested
+    class GovernmentThreat extends SignalDetectorContract {
+
+        private final GovernmentThreatDetector detector = new GovernmentThreatDetector(PATTERNS);
+
+        @Override
+        protected SignalDetector detector() {
+            return detector;
+        }
+
+        @ParameterizedTest
+        @ValueSource(
+                strings = {
+                    "Receita Federal: seu CPF será cancelado por pendência na declaração",
+                    "gov.br: seu benefício do INSS será bloqueado",
+                    "Faça a prova de vida pelo link abaixo",
+                    "A prova de vida está atrasada, acesse o site para não perder o pagamento",
+                    "DETRAN: consta multa pendente no seu veículo",
+                    "Pague hoje ou sua CNH será suspensa",
+                    "Detran: seu licenciamento está pendente",
+                    "Sua restituição do imposto de renda está retida",
+                    "Seu nome foi inscrito na dívida ativa"
+                })
+        void firesOnThreatsInTheNameOfTheGovernment(String text) {
+            assertThat(fires(detector, text)).isTrue();
+        }
+
+        @ParameterizedTest
+        @ValueSource(
+                strings = {
+                    "Mãe, a prova de vida do INSS agora é automática, não precisa mais ir ao banco",
+                    "Paguei a multa do carro pelo app do Detran, já está tudo certo",
+                    "Caixa: o pagamento do seu benefício foi creditado na sua conta.",
+                    "o benefício do vô foi bloqueado, amanhã vou com ele no INSS",
+                    "Pode me passar seu CPF e sua data de nascimento para o cadastro da farmácia?"
+                })
+        void staysQuietOnFamilyTalkAboutTheGovernment(String text) {
+            assertThat(fires(detector, text)).isFalse();
+        }
+
+        @Test
+        void namesTheFakeGovernmentNotice() {
+            assertThat(signals(detector, "seu CPF está irregular").getFirst().scamType())
+                    .isEqualTo(ScamType.FAKE_AGENCY);
+        }
+    }
+
+    @Nested
+    class LoanOffer extends SignalDetectorContract {
+
+        private final LoanOfferDetector detector = new LoanOfferDetector(PATTERNS);
+
+        @Override
+        protected SignalDetector detector() {
+            return detector;
+        }
+
+        @ParameterizedTest
+        @ValueSource(
+                strings = {
+                    "Parabéns! Seu empréstimo consignado de R$ 12.000 foi aprovado",
+                    "Crédito pré-aprovado para aposentados e pensionistas",
+                    "Empréstimo sem consulta ao SPC, libere hoje",
+                    "Sua margem consignável está disponível!",
+                    "Para liberar o empréstimo, faça o depósito do seguro"
+                })
+        void firesOnLoansThatArriveApproved(String text) {
+            assertThat(fires(detector, text)).isTrue();
+        }
+
+        @ParameterizedTest
+        @ValueSource(
+                strings = {
+                    "Pai, o empréstimo que eu pedi no banco foi aprovado, amanhã passo aí",
+                    "Banco do Brasil: a parcela do seu consignado foi descontada hoje.",
+                    "Me empresta 300 reais até sexta?",
+                    "Comprei no cartão de crédito em 3 vezes"
+                })
+        void staysQuietOnOrdinaryLoanTalk(String text) {
+            assertThat(fires(detector, text)).isFalse();
+        }
+
+        @Test
+        void namesTheFakeLoan() {
+            assertThat(signals(detector, "crédito pré-aprovado").getFirst().scamType())
+                    .isEqualTo(ScamType.FAKE_LOAN);
         }
     }
 }

@@ -116,6 +116,13 @@ class PromptPartsTest {
                     .containsExactly("LOW", "MEDIUM", "HIGH");
         }
 
+        @Test
+        void thePromptExplainsEveryScamType() {
+            for (ScamType type : ScamType.values()) {
+                assertThat(ContextPrompt.SYSTEM).as(type.name()).contains(type.name() + " (");
+            }
+        }
+
         private static List<String> names(JsonNode array) {
             List<String> names = new ArrayList<>();
             array.forEach(node -> names.add(node.asString()));

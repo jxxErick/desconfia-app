@@ -260,6 +260,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `MSG_CODE_REQUEST` | message | Pede o código de SMS/WhatsApp (roubo de conta) | CRÍTICO | — |
 | `MSG_PASSWORD_REQUEST` | message | Pede senha ou dados do cartão (o tipo vem dos outros sinais) | CRÍTICO | — |
 | `MSG_DELIVERY_FEE` · `MSG_PIX_ONLY_DEAL` · `MSG_BILL_DISCOUNT` | message | Encomenda retida/taxa de entrega · promoção só no Pix · fatura ou dívida com desconto | MÉDIO · MÉDIO · BAIXO | — |
+| `MSG_GOVERNMENT_THREAT` · `MSG_LOAN_OFFER` | message | "Seu CPF/benefício/CNH será bloqueado", prova de vida, multa pendente · empréstimo ou consignado "já aprovado", margem consignável. Com pressa ou cobrança viram as regras `GOVERNMENT_THREAT_WITH_PRESSURE`, `GOVERNMENT_CHARGE` e `LOAN_WITH_FEE` (T7.1) | MÉDIO · MÉDIO | — |
 | `MSG_NEW_NUMBER` | message | "troquei de número", "salva meu novo" | ALTO | — |
 | `MSG_URGENCY` | message | Urgência, ameaça, prazo curto, bloqueio | MÉDIO | — |
 | `MSG_BRAND_MENTION` | message | Cita banco, órgão ou loja (catálogo `brand`) | INFO (alimenta regras) | — |

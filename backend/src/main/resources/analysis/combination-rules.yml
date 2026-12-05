@@ -98,3 +98,27 @@
   scamType: PHISHING
   title: "Fala em nome de {brand}, com pressa, e manda um link que não é dela"
   why: "Pressa junto com um link que não é do site oficial de {brand} é o caminho para uma página falsa. Entre só pelo app ou digitando o endereço oficial."
+
+- id: GOVERNMENT_THREAT_WITH_PRESSURE
+  when: [MSG_GOVERNMENT_THREAT, MSG_URGENCY]
+  severity: HIGH
+  confidence: 0.85
+  scamType: FAKE_AGENCY
+  title: "Ameaça do governo com prazo curto"
+  why: "Órgão público não dá prazo de horas por mensagem para você não perder CPF, benefício ou CNH. Confira no app gov.br ou no Meu INSS."
+
+- id: GOVERNMENT_CHARGE
+  when: [MSG_GOVERNMENT_THREAT, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: FAKE_AGENCY
+  title: "Cobrança em nome do governo por mensagem"
+  why: "Multa, imposto e taxa do governo não se pagam por Pix ou link que chegou em mensagem. Consulte e pague só pelo app gov.br ou pelo site oficial."
+
+- id: LOAN_WITH_FEE
+  when: [MSG_LOAN_OFFER, MSG_PAYMENT_REQUEST]
+  severity: CRITICAL
+  confidence: 0.85
+  scamType: FAKE_LOAN
+  title: "Empréstimo que cobra antes de liberar"
+  why: "Empréstimo de verdade desconta as taxas do valor ou das parcelas. Quem pede taxa, seguro ou depósito antes de liberar o dinheiro é golpista."

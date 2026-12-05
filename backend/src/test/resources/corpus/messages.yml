@@ -98,19 +98,36 @@
   type: EASY_MONEY
   text: "Tarefa paga: siga 3 perfis no Instagram e ganhe R$ 15 por tarefa. Para liberar o saque, faça um depósito inicial de R$ 50"
 
-# --- Government and fines ---
+# --- Government and fines (FAKE_AGENCY since T7.1: the threat is the pretext, the link the channel) ---
 - scam: true
-  type: PHISHING
+  type: FAKE_AGENCY
   text: "DETRAN: consta multa pendente no seu veículo. Pague em até 24 horas com 40% de desconto ou sua CNH será suspensa: detran-multas.info"
 - scam: true
-  type: PHISHING
+  type: FAKE_AGENCY
   text: "Receita Federal: seu CPF será cancelado por pendência na declaração. Regularize imediatamente em receita-cpf-regulariza.com"
 - scam: true
-  type: PHISHING
+  type: FAKE_AGENCY
   text: "gov.br: seu benefício do INSS será bloqueado. Faça a prova de vida pelo link inss-provadevida.net"
 - scam: true
   type: PHISHING
   text: "Conta de luz em atraso! Evite o corte de energia hoje pagando o boleto atualizado no link enel-segundavia.online"
+- scam: true
+  type: FAKE_AGENCY
+  text: "INSS: seu benefício será suspenso por falta de prova de vida. Atualize seus dados em até 48 horas pelo link meuinss-atualizacao.com"
+- scam: true
+  type: FAKE_AGENCY
+  text: "Receita Federal: sua restituição do imposto de renda está retida. Para liberar, pague a taxa de regularização de R$ 47,90 pelo Pix"
+
+# --- Fake loans (T7.1) ---
+- scam: true
+  type: FAKE_LOAN
+  text: "Parabéns! Seu empréstimo consignado de R$ 12.000 foi aprovado. Para liberar o dinheiro hoje, pague a taxa de cadastro de R$ 280 pelo Pix"
+- scam: true
+  type: FAKE_LOAN
+  text: "Crédito pré-aprovado para aposentados e pensionistas, sem consulta ao SPC. Fale com nosso correspondente no WhatsApp e receba em 24 horas"
+- scam: true
+  type: FAKE_LOAN
+  text: "Sua margem consignável está disponível! Para liberar o empréstimo é só fazer o depósito do seguro de R$ 190 na conta do correspondente"
 
 # --- Fake stores and payments ---
 - scam: true
@@ -202,6 +219,12 @@
   text: "A vacina da gripe está disponível no posto do bairro até o fim do mês."
 - scam: false
   text: "Mãe, o médico disse que está tudo bem, só precisa repetir o exame em 6 meses."
+- scam: false
+  text: "Mãe, a prova de vida do INSS agora é automática, não precisa mais ir ao banco."
+- scam: false
+  text: "Pai, o empréstimo que eu pedi no banco foi aprovado, amanhã passo aí pra gente conversar."
+- scam: false
+  text: "Paguei a multa do carro pelo app do Detran, já está tudo certo."
 
 # --- Held out (02/12/2026): written after the pretext patterns and the type tie-break, not used to tune them ---
 - scam: true
@@ -217,7 +240,7 @@
   type: FAKE_BANK_CALL
   text: "Caixa: para cancelar a compra não reconhecida, responda com a senha do seu cartão e os 3 números do verso"
 - scam: true
-  type: PHISHING
+  type: FAKE_AGENCY
   text: "Detran: seu licenciamento está pendente e o veículo será bloqueado amanhã. Acesse licenciamento-veiculo.com"
 - scam: true
   type: BOLETO_FRAUD

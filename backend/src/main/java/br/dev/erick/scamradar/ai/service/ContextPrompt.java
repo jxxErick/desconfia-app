@@ -48,8 +48,9 @@ public final class ContextPrompt {
             to steal passwords or data), FAKE_BANK_CALL (a fake bank employee or security center), BOLETO_FRAUD (a \
             fake or altered boleto or bill), PIX_FRAUD (a Pix to the wrong receiver), FAKE_DELIVERY_FEE (a package \
             held until a fee is paid), FAKE_PRIZE (a prize, raffle or lottery), EASY_MONEY (paid tasks, investments, \
-            money to receive), FAKE_STORE (a shop or deal too cheap, Pix only), GENERIC (another scam), NONE (not a \
-            scam).
+            money to receive), FAKE_STORE (a shop or deal too cheap, Pix only), FAKE_AGENCY (a threat or charge in \
+            the name of INSS, Receita Federal, Detran or gov.br), FAKE_LOAN (a loan already approved that asks for a \
+            fee or deposit first), GENERIC (another scam), NONE (not a scam).
 
             Most messages people check are ordinary. For an ordinary message, report no signs and NONE: a false \
             alarm teaches the family to ignore the app.""";
