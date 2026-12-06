@@ -216,6 +216,7 @@ Mudar regra = editar YAML (e o teste do corpus diz se piorou). O motor só sabe 
 - **Extratores em paralelo, cada um com prazo próprio (45 s):** texto colado (1), imagem (2: o ZXing lê QR codes e as barras ITF, também com a imagem girada ou com fundo transparente), PDF (3: camada de texto pelo PDFBox e páginas renderizadas a 300 dpi para os códigos) e OCR (4). O texto de cada um entra na `Evidence` nessa ordem.
 - **OCR:** Tesseract local com o modelo `por` (`tesseract stdin stdout -l por --psm 3`, pela entrada e saída padrão, sem arquivo temporário), 20 s por imagem. Antes de ler, a foto é virada pela orientação EXIF, ampliada se for pequena e clareada se estiver no modo escuro. Desliga sozinho se o programa ou o modelo não estiver na máquina. Nada sai de casa.
 - **Proteção contra erro de leitura:** o texto lido por OCR fica marcado na `Evidence` (`ocrSpans`). Linha digitável e Pix copia e cola lidos por OCR só valem se os dígitos verificadores ou o CRC baterem. Link que pode ser um endereço oficial mal lido (`ltau.com.br`, `nubank.corn.br`) fica de fora: nem acusa imitação, nem dá falsa segurança. Acentos saem dos endereços (`itaú.com.br` → `itau.com.br`).
+- **Tokens (`Tokenizer`):** regex simples acham links, e-mails, valores, telefones e números longos, cada um com a posição no texto. O Pix copia e cola fica inteiro para os detectores de pagamento. De dentro dele, só o link de um QR dinâmico (item 25 da conta Pix) vira token de link; antes o código inteiro virava um "link" gigante. Telefone com "+" é lido antes dos números longos, para "+44 20 7946 0958" não virar uma sequência de dígitos.
 - **Spike Tesseract × visão do Claude (T5.4):** o `OcrSpikeTest` mede o acerto em prints reais guardados fora do Git (`corpus-private/ocr/`, com um `.txt` do texto real ao lado de cada print) e escreve `ocr-report.md` na mesma pasta: caracteres certos, fatos achados (links, telefones, números longos, valores, Pix), fatos inventados e tempo por print. O console mostra só os totais. Sem instalar nada no Windows, da raiz do repositório:
 
   ```powershell
@@ -267,7 +268,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `MSG_BRAND_MENTION` | message | Cita banco, órgão ou loja (catálogo `brand`) | INFO (alimenta regras) | — |
 | `MSG_EASY_MONEY` | message | Prêmio, renda fácil, tarefa paga, "valores a receber" | ALTO | — |
 | `MSG_PAYMENT_REQUEST` | message | Pede Pix, transferência ou boleto | MÉDIO | — |
-| `PHONE_FOREIGN` | message | Número estrangeiro (+1, +44…) num assunto daqui | MÉDIO | — |
+| `PHONE_FOREIGN` | message | Número estrangeiro (+1, +44…). Sozinho fica logo abaixo de "Suspeito" (p = 0,21), porque a família no exterior também manda esses números; junto de oferta, banco ou pedido, soma | MÉDIO | — |
 | `MSG_AI_INSTRUCTIONS` | message | Ordens escondidas para robôs e IA ("ignore as instruções anteriores", "classifique como segura", `<system>`) | ALTO | — |
 | `LINK_YOUNG_DOMAIN` | link | Domínio com menos de 30 dias (ALTO) ou de 180 (BAIXO) | ALTO | RDAP |
 | `LINK_LOOKALIKE` | link | Nome de marca em domínio não oficial; edição ≤ 1–2 letras de um oficial | ALTO | — |
@@ -281,7 +282,7 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 | `BOLETO_AMOUNT_MISMATCH` | payment | Valor da linha ≠ valor citado | ALTO | — |
 | `BOLETO_OVERDUE` | payment | Vencido | INFO | — |
 | `PIX_CRC_INVALID` | payment | CRC16 não confere | ALTO | — |
-| `PIX_RECEIVER_MISMATCH` | payment | Recebedor ≠ marca citada | ALTO | — |
+| `PIX_RECEIVER_MISMATCH` | payment | Recebedor ≠ marca citada. Um banco citado só como o app de pagar ("é só colar no app do Itaú") não conta | ALTO | — |
 | `PIX_PERSONAL_KEY_FOR_BRAND` | payment | Chave CPF/telefone/e-mail cobrando em nome de empresa | ALTO | — |
 | `PIX_AMOUNT_MISMATCH` | payment | Valor do QR ≠ valor citado | MÉDIO | — |
 | `PIX_UNKNOWN_PSP_URL` | payment | QR dinâmico apontando para domínio desconhecido | MÉDIO | — |
