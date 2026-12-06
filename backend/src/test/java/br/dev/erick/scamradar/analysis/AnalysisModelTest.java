@@ -9,7 +9,9 @@ import br.dev.erick.scamradar.analysis.model.CombinationRules;
 import br.dev.erick.scamradar.analysis.model.DetectorReport;
 import br.dev.erick.scamradar.analysis.model.DetectorResult;
 import br.dev.erick.scamradar.analysis.model.DetectorRunStatus;
+import br.dev.erick.scamradar.analysis.model.FileType;
 import br.dev.erick.scamradar.analysis.model.RiskAssessment;
+import br.dev.erick.scamradar.analysis.model.StoredFile;
 import br.dev.erick.scamradar.analysis.model.VerdictBands;
 import br.dev.erick.scamradar.analysis.spi.Detection;
 import br.dev.erick.scamradar.analysis.spi.Explanation;
@@ -72,13 +74,32 @@ class AnalysisModelTest {
     }
 
     @Test
-    void retentionErasesOnlyTheText() {
+    void retentionErasesTheTextTheFilesAndTheXraysAndKeepsTheVerdict() {
         Analysis analysis = analysis();
+        analysis.addSignal("MSG_URGENCY", signal("MSG_URGENCY", new Span(0, 3)));
+        analysis.addFinding("PIX", "{\"key\":\"11987654321\"}");
+        analysis.addRun("MSG_URGENCY", DetectorRunStatus.OK, 3);
+        analysis.addFile(new StoredFile(
+                "print.png", FileType.ofMediaType("image/png").orElseThrow(), 10, "abc", "analyses/x/1.png"));
+        analysis.complete(
+                new RiskAssessment(31, Verdict.SUSPICIOUS, ScamType.GENERIC),
+                new Explanation("Há sinais", List.of("Confira"), false),
+                NOW);
         analysis.markAiUsed();
+        assertThat(analysis.purged()).isFalse();
 
-        analysis.purgeContent();
+        analysis.purgeContent(NOW.plusSeconds(90));
 
+        assertThat(analysis.purged()).isTrue();
+        assertThat(analysis.purgedAt()).isEqualTo(NOW.plusSeconds(90));
         assertThat(analysis.contentText()).isNull();
+        assertThat(analysis.findings()).isEmpty();
+        assertThat(analysis.files()).isEmpty();
+        assertThat(analysis.signals()).hasSize(1);
+        assertThat(analysis.runs()).hasSize(1);
+        assertThat(analysis.verdict()).isEqualTo(Verdict.SUSPICIOUS);
+        assertThat(analysis.score()).isEqualTo(31);
+        assertThat(analysis.summary()).isEqualTo("Há sinais");
         assertThat(analysis.aiUsed()).isTrue();
         assertThat(analysis.belongsTo(7)).isTrue();
         assertThat(analysis.belongsTo(8)).isFalse();

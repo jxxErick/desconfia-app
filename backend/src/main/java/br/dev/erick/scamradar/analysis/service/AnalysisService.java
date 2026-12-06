@@ -1,6 +1,5 @@
 package br.dev.erick.scamradar.analysis.service;
 
-import br.dev.erick.scamradar.analysis.config.AnalysisProperties;
 import br.dev.erick.scamradar.analysis.dto.AnalysisCreated;
 import br.dev.erick.scamradar.analysis.dto.AnalysisResponse;
 import br.dev.erick.scamradar.analysis.dto.CreateAnalysisRequest;
@@ -16,7 +15,6 @@ import br.dev.erick.scamradar.analysis.spi.SubmittedFile;
 import br.dev.erick.scamradar.shared.exception.BusinessException;
 import br.dev.erick.scamradar.shared.security.CurrentUser;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -35,7 +33,7 @@ public class AnalysisService {
     private final AnalysisPipeline pipeline;
     private final AnalysisEvents events;
     private final AnalysisUploads uploads;
-    private final AnalysisProperties properties;
+    private final RetentionService retention;
     private final Clock clock;
 
     public AnalysisService(
@@ -44,14 +42,14 @@ public class AnalysisService {
             AnalysisPipeline pipeline,
             AnalysisEvents events,
             AnalysisUploads uploads,
-            AnalysisProperties properties,
+            RetentionService retention,
             Clock clock) {
         this.recorder = recorder;
         this.reader = reader;
         this.pipeline = pipeline;
         this.events = events;
         this.uploads = uploads;
-        this.properties = properties;
+        this.retention = retention;
         this.clock = clock;
     }
 
@@ -101,14 +99,7 @@ public class AnalysisService {
         List<StoredFile> stored = uploads.store(id, files);
         Instant now = clock.instant();
         var analysis = new Analysis(
-                id,
-                user.id(),
-                user.name(),
-                source,
-                text,
-                ContentHash.of(text, stored),
-                now,
-                now.plus(Duration.ofDays(properties.retentionDays())));
+                id, user.id(), user.name(), source, text, ContentHash.of(text, stored), now, retention.purgeAt(now));
         stored.forEach(analysis::addFile);
         try {
             recorder.create(analysis);

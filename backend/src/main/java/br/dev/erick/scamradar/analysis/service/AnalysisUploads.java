@@ -66,12 +66,17 @@ public class AnalysisUploads {
         return storage.read(path);
     }
 
-    /** Best effort: a folder left behind is only disk space, never a broken analysis. */
-    public void discard(UUID analysisId) {
+    /**
+     * Best effort: a folder left behind is only disk space, never a broken analysis. Says whether the files are gone
+     * (retention tries again later when they are not).
+     */
+    public boolean discard(UUID analysisId) {
         try {
             storage.deleteTree(folderOf(analysisId));
+            return true;
         } catch (UncheckedIOException e) {
             log.warn("Could not delete the files of analysis {}", analysisId);
+            return false;
         }
     }
 

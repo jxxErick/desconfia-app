@@ -1,6 +1,7 @@
 package br.dev.erick.scamradar.analysis.service;
 
 import br.dev.erick.scamradar.analysis.AnalysisCompleted;
+import br.dev.erick.scamradar.analysis.AnalysisPurged;
 import br.dev.erick.scamradar.analysis.model.Analysis;
 import br.dev.erick.scamradar.analysis.model.DetectorResult;
 import br.dev.erick.scamradar.analysis.model.RiskAssessment;
@@ -90,6 +91,15 @@ public class AnalysisRecorder {
     @Transactional
     public void delete(UUID id) {
         repository.deleteById(id);
+    }
+
+    /** Retention (RF44), once the files left the disk; other modules hear about it after the commit. */
+    @Transactional
+    public void purge(UUID id) {
+        repository.findById(id).filter(analysis -> !analysis.purged()).ifPresent(analysis -> {
+            analysis.purgeContent(clock.instant());
+            events.publishEvent(new AnalysisPurged(id));
+        });
     }
 
     private Analysis find(UUID id) {

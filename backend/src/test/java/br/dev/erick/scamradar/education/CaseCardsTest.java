@@ -11,10 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.dev.erick.scamradar.IntegrationTest;
+import br.dev.erick.scamradar.analysis.service.RetentionService;
 import br.dev.erick.scamradar.education.model.CardOrigin;
 import br.dev.erick.scamradar.education.repository.QuizCardRepository;
 import br.dev.erick.scamradar.testing.FamilySessions;
 import com.jayway.jsonpath.JsonPath;
+import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
 import org.hamcrest.Matchers;
@@ -52,6 +55,12 @@ class CaseCardsTest {
 
     @Autowired
     QuizCardRepository cards;
+
+    @Autowired
+    RetentionService retention;
+
+    @Autowired
+    Clock clock;
 
     MockHttpSession guardian;
     MockHttpSession mom;
@@ -131,6 +140,34 @@ class CaseCardsTest {
                 .andExpect(status().isNoContent());
 
         assertThat(cards.findByOrigin(CardOrigin.CASE)).isEmpty();
+    }
+
+    @Test
+    void retentionTakesTheDraftWithTheMessageAndLeavesTheCardsInTheQuiz() throws Exception {
+        family();
+        analyze(mom, FAKE_RELATIVE);
+        long approved = caseCardId();
+        mvc.perform(post("/api/admin/quiz-cases/{id}/approve", approved)
+                        .with(xsrf())
+                        .session(guardian))
+                .andExpect(status().isOk());
+        analyze(
+                mom,
+                "Oi pai, aqui é o Lucas, mudei de número. Preciso pagar um boleto hoje, faz um Pix de R$ 800 pra mim?");
+        assertThat(cards.findByOrigin(CardOrigin.CASE)).hasSize(2);
+
+        // due by the application's clock (fixed in tests), not the database's
+        jdbc.update(
+                "UPDATE analysis SET purge_at = ?",
+                Timestamp.from(clock.instant().minus(Duration.ofDays(1))));
+        assertThat(retention.purgeDue()).isEqualTo(2);
+        await().atMost(Duration.ofSeconds(10))
+                .until(() -> jdbc.queryForObject("SELECT count(*) FROM event_publication", Long.class) == 0);
+
+        assertThat(cards.findByOrigin(CardOrigin.CASE)).singleElement().satisfies(card -> {
+            assertThat(card.id()).isEqualTo(approved);
+            assertThat(card.playable()).isTrue();
+        });
     }
 
     @Test

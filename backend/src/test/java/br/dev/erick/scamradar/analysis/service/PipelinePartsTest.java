@@ -288,6 +288,7 @@ class PipelinePartsTest {
                     List.of(),
                     0,
                     Instant.parse("2026-12-01T15:00:00Z"),
+                    null,
                     null);
         }
     }

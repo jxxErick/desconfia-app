@@ -81,6 +81,14 @@ public class CaseCardService {
         log.info("Quiz: draft card from analysis {}", analysisId);
     }
 
+    /** Only the draft: a card already in the quiz lost its link to the analysis when it was approved. */
+    @Transactional
+    public void discardDraftOf(UUID analysisId) {
+        if (cards.deleteByAnalysisIdAndStatus(analysisId, CardStatus.DRAFT) > 0) {
+            log.info("Quiz: draft card of analysis {} discarded by retention", analysisId);
+        }
+    }
+
     /** Drafts first, then the cards already in the quiz; the newest first in each. */
     @Transactional(readOnly = true)
     public List<CaseCardResponse> list(CurrentUser user) {

@@ -53,7 +53,8 @@ public final class AnalysisResponses {
                 findings,
                 notChecked,
                 analysis.createdAt(),
-                analysis.completedAt());
+                analysis.completedAt(),
+                analysis.purgedAt());
     }
 
     public static AnalysisSummary summary(Analysis analysis) {
@@ -88,7 +89,7 @@ public final class AnalysisResponses {
 
     private static String preview(@Nullable String text) {
         if (text == null) {
-            return "(texto apagado pela retenção)";
+            return "(texto já apagado)";
         }
         String oneLine = text.replaceAll("\\s+", " ").strip();
         return oneLine.length() <= PREVIEW_LENGTH ? oneLine : oneLine.substring(0, PREVIEW_LENGTH - 1) + "…";

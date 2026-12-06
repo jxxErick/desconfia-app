@@ -75,6 +75,9 @@ public class Analysis {
     @Column(name = "purge_at", nullable = false)
     private Instant purgeAt;
 
+    @Column(name = "purged_at")
+    private @Nullable Instant purgedAt;
+
     @OneToMany(mappedBy = "analysis", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<AnalysisSignal> signals = new ArrayList<>();
@@ -162,9 +165,19 @@ public class Analysis {
         this.completedAt = now;
     }
 
-    /** Retention (RF44): the raw text goes, signals and verdict stay. */
-    public void purgeContent() {
+    /**
+     * Retention (RF44): the text, the files (the bytes on disk go first) and the x-rays, which carry Pix keys, names and
+     * links, go; the verdict, the signals and the detector runs stay for the history and the dashboard.
+     */
+    public void purgeContent(Instant now) {
         this.contentText = null;
+        this.findings.clear();
+        this.files.clear();
+        this.purgedAt = now;
+    }
+
+    public boolean purged() {
+        return purgedAt != null;
     }
 
     public boolean belongsTo(long user) {
@@ -225,6 +238,14 @@ public class Analysis {
 
     public @Nullable Instant completedAt() {
         return completedAt;
+    }
+
+    public Instant purgeAt() {
+        return purgeAt;
+    }
+
+    public @Nullable Instant purgedAt() {
+        return purgedAt;
     }
 
     public List<AnalysisSignal> signals() {

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface AnalysisRepository extends JpaRepository<Analysis, UUID> {
@@ -81,4 +82,20 @@ public interface AnalysisRepository extends JpaRepository<Analysis, UUID> {
     /** History of the whole family (guardian view). */
     @Query("select a from Analysis a where a.createdAt < :before order by a.createdAt desc")
     List<Analysis> history(Instant before, Limit limit);
+
+    /** Retention (RF44): the analyses whose raw content is due to go, the most overdue first. */
+    @Query("select a.id from Analysis a where a.purgedAt is null and a.purgeAt <= :now order by a.purgeAt, a.id")
+    List<UUID> duePurge(Instant now, Limit limit);
+
+    /** How many still keep their content although created before this moment. */
+    @Query("select count(a) from Analysis a where a.purgedAt is null and a.createdAt < :before")
+    long countKeptCreatedBefore(Instant before);
+
+    /** A new retention period counts from each analysis' creation; what was erased stays erased. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+                    UPDATE analysis SET purge_at = created_at + :days * INTERVAL '24 hours'
+                    WHERE purged_at IS NULL
+                    """, nativeQuery = true)
+    int reschedulePurge(int days);
 }

@@ -8,9 +8,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Everything the result screen shows (RF10-RF13).
  *
- * @param text the analyzed text (highlights point into it); empty after the retention period
- * @param files the prints, photos and PDFs sent with it
+ * @param text the analyzed text (highlights point into it); null after the retention period
+ * @param files the prints, photos and PDFs sent with it (none after the retention period, nor x-rays)
  * @param notChecked how many checks did not answer this time
+ * @param purgedAt when retention erased the text, the files and the x-rays (RF44)
  */
 public record AnalysisResponse(
         UUID id,
@@ -31,4 +32,5 @@ public record AnalysisResponse(
         List<FindingResponse> findings,
         int notChecked,
         Instant createdAt,
-        @Nullable Instant completedAt) {}
+        @Nullable Instant completedAt,
+        @Nullable Instant purgedAt) {}

@@ -19,5 +19,7 @@ public interface QuizCardRepository extends JpaRepository<QuizCard, Long> {
 
     boolean existsByAnalysisId(UUID analysisId);
 
+    long deleteByAnalysisIdAndStatus(UUID analysisId, CardStatus status);
+
     boolean existsByText(String text);
 }
