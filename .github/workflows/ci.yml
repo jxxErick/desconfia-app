@@ -25,8 +25,18 @@ jobs:
           cache: maven
       # the OCR tests run against the real Tesseract, the same one the API image ships (RF05)
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
-      # tests, ArchUnit, Modulith verify, Spotless, JaCoCo floors (Postgres via Testcontainers)
+      # tests, ArchUnit, Modulith verify, Spotless, JaCoCo floors (Postgres via Testcontainers); the corpus
+      # benchmark is one of the tests and fails the build below its targets (T8.5)
       - run: mvn -B verify
+      # the benchmark's tables on the run's page, also when a target was missed
+      - name: Corpus benchmark report
+        if: always()
+        run: |
+          if [ -f target/corpus-report.md ]; then
+            cat target/corpus-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The corpus benchmark did not run." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -34,6 +44,7 @@ jobs:
           path: |
             backend/target/surefire-reports
             backend/target/site/jacoco
+            backend/target/corpus-report.md
           retention-days: 7
 
   frontend:
