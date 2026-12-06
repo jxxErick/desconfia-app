@@ -27,7 +27,8 @@ updates:
       # the database stays on Postgres 17 (pg_dump must match); Java stays on the 25 LTS images
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+      # the build tag floats on Maven 3.9 + JDK 25 and a version rule misses its JDK part
+      # (it offered temurin-26): it moves by hand, with the next Java LTS
       - dependency-name: maven
-        versions: [">= 3.10"]
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
