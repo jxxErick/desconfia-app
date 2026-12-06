@@ -471,7 +471,11 @@ frontend/src/app/
 - **Compose `scam-radar`:** `db` (postgres:17), `api` (JRE 25 glibc + Claude Code CLI + Tesseract com o modelo `por`, também instalado no CI), `web` (nginx com o Angular e proxy de `/api`; `proxy_buffering off` na rota de SSE), `backup` (`pg_dump` na subida e a cada 24 h, guarda 30, igual ao provas-app), `tunnel` (profile opcional: Cloudflare Tunnel ou Tailscale Funnel, conforme a decisão).
 - **Porta 8050** na rede de casa; HTTPS pelo túnel para o celular fora de casa e para o PWA.
 - `.env.example` com `DB_PASSWORD`, `MAIL_*`, `CLAUDE_CODE_OAUTH_TOKEN`, `SAFE_BROWSING_KEY` (vazias).
-- **CI (GitHub Actions):** `mvn -B verify` (testes, ArchUnit, Modulith, Spotless, JaCoCo) + `npm ci && npm test && ng build`; Playwright nos fluxos principais.
+- **CI (GitHub Actions):** `mvn -B verify` (testes, ArchUnit, Modulith, Spotless, JaCoCo) + `npm ci && npm test && ng build`; Playwright nos fluxos principais. O benchmark do corpus (T8.5) é um dos testes do `verify` e derruba o build abaixo das metas. O relatório dele (`target/corpus-report.md`) vai para o resumo da execução, mesmo quando uma meta falha, e para o artefato `backend-reports`: as metas com ✅ ou ❌, as mensagens que erraram, cada detector e cada regra de combinação (em quantas mensagens rodou, em quantos golpes e em quantas legítimas achou algo, a precisão e as falhas) e, fechada num `<details>`, a tabela de todas as mensagens.
+- **Actuator (RNF08):** `/api/actuator/health` aberto (o healthcheck da imagem da API usa `/health/readiness`); o indicador de e-mail só entra com `MAIL_ENABLED=true`, para um SMTP ausente não derrubar o status. `/api/actuator/metrics` só para o guardião, com dois medidores (`AnalysisMetrics`):
+  - `scamradar.detector.run`: tempo de cada detector em cada análise, com as tags `detector`, `status` (`ok`, `error` ou `timeout`) e `found` (se levantou sinal). Ex.: `/api/actuator/metrics/scamradar.detector.run?tag=detector:LINK_YOUNG_DOMAIN&tag=status:timeout`.
+  - `scamradar.analysis.first.verdict`: do início da análise até o primeiro veredito, antes da IA, com a tag `input` (`text` ou `files`) e os percentis 50 e 95 em `scamradar.analysis.first.verdict.percentile` (RNF02: p95 abaixo de 3 s para texto).
+  Ficam na memória desde a subida do container; as tags levam ids e resultados, nunca conteúdo. O acerto de cada detector no corpus fica no relatório do benchmark.
 
 ## 15. Segurança e privacidade
 
@@ -497,7 +501,7 @@ frontend/src/app/
 | Módulo | Fronteiras e eventos | `ApplicationModules.verify()`, `@ApplicationModuleTest` + `Scenario` |
 | Arquitetura | Controller não acessa repository; sem ciclos; `payment` e `analysis.spi` sem Spring/JPA; nomes | ArchUnit |
 | Integração externa | RDAP, Safe Browsing, Claude (fake), SMTP | servidor falso com o `HttpServer` do JDK, fakes, GreenMail |
-| Corpus | Mensagens rotuladas (golpe/legítima) em `src/test/resources/corpus/`; relatório de precisão e recall; CI falha se o recall de golpe < 90% ou falso positivo > 10% | JUnit parametrizado |
+| Corpus | Mensagens rotuladas (golpe/legítima) em `src/test/resources/corpus/`; relatório de precisão, recall e acerto por detector; CI falha se o recall de golpe < 90%, o falso positivo > 10% ou o tipo de golpe certo < 85% | JUnit parametrizado |
 | Mutação | `payment` e `analysis.scoring` ≥ 80% | PIT |
 | Front | Componentes e stores; fluxos "colar → veredito" e "pedir ajuda → responder" | Vitest, Playwright |
 
