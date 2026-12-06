@@ -17,7 +17,12 @@ const READY: AiStatus = {
 function render(status: AiStatus, setAi: (enabled: boolean) => Observable<AiStatus>) {
   const spy = vi.fn(setAi);
   TestBed.configureTestingModule({
-    providers: [{ provide: SettingsApi, useValue: { ai: () => of(status), setAi: spy } }],
+    providers: [
+      {
+        provide: SettingsApi,
+        useValue: { ai: () => of(status), setAi: spy, detectors: () => of([]) },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(SettingsPage);
   fixture.detectChanges();

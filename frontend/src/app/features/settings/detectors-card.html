@@ -1,0 +1,56 @@
+<section class="card" aria-labelledby="detectors-title">
+  <h2 id="detectors-title">Detectores</h2>
+  <p>
+    Cada detector procura um sinal de golpe. Se um deles estiver errando com a família, desligue ou
+    diminua o peso dele: com menos peso, o sinal conta menos na nota; com mais, conta mais.
+  </p>
+  <p class="muted small">
+    Vale para as próximas análises. A IA segue o liga/desliga dela, aqui em cima.
+  </p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (detectors()) {
+    @for (group of groups(); track group.key) {
+      <details class="group">
+        <summary>
+          <span class="group-title">{{ group.label }}</span>
+          <span class="muted small">{{ groupSummary(group.items) }}</span>
+        </summary>
+        <ul class="detectors">
+          @for (detector of group.items; track detector.id) {
+            <li class="detector" [class.off]="!detector.enabled">
+              <mat-slide-toggle
+                [checked]="detector.enabled"
+                [disabled]="busy() === detector.id"
+                (change)="toggle(detector, $event)"
+              >
+                {{ detector.title }}
+              </mat-slide-toggle>
+              <label class="weight">
+                <span>Peso</span>
+                <select
+                  [disabled]="!detector.enabled || busy() === detector.id"
+                  (change)="weigh(detector, $event)"
+                >
+                  @for (option of weights; track option.value) {
+                    <option [value]="option.value" [selected]="option.value === detector.weight">
+                      {{ option.label }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <p class="muted small fired">{{ firedText(detector.fired) }}</p>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+
+  <p class="muted small" role="status">{{ status() }}</p>
+</section>

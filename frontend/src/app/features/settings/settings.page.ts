@@ -4,13 +4,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { messageOf } from '../../core/api/problem';
+import { DetectorsCard } from './detectors-card';
 import { SettingsApi } from './settings.api';
 import { AiStatus } from './settings.models';
 
-/** The family settings, for guardians: the AI switch and what goes to it (RF28, RNF01). */
+/** The family settings, for guardians: the AI switch and what goes to it (RF28, RNF01), and the detectors (RF43). */
 @Component({
   selector: 'app-settings-page',
-  imports: [MatIconModule, MatSlideToggleModule],
+  imports: [DetectorsCard, MatIconModule, MatSlideToggleModule],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
 })
