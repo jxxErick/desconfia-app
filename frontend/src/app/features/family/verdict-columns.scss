@@ -1,0 +1,265 @@
+// Status fills: the verdict is the meaning, so the legend gives each an icon and a label too. Neighbours in a
+// column were checked for colour-blind and normal-vision separation; the grey is a de-emphasis, not a hue.
+:host {
+  display: block;
+  --fill-likelyScam: light-dark(#b91c1c, #f87171);
+  --fill-suspicious: light-dark(#f2a600, #fbbf24);
+  --fill-inconclusive: light-dark(#94a3b8, #64748b);
+  --fill-noSigns: light-dark(#047857, #34d399);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--app-muted);
+  }
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.chart {
+  container: chart / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 12rem auto;
+  column-gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.y-axis {
+  position: relative;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  line-height: 1;
+}
+
+.plot {
+  position: relative;
+}
+
+.grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--app-surface-2);
+
+  &.base {
+    background: var(--app-border);
+  }
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-radius: 8px 8px 0 0;
+  outline-offset: -2px;
+
+  &.active {
+    background: color-mix(in srgb, var(--app-text) 6%, transparent);
+  }
+}
+
+// At most 24px wide, square on the baseline, rounded at the top; the gap shows the surface between segments
+.stack {
+  position: relative;
+  width: min(24px, 60%);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.segment {
+  flex: 1 1 0;
+  min-height: 2px;
+
+  &.cap {
+    border-radius: 4px 4px 0 0;
+  }
+}
+
+.cap-label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.x-axis {
+  grid-column: 2;
+  display: flex;
+  padding-top: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.month {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.year {
+  display: block;
+  font-size: 0.75rem;
+}
+
+// Beside the column (--edge is where the column ends), on the side with more room
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: var(--edge);
+  z-index: 1;
+  width: max-content;
+  max-width: 15rem;
+  margin: 0 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  font-size: 0.85rem;
+  pointer-events: none;
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0.35rem 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tooltip.flip {
+  left: auto;
+  right: var(--edge);
+}
+
+// A phone has no room beside a column: the tooltip takes the top of the plot, in two columns
+@container chart (max-width: 34rem) {
+  .tooltip,
+  .tooltip.flip {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.tip-title {
+  font-weight: 700;
+}
+
+// A short line of the series colour: at tooltip size a filled box would be too loud
+.key {
+  flex: none;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--app-border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th[scope='row'],
+  thead th:first-child {
+    text-align: left;
+  }
+
+  // the long verdict names wrap in the header, so the table fits a card on the PC
+  thead th {
+    color: var(--app-muted);
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}

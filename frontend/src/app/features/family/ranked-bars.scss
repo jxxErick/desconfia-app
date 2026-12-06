@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.ranked {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+li {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 8px;
+  outline-offset: -2px;
+
+  &.active {
+    background: color-mix(in srgb, var(--app-text) 6%, transparent);
+  }
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+// The longest bar takes the whole width; its value goes into the room kept on the right
+.track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 3rem;
+}
+
+// At most 24px thick, square on the baseline, rounded at the end of the data
+.bar {
+  flex: none;
+  height: 16px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--app-primary);
+}
+
+.value {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  z-index: 1;
+  padding: 0.3rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  font-size: 0.85rem;
+  pointer-events: none;
+}

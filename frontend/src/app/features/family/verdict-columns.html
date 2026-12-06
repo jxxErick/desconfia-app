@@ -1,0 +1,140 @@
+@if (empty()) {
+  <p class="muted">Nenhuma mensagem conferida nesse período.</p>
+} @else {
+  <div class="head">
+    <ul class="legend" aria-label="Legenda">
+      @for (item of series; track item.key) {
+        <li>
+          <span class="swatch" [style.background]="fillOf(item.key)" aria-hidden="true"></span>
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          {{ item.label }}
+        </li>
+      }
+    </ul>
+    <button
+      mat-button
+      type="button"
+      class="view-toggle"
+      [attr.aria-pressed]="asTable()"
+      (click)="asTable.set(!asTable())"
+    >
+      <mat-icon aria-hidden="true">{{ asTable() ? 'bar_chart' : 'table_chart' }}</mat-icon>
+      {{ asTable() ? 'Ver gráfico' : 'Ver em tabela' }}
+    </button>
+  </div>
+
+  @if (asTable()) {
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">
+          Mensagens conferidas por mês e veredito
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Mês</th>
+            @for (item of series; track item.key) {
+              <th scope="col">{{ item.label }}</th>
+            }
+            <th scope="col">Total</th>
+            <th scope="col">Golpes evitados</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (column of columns(); track column.month.month) {
+            <tr>
+              <th scope="row">{{ column.name }}</th>
+              @for (item of series; track item.key) {
+                <td>{{ column.month[item.key] }}</td>
+              }
+              <td>{{ column.total }}</td>
+              <td>{{ column.month.avoided }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="chart">
+      <div class="y-axis" [style.width.ch]="axisWidth()" aria-hidden="true">
+        @for (tick of ticks(); track tick) {
+          <span class="tick" [style.bottom.%]="(tick / top()) * 100">{{ tick }}</span>
+        }
+      </div>
+
+      <div class="plot">
+        @for (tick of ticks(); track tick) {
+          <span
+            class="grid"
+            [class.base]="tick === 0"
+            [style.bottom.%]="(tick / top()) * 100"
+            aria-hidden="true"
+          ></span>
+        }
+        <ol class="columns" aria-label="Mensagens conferidas por mês">
+          @for (column of columns(); track column.month.month; let i = $index, last = $last) {
+            <li
+              class="slot"
+              tabindex="0"
+              [class.active]="active() === i"
+              [attr.aria-label]="column.readout"
+              (pointerenter)="show(i)"
+              (pointerleave)="leave(i, $event)"
+              (focus)="show(i)"
+              (blur)="hide(i)"
+            >
+              <span class="stack" [style.height.%]="column.height" aria-hidden="true">
+                @for (segment of column.segments; track segment.key) {
+                  <span
+                    class="segment"
+                    [class.cap]="segment.cap"
+                    [style.flex-grow]="segment.count"
+                    [style.background]="fillOf(segment.key)"
+                  ></span>
+                }
+                @if (last && column.total > 0) {
+                  <span class="cap-label">{{ column.total }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+
+        @if (tip(); as tip) {
+          <div
+            class="tooltip"
+            [class.flip]="tip.flip"
+            [style.--edge]="tip.edge + '%'"
+            aria-hidden="true"
+          >
+            <p class="tip-title">{{ tip.column.name }}</p>
+            <ul>
+              @for (item of series; track item.key) {
+                <li>
+                  <span class="key" [style.background]="fillOf(item.key)"></span>
+                  <strong>{{ tip.column.month[item.key] }}</strong>
+                  <span>{{ item.label }}</span>
+                </li>
+              }
+            </ul>
+            <p class="tip-total">
+              <strong>{{ tip.column.total }}</strong> no total ·
+              <strong>{{ tip.column.month.avoided }}</strong>
+              {{ tip.column.month.avoided === 1 ? 'golpe evitado' : 'golpes evitados' }}
+            </p>
+          </div>
+        }
+      </div>
+
+      <div class="x-axis" aria-hidden="true">
+        @for (column of columns(); track column.month.month) {
+          <span class="month">
+            {{ column.short }}
+            @if (column.year) {
+              <span class="year">{{ column.year }}</span>
+            }
+          </span>
+        }
+      </div>
+    </div>
+  }
+}

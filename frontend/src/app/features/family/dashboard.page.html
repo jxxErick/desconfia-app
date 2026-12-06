@@ -1,0 +1,77 @@
+<section class="page">
+  <h1>Painel da família</h1>
+  <p class="muted intro">Só números: nenhuma mensagem aparece aqui.</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (data(); as dashboard) {
+    @if (current(); as month) {
+      <section class="figures" [attr.aria-label]="'Em ' + monthName(month.month)">
+        <div class="card hero">
+          <p class="label">Golpes evitados em {{ monthName(month.month) }}</p>
+          <p class="hero-value">{{ month.avoided }}</p>
+          <p class="muted note">Pedidos de ajuda respondidos com “É golpe”.</p>
+        </div>
+        <div class="card tile">
+          <p class="label">Mensagens conferidas</p>
+          <p class="tile-value">{{ totalOf(month) }}</p>
+          <p class="muted note">Em {{ monthName(month.month) }}, por toda a família.</p>
+        </div>
+        <div class="card tile">
+          <p class="label">Com alerta</p>
+          <p class="tile-value">{{ flaggedOf(month) }}</p>
+          <p class="muted note">Suspeitas ou golpe provável.</p>
+        </div>
+      </section>
+    }
+
+    <div class="period" role="group" aria-label="Período dos gráficos">
+      @for (months of periods; track months) {
+        <button
+          mat-stroked-button
+          type="button"
+          [class.selected]="months === period()"
+          [attr.aria-pressed]="months === period()"
+          (click)="pick(months)"
+        >
+          {{ months }} meses
+        </button>
+      }
+    </div>
+
+    <div class="charts" [class.reloading]="loading()" [attr.aria-busy]="loading()">
+      <section class="card" aria-labelledby="by-month">
+        <h2 id="by-month">Mensagens conferidas por mês</h2>
+        <app-verdict-columns [months]="dashboard.months" />
+      </section>
+
+      <div class="ranks">
+        <section class="card" aria-labelledby="scam-types">
+          <h2 id="scam-types">Tipos de golpe</h2>
+          <p class="muted note">Nas mensagens com alerta dos últimos {{ period() }} meses.</p>
+          @if (scamTypes().length) {
+            <app-ranked-bars [items]="scamTypes()" [of]="flagged()" />
+          } @else {
+            <p class="muted">Nenhum alerta nesse período.</p>
+          }
+        </section>
+
+        <section class="card" aria-labelledby="brands">
+          <h2 id="brands">Marcas mais imitadas</h2>
+          <p class="muted note">Bancos, lojas e órgãos citados nas mensagens com alerta.</p>
+          @if (brands().length) {
+            <app-ranked-bars [items]="brands()" [of]="flagged()" />
+          } @else {
+            <p class="muted">Nenhuma marca nesse período.</p>
+          }
+        </section>
+      </div>
+    </div>
+  } @else if (loading()) {
+    <p class="muted waiting">
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon> Carregando o painel…
+    </p>
+  }
+</section>

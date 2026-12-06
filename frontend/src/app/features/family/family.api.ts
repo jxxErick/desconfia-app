@@ -5,13 +5,17 @@ import { Observable, map } from 'rxjs';
 import { Member, Role } from '../../core/auth/auth.models';
 import {
   CreatedInvite,
+  Dashboard,
   HelpAnswer,
   HelpRequestView,
   HelpStatus,
   PendingInvite,
 } from './family.models';
 
-/** Help requests (/api/help-requests) and, for guardians, members and invites (/api/admin). */
+/**
+ * Help requests (/api/help-requests) and, for guardians, members and invites (/api/admin) and the dashboard
+ * (/api/dashboard).
+ */
 @Injectable({ providedIn: 'root' })
 export class FamilyApi {
   private readonly http = inject(HttpClient);
@@ -69,5 +73,10 @@ export class FamilyApi {
 
   revokeInvite(id: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/invites/${id}`);
+  }
+
+  dashboard(months: number): Observable<Dashboard> {
+    const params = new HttpParams().set('months', months);
+    return this.http.get<Dashboard>('/api/dashboard', { params });
   }
 }

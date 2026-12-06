@@ -55,8 +55,8 @@ describe('Shell', () => {
     expect(labels).toEqual(['Analisar', 'Histórico', 'Respostas', 'Aprender']);
   });
 
-  it('keeps the family settings in the account menu, for guardians only', async () => {
-    expect(await accountMenuLinks('GUARDIAN')).toEqual(['/conta', '/ajustes']);
+  it('keeps the dashboard and family settings in the account menu, for guardians only', async () => {
+    expect(await accountMenuLinks('GUARDIAN')).toEqual(['/conta', '/painel', '/ajustes']);
     TestBed.resetTestingModule();
     expect(await accountMenuLinks('PROTECTED')).toEqual(['/conta']);
   });

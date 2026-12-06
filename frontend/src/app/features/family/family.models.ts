@@ -53,3 +53,31 @@ export interface PendingInvite {
   createdAt: string;
   expiresAt: string;
 }
+
+/** One month of the guardian's dashboard (RF41); month is "2026-12". */
+export interface DashboardMonth {
+  month: string;
+  noSigns: number;
+  suspicious: number;
+  likelyScam: number;
+  inconclusive: number;
+  avoided: number;
+}
+
+export interface ScamTypeFigure {
+  code: string;
+  title: string;
+  count: number;
+}
+
+export interface BrandFigure {
+  name: string;
+  count: number;
+}
+
+/** Counts only, never a message; the months come oldest first and end with the current one. */
+export interface Dashboard {
+  months: DashboardMonth[];
+  scamTypes: ScamTypeFigure[];
+  brands: BrandFigure[];
+}

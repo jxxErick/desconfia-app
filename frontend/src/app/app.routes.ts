@@ -62,6 +62,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/family/members.page').then((m) => m.MembersPage),
       },
       {
+        // in the account menu, like Ajustes: counts of the family's analyses (RF41)
+        path: 'painel',
+        canActivate: [guardianGuard],
+        title: 'Painel · Desconfia',
+        loadComponent: () =>
+          import('./features/family/dashboard.page').then((m) => m.DashboardPage),
+      },
+      {
         // in the account menu: the bottom bar already has the five tabs a phone fits
         path: 'ajustes',
         canActivate: [guardianGuard],
