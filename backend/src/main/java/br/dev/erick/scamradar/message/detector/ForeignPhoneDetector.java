@@ -10,11 +10,15 @@ import br.dev.erick.scamradar.analysis.spi.Token;
 import br.dev.erick.scamradar.analysis.spi.TokenKind;
 import org.springframework.stereotype.Component;
 
-/** A phone number from outside Brazil (+1, +44...) in a message about Brazilian matters. */
+/**
+ * A phone number from outside Brazil (+1, +44...). Alone it stays just below "Suspeito" (p = 0.21), since family
+ * abroad sends such numbers too (the hotel, a new chip); next to an offer, a bank or a request it adds up.
+ */
 @Component
 public class ForeignPhoneDetector implements SignalDetector {
 
     static final String CODE = "PHONE_FOREIGN";
+    static final double CONFIDENCE = 0.6;
     private static final String BRAZIL = "+55";
 
     @Override
@@ -45,7 +49,7 @@ public class ForeignPhoneDetector implements SignalDetector {
         return new Signal(
                 CODE,
                 Severity.MEDIUM,
-                0.7,
+                CONFIDENCE,
                 "Número de fora do Brasil",
                 "O número começa com um código de outro país. Bancos, lojas e órgãos brasileiros não falam com você"
                         + " por números estrangeiros.",
