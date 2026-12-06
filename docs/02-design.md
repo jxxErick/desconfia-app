@@ -190,7 +190,7 @@ Outros pontos de extensão: `ContentExtractor` (um por tipo de entrada), `Explan
 
 ### 4.2 Execução (`DetectorRunner`)
 
-- Recebe `List<SignalDetector>` do Spring (todos os `@Component` que implementam a interface) e filtra pelos ligados em `detector_setting`.
+- Recebe `List<SignalDetector>` do Spring (todos os `@Component` que implementam a interface) e filtra pelos ligados em `detector_setting`, lido uma vez por análise (sem linha, o detector está ligado e com peso 1). A IA (`AI_CONTEXT`) fica fora dessa tabela: o liga/desliga dela é o de `/api/admin/ai`.
 - Roda os que dão `supports(evidence)` em paralelo num executor de **threads virtuais**, cada um com timeout (2 s; 4 s se `requiresNetwork()`).
 - Exceção ou timeout → `DetectorRun(status = ERROR | TIMEOUT)` e o detector aparece como "não verificado"; o resto segue.
 - Cada resultado vai para o SSE assim que chega.
@@ -235,7 +235,8 @@ base: INFO 0 · BAIXO 0,15 · MÉDIO 0,35 · ALTO 0,60 · CRÍTICO 0,90
 
 | Regra | Por quê |
 |---|---|
-| CRÍTICO com confiança ≥ 0,8 → score no mínimo 85 | Pedir o código do WhatsApp é golpe, ponto |
+| CRÍTICO com confiança × peso ≥ 0,8 → score no mínimo 85 | Pedir o código do WhatsApp é golpe, ponto. Com o peso baixado pelo guardião, o detector não força mais o piso; com peso maior, um CRÍTICO menos confiante pode chegar a ele |
+| Peso de cada detector de 0,25 a 2 (padrão 1), escolhido pelo guardião em "Ajustes" | Um detector que erra com a família pesa menos sem sumir; o peso vale para todos os sinais dele, inclusive as regras de combinação que ele disparou (fica o maior) |
 | Sinais da IA são combinados antes e limitados a p = 0,5 | A IA sozinha leva no máximo a "Suspeito"; resiste a prompt injection |
 | 0–24 "Nenhum sinal de golpe encontrado" · 25–59 "Suspeito" · 60–100 "Golpe provável" | Faixas em `VerdictBands`, não espalhadas pelo código |
 | "Não deu para analisar" quando não há conteúdo ou metade dos detectores aplicáveis falhou | Melhor admitir do que fingir |
@@ -385,7 +386,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | *(catálogo)* `scam-types.yml` | code, title, howItWorks, signs, whatToDo. Fica em YAML, não em tabela: muda junto com os detectores, e o resultado, a IA e a biblioteca leem o mesmo texto |
 | `quiz_card` | id, seed_key, text, is_scam, scam_type, explanation, origin (`SEED`/`CASE`), status (`DRAFT`/`APPROVED`), created_at, approved_at, analysis_id, approved_by. As cartas do catálogo (`SEED`) vêm de `education/quiz-cards.yml`, sincronizadas na subida pela `seed_key` (mudar o texto mantém as respostas; tirar do YAML tira do quiz), e um teste confere que o app dá a mesma resposta em cada uma. Os casos reais (`CASE`) nascem rascunho com o `analysis_id` de origem (único; apagar a análise apaga o rascunho) e, aprovados, perdem esse vínculo e guardam quem aprovou (`approved_by`) |
 | `quiz_answer` | id, user_id, card_id, said_scam, correct, answered_at. A próxima carta e a sequência de acertos saem daqui, por membro |
-| `detector_setting` | detector_id, enabled, weight |
+| `detector_setting` | detector_id, enabled, weight (0,25 a 2), updated_at. Só os detectores que o guardião mexeu têm linha; os outros estão ligados e com peso 1. Título e grupo de cada detector vêm de `analysis/detectors.yml`, e um teste confere que todo detector (menos a IA) está lá |
 | `setting` | key, value |
 | `event_publication` | registro de eventos do Spring Modulith (schema conforme a versão, criado pelo Flyway) |
 
@@ -407,7 +408,8 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/quiz/next` · `POST /api/quiz/cards/{cardId}/answers` · `GET /api/quiz/progress` | "Golpe ou não?": a próxima carta sem a resposta (204 se não houver carta; `realCase` diz se veio da família), a resposta (certo ou não, o golpe e o porquê) e a sequência de acertos de cada membro. Cartas nunca vistas vêm primeiro, em ordem aleatória; depois as que o membro errou; depois a respondida há mais tempo |
 | `GET /api/admin/quiz-cases` · `GET /api/admin/quiz-cases/draft-count` · `PUT /api/admin/quiz-cases/{id}` · `POST /api/admin/quiz-cases/{id}/approve` · `DELETE /api/admin/quiz-cases/{id}` | Casos reais (guardião, RF39): rascunhos primeiro, cada um com o que ainda parece pessoal (`leftovers`); editar texto, resposta e porquê; aprovar (422 enquanto sobrar telefone, CPF/CNPJ, e-mail, código ou chave Pix) e apagar. Carta do catálogo dá 404 aqui |
 | `GET /api/dashboard?months=` | Painel do guardião (RF41), de 1 a 12 meses (padrão 6): os meses, do mais antigo ao atual, com as análises por veredito e os golpes evitados (pedidos respondidos "É golpe", no mês da resposta); os tipos de golpe das mensagens com alerta (suspeito ou golpe provável) e as 5 marcas mais citadas nelas (`MSG_BRAND_MENTION` e `LINK_LOOKALIKE`, uma vez por análise). Só contagens, nunca uma mensagem; o protegido recebe 403 |
-| `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
+| `GET /api/admin/detectors` · `PUT /api/admin/detectors/{id}` | Detectores (guardião, RF43): na ordem do `detectors.yml`, cada um com título, grupo (`MESSAGE`, `LINK` ou `PAYMENT`), ligado, peso e em quantas análises achou algo nos últimos 90 dias. O `PUT` recebe `{enabled, weight}`, com peso de 0,25 a 2 (fora disso, 400); a IA dá 404 aqui. Vale para as próximas análises |
+| `/api/admin/brands` · `/invites` · `/settings` | Configurações (guardião) |
 | `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |
 
 Erros sempre em Problem Details (RFC 9457) com `title` e `detail` em pt-BR.
@@ -426,7 +428,7 @@ frontend/src/app/
 │   ├── history/
 │   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page · dashboard.page · verdict-columns · ranked-bars
 │   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card · cases.page · case-editor
-│   └── settings/  brands · detectors · ai · retention
+│   └── settings/  settings.page (IA) · detectors-card · retention
 └── app.routes.ts
 ```
 
@@ -442,7 +444,8 @@ frontend/src/app/
 | Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
 | Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz; para o guardião, também os casos reais, com quantos esperam revisão |
 | Painel (`/painel`, no menu da conta) | guardião | Os golpes evitados no mês em destaque, com as mensagens conferidas e as com alerta. Para 3, 6 ou 12 meses: as análises por mês, empilhadas por veredito (golpe provável embaixo), com legenda de cor, ícone e nome, o mês inteiro ao passar o mouse, focar ou tocar, e "Ver em tabela"; os tipos de golpe e as marcas mais imitadas em barras, com a fatia de cada um nas mensagens com alerta. Só números, nenhuma mensagem |
-| Configurações | guardião | Membros e convites, marcas, detectores, IA, retenção |
+| Ajustes da família (`/ajustes`, no menu da conta) | guardião | IA ligada ou não e o uso do dia; "Detectores" em três grupos que abrem (na mensagem, nos links, no boleto e no Pix), cada grupo dizendo quantos estão desligados ou com outro peso, e cada detector com liga/desliga, peso (de 0,25× a 2×) e em quantas análises achou algo nos últimos 90 dias. Se salvar falhar, a linha volta como estava. Retenção |
+| Família | guardião | Membros e convites |
 
 **Componentes que fazem a diferença:**
 
