@@ -1,6 +1,10 @@
 package br.dev.erick.scamradar.analysis.service;
 
 import br.dev.erick.scamradar.analysis.AnalysisCase;
+import br.dev.erick.scamradar.analysis.AnalysisFigures;
+import br.dev.erick.scamradar.analysis.AnalysisFigures.BrandCount;
+import br.dev.erick.scamradar.analysis.AnalysisFigures.MonthVerdict;
+import br.dev.erick.scamradar.analysis.AnalysisFigures.TypeCount;
 import br.dev.erick.scamradar.analysis.AnalysisOverview;
 import br.dev.erick.scamradar.analysis.AnalysisQueries;
 import br.dev.erick.scamradar.analysis.dto.AnalysisResponse;
@@ -12,9 +16,13 @@ import br.dev.erick.scamradar.analysis.model.AnalysisStatus;
 import br.dev.erick.scamradar.analysis.model.FileType;
 import br.dev.erick.scamradar.analysis.model.StoredFile;
 import br.dev.erick.scamradar.analysis.repository.AnalysisRepository;
+import br.dev.erick.scamradar.analysis.spi.ScamType;
+import br.dev.erick.scamradar.analysis.spi.Verdict;
 import br.dev.erick.scamradar.shared.exception.NotFoundException;
 import br.dev.erick.scamradar.shared.security.CurrentUser;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,12 +45,44 @@ public class AnalysisReader implements AnalysisQueries {
     private static final int EXCERPT_LENGTH = 140;
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
+    /** The signals whose subject is a brand: the message speaks for it, or a link imitates it. */
+    private static final List<String> BRAND_CODES = List.of("MSG_BRAND_MENTION", "LINK_LOOKALIKE");
+
     private final AnalysisRepository repository;
     private final JsonMapper json;
+    private final Clock clock;
 
-    public AnalysisReader(AnalysisRepository repository, JsonMapper json) {
+    public AnalysisReader(AnalysisRepository repository, JsonMapper json, Clock clock) {
         this.repository = repository;
         this.json = json;
+        this.clock = clock;
+    }
+
+    @Override
+    public AnalysisFigures figuresSince(Instant from, int topBrands) {
+        List<MonthVerdict> verdicts = repository
+                .verdictsByMonth(from, clock.getZone().getId())
+                .stream()
+                .flatMap(row -> known(Verdict.class, row.getVerdict()).stream()
+                        .map(verdict -> new MonthVerdict(YearMonth.parse(row.getMonth()), verdict, row.getTotal())))
+                .toList();
+        List<TypeCount> scamTypes = repository.flaggedByScamType(from).stream()
+                .flatMap(row ->
+                        known(ScamType.class, row.getType()).stream().map(type -> new TypeCount(type, row.getTotal())))
+                .toList();
+        List<BrandCount> brands = repository.flaggedSubjects(from, BRAND_CODES, topBrands).stream()
+                .map(row -> new BrandCount(row.getSubject(), row.getTotal()))
+                .toList();
+        return new AnalysisFigures(verdicts, scamTypes, brands);
+    }
+
+    /** A value stored before a rename is left out of the figures, not a failure. */
+    private static <E extends Enum<E>> Optional<E> known(Class<E> type, String name) {
+        try {
+            return Optional.of(Enum.valueOf(type, name));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     @Override
