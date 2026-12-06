@@ -275,6 +275,13 @@ class PaymentDetectorsTest {
             assertThat(detect(detector, "Sua conta de R$ 150,00: " + ITAU_LINE).signals())
                     .isEmpty();
         }
+
+        @Test
+        void staysQuietWhenTheMessageQuotesNoAmount() {
+            assertThat(detect(detector, "Pague pela linha digitável " + ITAU_LINE)
+                            .signals())
+                    .isEmpty();
+        }
     }
 
     @Nested
@@ -458,6 +465,13 @@ class PaymentDetectorsTest {
 
             assertThat(detect(detector, "Pedido de R$ 50,00: " + code).signals())
                     .isEmpty();
+        }
+
+        @Test
+        void staysQuietWhenTheMessageQuotesNoAmount() {
+            String code = aPixCode().amount("189.90").build();
+
+            assertThat(detect(detector, "Pix copia e cola: " + code).signals()).isEmpty();
         }
     }
 

@@ -32,6 +32,10 @@ public class PixAmountMismatchDetector implements SignalDetector {
     @Override
     public Detection detect(Evidence evidence) {
         List<BigDecimal> quoted = PaymentEvidence.amounts(evidence);
+        if (quoted.isEmpty()) {
+            // nothing to compare with; supports() already keeps the pipeline from asking
+            return Detection.nothing();
+        }
         return Detection.of(PaymentEvidence.pixCodes(evidence).stream()
                 .map(found -> found.code().amountValue())
                 .filter(amount -> amount != null && !PaymentEvidence.anyEquals(quoted, amount))

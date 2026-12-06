@@ -43,6 +43,10 @@ public class BoletoAmountMismatchDetector implements SignalDetector {
     @Override
     public Detection detect(Evidence evidence) {
         List<BigDecimal> quoted = PaymentEvidence.amounts(evidence);
+        if (quoted.isEmpty()) {
+            // nothing to compare with; supports() already keeps the pipeline from asking
+            return Detection.nothing();
+        }
         return Detection.of(PaymentEvidence.boletos(evidence).stream()
                 .map(found -> boletos.inspect(found.boleto()))
                 .filter(xray -> xray.amount() != null && !PaymentEvidence.anyEquals(quoted, xray.amount()))
