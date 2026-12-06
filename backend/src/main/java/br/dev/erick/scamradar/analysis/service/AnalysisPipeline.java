@@ -2,6 +2,7 @@ package br.dev.erick.scamradar.analysis.service;
 
 import br.dev.erick.scamradar.analysis.model.DetectorReport;
 import br.dev.erick.scamradar.analysis.model.DetectorResult;
+import br.dev.erick.scamradar.analysis.model.DetectorSettings;
 import br.dev.erick.scamradar.analysis.model.RiskAssessment;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.Explanation;
@@ -29,6 +30,7 @@ public class AnalysisPipeline {
     private static final Logger log = LoggerFactory.getLogger(AnalysisPipeline.class);
 
     private final EvidenceBuilder evidenceBuilder;
+    private final DetectorSettingsService detectorSettings;
     private final DetectorRunner runner;
     private final CombinationRuleEngine rules;
     private final RiskScoringPolicy scoring;
@@ -39,6 +41,7 @@ public class AnalysisPipeline {
 
     public AnalysisPipeline(
             EvidenceBuilder evidenceBuilder,
+            DetectorSettingsService detectorSettings,
             DetectorRunner runner,
             CombinationRuleEngine rules,
             RiskScoringPolicy scoring,
@@ -47,6 +50,7 @@ public class AnalysisPipeline {
             AnalysisEvents events,
             AnalysisWorkers workers) {
         this.evidenceBuilder = evidenceBuilder;
+        this.detectorSettings = detectorSettings;
         this.runner = runner;
         this.rules = rules;
         this.scoring = scoring;
@@ -68,12 +72,14 @@ public class AnalysisPipeline {
                 recorder.recordResult(id, result);
                 events.publish(id, AnalysisEvents.SIGNAL);
             };
-            DetectorReport report = runner.run(evidence, live);
+            DetectorSettings settings = detectorSettings.current();
+            DetectorReport report = runner.run(evidence, settings, live);
+            Map<String, Double> weights = settings.signalWeights(report);
             List<Signal> signals = new ArrayList<>(report.signals());
             List<Signal> combined = rules.combine(signals);
             recorder.recordRuleSignals(id, combined);
             signals.addAll(combined);
-            RiskAssessment assessment = showVerdict(id, evidence, signals, report);
+            RiskAssessment assessment = showVerdict(id, evidence, signals, weights, report);
 
             List<SignalDetector> ai = runner.aiDetectorsFor(evidence);
             if (!ai.isEmpty()) {
@@ -81,7 +87,7 @@ public class AnalysisPipeline {
                 events.publish(id, AnalysisEvents.SIGNAL);
                 signals.addAll(runner.runAi(ai, evidence, live).signals());
                 // the AI only adds signals, so this verdict is never lower than the first one
-                assessment = showVerdict(id, evidence, signals, report);
+                assessment = showVerdict(id, evidence, signals, weights, report);
             }
             Explanation explanation = explanations.best(request(evidence, signals, assessment));
             recorder.complete(id, assessment, explanation);
@@ -98,9 +104,10 @@ public class AnalysisPipeline {
      * Scores the signals so far and shows the verdict with the text template right away. Only the quick detectors
      * count as "not checked": an AI that fails or is slow never makes the verdict inconclusive.
      */
-    private RiskAssessment showVerdict(UUID id, Evidence evidence, List<Signal> signals, DetectorReport quick) {
+    private RiskAssessment showVerdict(
+            UUID id, Evidence evidence, List<Signal> signals, Map<String, Double> weights, DetectorReport quick) {
         RiskAssessment assessment =
-                scoring.assess(signals, Map.of(), !evidence.isEmpty(), quick.applicable(), quick.failed());
+                scoring.assess(signals, weights, !evidence.isEmpty(), quick.applicable(), quick.failed());
         recorder.recordVerdict(id, assessment, explanations.fallback(request(evidence, signals, assessment)));
         events.publish(id, AnalysisEvents.VERDICT);
         return assessment;

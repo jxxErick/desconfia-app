@@ -17,6 +17,7 @@ import br.dev.erick.scamradar.ai.model.ContextReading;
 import br.dev.erick.scamradar.ai.model.WrittenExplanation;
 import br.dev.erick.scamradar.ai.service.AiExplanationWriter;
 import br.dev.erick.scamradar.analysis.config.AnalysisProperties;
+import br.dev.erick.scamradar.analysis.model.DetectorSettings;
 import br.dev.erick.scamradar.analysis.model.RiskAssessment;
 import br.dev.erick.scamradar.analysis.model.VerdictBands;
 import br.dev.erick.scamradar.analysis.spi.Detection;
@@ -33,6 +34,8 @@ import br.dev.erick.scamradar.message.detector.AiInstructionsDetector;
 import br.dev.erick.scamradar.message.model.MessagePatterns;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
@@ -61,9 +64,32 @@ class AnalysisPipelineTest {
     // MEDIUM x 0.8 = 0.28 -> score 28, "Suspeito"
     private final SignalDetector urgency = detector(false, true, evidence -> Detection.of(signal("MSG_URGENCY")));
 
+    private DetectorSettings settings = DetectorSettings.DEFAULTS;
+
     @AfterEach
     void stopWorkers() {
         workers.close();
+    }
+
+    @Test
+    void aDetectorTheGuardianSwitchedOffDoesNotRun() {
+        settings = new DetectorSettings(Set.of("QUICK"), Map.of());
+
+        pipeline(urgency).run(id, Submission.text(TEXT));
+
+        verify(recorder, never()).recordResult(eq(id), any());
+        // switched off is not "could not look": nothing found, not inconclusive
+        verify(recorder).complete(eq(id), argThat(scored(0, Verdict.NO_SIGNS)), any());
+    }
+
+    @Test
+    void aLighterDetectorWeighsLess() {
+        // MEDIUM x 0.8 x 0.5 = 0.14 -> score 14, no longer "Suspeito"
+        settings = new DetectorSettings(Set.of(), Map.of("QUICK", 0.5));
+
+        pipeline(urgency).run(id, Submission.text(TEXT));
+
+        verify(recorder).complete(eq(id), argThat(scored(14, Verdict.NO_SIGNS)), any());
     }
 
     @Test
@@ -147,8 +173,11 @@ class AnalysisPipelineTest {
     private AnalysisPipeline pipeline(String text, ExplanationService explanations, SignalDetector... detectors) {
         EvidenceBuilder builder = mock(EvidenceBuilder.class);
         when(builder.build(any())).thenReturn(Evidence.of(text));
+        DetectorSettingsService detectorSettings = mock(DetectorSettingsService.class);
+        when(detectorSettings.current()).thenAnswer(invocation -> settings);
         return new AnalysisPipeline(
                 builder,
+                detectorSettings,
                 new DetectorRunner(List.of(detectors), PROPERTIES, workers),
                 new CombinationRuleEngine(List.of()),
                 new NoisyOrScoringPolicy(),

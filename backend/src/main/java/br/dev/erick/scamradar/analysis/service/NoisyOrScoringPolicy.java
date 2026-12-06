@@ -59,16 +59,20 @@ public class NoisyOrScoringPolicy implements RiskScoringPolicy {
         notScam *= 1 - Math.min(AI_CAP, 1 - aiNotScam);
         // the epsilon keeps 0.35 x 0.9 = 0.31499... from rounding down because of floating point
         int score = (int) Math.round(100 * (1 - notScam) + ROUNDING_EPSILON);
+        // the weight counts here too: a detector the guardian lightened (RF43) no longer forces the floor
         boolean strongCritical = signals.stream()
                 .anyMatch(signal -> signal.severity() == Severity.CRITICAL
-                        && signal.confidence() >= CRITICAL_FLOOR_CONFIDENCE
+                        && signal.confidence() * weight(signal, weights) >= CRITICAL_FLOOR_CONFIDENCE - ROUNDING_EPSILON
                         && !signal.code().startsWith(AI_PREFIX));
         return Math.min(100, strongCritical ? Math.max(score, CRITICAL_FLOOR) : score);
     }
 
     static double probability(Signal signal, Map<String, Double> weights) {
-        double weight = weights.getOrDefault(signal.code(), 1.0);
-        return Math.min(MAX_P, base(signal.severity()) * signal.confidence() * Math.max(0, weight));
+        return Math.min(MAX_P, base(signal.severity()) * signal.confidence() * weight(signal, weights));
+    }
+
+    private static double weight(Signal signal, Map<String, Double> weights) {
+        return Math.max(0, weights.getOrDefault(signal.code(), 1.0));
     }
 
     private static double base(Severity severity) {

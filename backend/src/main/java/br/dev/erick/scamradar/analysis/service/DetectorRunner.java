@@ -4,6 +4,7 @@ import br.dev.erick.scamradar.analysis.config.AnalysisProperties;
 import br.dev.erick.scamradar.analysis.model.DetectorReport;
 import br.dev.erick.scamradar.analysis.model.DetectorResult;
 import br.dev.erick.scamradar.analysis.model.DetectorRunStatus;
+import br.dev.erick.scamradar.analysis.model.DetectorSettings;
 import br.dev.erick.scamradar.analysis.spi.Detection;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
@@ -40,9 +41,15 @@ public class DetectorRunner {
 
     /** The quick detectors: the first verdict waits for these only (RNF02). */
     public DetectorReport run(Evidence evidence, Consumer<DetectorResult> onResult) {
+        return run(evidence, DetectorSettings.DEFAULTS, onResult);
+    }
+
+    /** The quick detectors the guardian left on (RF43); one switched off is not "not checked", it is not there. */
+    public DetectorReport run(Evidence evidence, DetectorSettings settings, Consumer<DetectorResult> onResult) {
         return run(
                 detectors.stream()
                         .filter(detector -> !detector.usesAi())
+                        .filter(detector -> settings.enabled(detector.id()))
                         .filter(detector -> supports(detector, evidence))
                         .toList(),
                 evidence,
@@ -65,6 +72,14 @@ public class DetectorRunner {
 
     public List<String> detectorIds() {
         return detectors.stream().map(SignalDetector::id).toList();
+    }
+
+    /** The ones the guardian switches and weighs: all but those that ask the AI, which the AI switch rules. */
+    public List<String> configurableIds() {
+        return detectors.stream()
+                .filter(detector -> !detector.usesAi())
+                .map(SignalDetector::id)
+                .toList();
     }
 
     private DetectorReport run(List<SignalDetector> applicable, Evidence evidence, Consumer<DetectorResult> onResult) {

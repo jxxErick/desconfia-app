@@ -118,6 +118,29 @@ class ScoringAndRulesTest {
         }
 
         @Test
+        void aLightenedDetectorNoLongerForcesTheCriticalFloor() {
+            var signals = List.of(signal("BOLETO_CHECK_DIGIT", Severity.CRITICAL, 0.85, ScamType.GENERIC));
+
+            // at weight 1: 0.9 x 0.85 = 77, lifted to the floor
+            assertThat(score(signals)).isEqualTo(NoisyOrScoringPolicy.CRITICAL_FLOOR);
+            // at 0.5: 0.9 x 0.85 x 0.5 = 38, and 0.85 x 0.5 is below the 0.8 the floor asks for
+            assertThat(policy.assess(signals, Map.of("BOLETO_CHECK_DIGIT", 0.5), true, 10, 0)
+                            .score())
+                    .isEqualTo(38);
+        }
+
+        @Test
+        void moreWeightCanReachTheCriticalFloor() {
+            var signals = List.of(signal("PIX_CRC_INVALID", Severity.CRITICAL, 0.7, ScamType.GENERIC));
+
+            assertThat(score(signals)).isEqualTo(63);
+            // 0.7 x 1.25 = 0.875: strong enough now
+            assertThat(policy.assess(signals, Map.of("PIX_CRC_INVALID", 1.25), true, 10, 0)
+                            .score())
+                    .isEqualTo(NoisyOrScoringPolicy.CRITICAL_FLOOR);
+        }
+
+        @Test
         void admitsWhenItCouldNotLook() {
             assertThat(policy.assess(List.of(), Map.of(), false, 0, 0).verdict())
                     .isEqualTo(Verdict.INCONCLUSIVE);
@@ -138,6 +161,27 @@ class ScoringAndRulesTest {
             more.add(extra);
 
             assertThat(score(more)).isGreaterThanOrEqualTo(score(signals));
+        }
+
+        @Property(tries = 300)
+        void whateverTheWeightsANewSignalNeverLowersTheScore(
+                @ForAll("signalLists") List<Signal> signals,
+                @ForAll("signals") Signal extra,
+                @ForAll("weightMaps") Map<String, Double> weights) {
+            var more = new ArrayList<>(signals);
+            more.add(extra);
+
+            assertThat(policy.assess(more, weights, true, 10, 0).score())
+                    .isGreaterThanOrEqualTo(
+                            policy.assess(signals, weights, true, 10, 0).score());
+        }
+
+        @Provide
+        Arbitrary<Map<String, Double>> weightMaps() {
+            return Arbitraries.maps(
+                            Arbitraries.of("MSG_URGENCY", "MSG_NEW_NUMBER", "LINK_X", "RULE"),
+                            Arbitraries.doubles().between(0.25, 2))
+                    .ofMaxSize(4);
         }
 
         @Provide

@@ -39,6 +39,21 @@ public interface AnalysisRepository extends JpaRepository<Analysis, UUID> {
             LIMIT :top""", nativeQuery = true)
     List<SubjectRow> flaggedSubjects(Instant from, Collection<String> codes, int top);
 
+    /** In how many analyses since then each detector found something (the settings page, RF43). */
+    @Query(value = """
+                    SELECT s.detector_id AS detector, count(DISTINCT s.analysis_id) AS total
+                    FROM analysis_signal s JOIN analysis a ON a.id = s.analysis_id
+                    WHERE a.created_at >= :from
+                    GROUP BY s.detector_id
+                    """, nativeQuery = true)
+    List<FiredRow> firedSince(Instant from);
+
+    interface FiredRow {
+        String getDetector();
+
+        long getTotal();
+    }
+
     interface MonthVerdictRow {
         String getMonth();
 

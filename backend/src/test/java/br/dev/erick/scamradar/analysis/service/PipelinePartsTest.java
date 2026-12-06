@@ -304,6 +304,7 @@ class PipelinePartsTest {
             AnalysisEvents events = mock(AnalysisEvents.class);
             var pipeline = new AnalysisPipeline(
                     builder,
+                    mock(DetectorSettingsService.class),
                     mock(DetectorRunner.class),
                     new CombinationRuleEngine(List.of()),
                     new NoisyOrScoringPolicy(),

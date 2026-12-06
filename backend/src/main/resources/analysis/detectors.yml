@@ -1,0 +1,44 @@
+# The detectors as the guardian sees them in "Ajustes da família" (RF43), in this order: a name and a group
+# (MESSAGE, LINK or PAYMENT). A test checks that every detector has its line. The AI detector is not here: the
+# AI switch rules it.
+
+MSG_CODE_REQUEST: { group: MESSAGE, title: "Pede o código que chegou por SMS" }
+MSG_PASSWORD_REQUEST: { group: MESSAGE, title: "Pede senha ou dados do cartão" }
+MSG_DATA_REQUEST: { group: MESSAGE, title: "Pede para atualizar ou confirmar dados" }
+MSG_NEW_NUMBER: { group: MESSAGE, title: "Diz que trocou de número" }
+MSG_PAYMENT_REQUEST: { group: MESSAGE, title: "Pede Pix, transferência ou pagamento" }
+MSG_URGENCY: { group: MESSAGE, title: "Pressa ou ameaça" }
+MSG_EASY_MONEY: { group: MESSAGE, title: "Promete dinheiro fácil" }
+MSG_PRIZE: { group: MESSAGE, title: "Prêmio, sorteio ou dinheiro a receber" }
+MSG_FAKE_PROCEDURE: { group: MESSAGE, title: "Procedimento que banco nenhum faz" }
+MSG_DELIVERY_FEE: { group: MESSAGE, title: "Encomenda retida ou taxa de entrega" }
+MSG_PIX_ONLY_DEAL: { group: MESSAGE, title: "Promoção que só aceita Pix" }
+MSG_BILL_DISCOUNT: { group: MESSAGE, title: "Fatura ou dívida com desconto por mensagem" }
+MSG_GOVERNMENT_THREAT: { group: MESSAGE, title: "Ameaça em nome do governo" }
+MSG_LOAN_OFFER: { group: MESSAGE, title: "Empréstimo aprovado sem você pedir" }
+MSG_AI_INSTRUCTIONS: { group: MESSAGE, title: "Tenta dar ordens a robôs" }
+MSG_BRAND_MENTION: { group: MESSAGE, title: "Fala em nome de uma marca" }
+PHONE_FOREIGN: { group: MESSAGE, title: "Número de fora do Brasil" }
+
+LINK_LOOKALIKE: { group: LINK, title: "Endereço que imita o de uma marca" }
+LINK_NOT_OFFICIAL: { group: LINK, title: "Link que não é do site da marca citada" }
+LINK_FAKE_GOV: { group: LINK, title: "Imita site do governo" }
+LINK_PUNYCODE: { group: LINK, title: "Endereço com letras disfarçadas" }
+LINK_FLAGGED: { group: LINK, title: "Link já denunciado como golpe (Google Safe Browsing)" }
+LINK_YOUNG_DOMAIN: { group: LINK, title: "Site criado há pouco tempo" }
+LINK_FREE_HOSTING: { group: LINK, title: "Site em hospedagem gratuita" }
+LINK_RAW_IP: { group: LINK, title: "Link com números no lugar do nome" }
+LINK_RISKY_TLD: { group: LINK, title: "Terminação muito usada em golpes" }
+LINK_SHORTENER: { group: LINK, title: "Link encurtado" }
+LINK_NO_TLS: { group: LINK, title: "Site sem cadeado (http)" }
+
+BOLETO_CHECK_DIGIT: { group: PAYMENT, title: "Os números do boleto não batem" }
+BOLETO_BARCODE_MISMATCH: { group: PAYMENT, title: "O número do boleto não bate com as barras" }
+BOLETO_BANK_MISMATCH: { group: PAYMENT, title: "O boleto é de outro banco" }
+BOLETO_AMOUNT_MISMATCH: { group: PAYMENT, title: "Valor do boleto diferente do combinado" }
+BOLETO_OVERDUE: { group: PAYMENT, title: "Boleto vencido" }
+PIX_CRC_INVALID: { group: PAYMENT, title: "Código Pix alterado" }
+PIX_PERSONAL_KEY_FOR_BRAND: { group: PAYMENT, title: "Chave Pix de pessoa física em nome de empresa" }
+PIX_RECEIVER_MISMATCH: { group: PAYMENT, title: "Quem recebe o Pix não é quem a mensagem diz" }
+PIX_AMOUNT_MISMATCH: { group: PAYMENT, title: "Valor do Pix diferente do combinado" }
+PIX_UNKNOWN_PSP_URL: { group: PAYMENT, title: "QR dinâmico de um site desconhecido" }
