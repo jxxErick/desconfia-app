@@ -6,6 +6,7 @@ import br.dev.erick.scamradar.analysis.spi.Evidence;
 import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.analysis.spi.Token;
 import br.dev.erick.scamradar.analysis.spi.TokenKind;
+import br.dev.erick.scamradar.analysis.spi.Tokenizer;
 import br.dev.erick.scamradar.payment.model.Barcode;
 import br.dev.erick.scamradar.payment.model.BrCode;
 import br.dev.erick.scamradar.payment.model.ParsedBoleto;
@@ -24,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 /** Finds boletos, Pix codes, Pix keys and amounts in an evidence, for the payment detectors. */
 final class PaymentEvidence {
 
-    private static final Pattern PIX_CODE = Pattern.compile("000201.*?6304[0-9A-Fa-f]{4}");
     private static final Pattern NOT_DIGIT = Pattern.compile("\\D");
     private static final Pattern BARCODE = Pattern.compile("\\d{" + Barcode.LENGTH + "}");
     private static final int KEY_CONTEXT = 40;
@@ -94,7 +94,7 @@ final class PaymentEvidence {
     /** Pix codes pasted in the text or read from QR codes; one read by OCR counts only with a matching CRC. */
     static List<FoundPix> pixCodes(Evidence evidence) {
         var found = new ArrayList<FoundPix>();
-        Matcher matcher = PIX_CODE.matcher(evidence.text());
+        Matcher matcher = Tokenizer.PIX_CODE.matcher(evidence.text());
         while (matcher.find()) {
             Span span = new Span(matcher.start(), matcher.end());
             BrCodeParser.parse(matcher.group())

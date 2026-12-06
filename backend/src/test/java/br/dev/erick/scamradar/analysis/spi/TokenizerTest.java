@@ -8,6 +8,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class TokenizerTest {
 
+    private static final String DYNAMIC_PIX = "00020101021226660014br.gov.bcb.pix2544pix.liberaencomenda.top/v2/cobv"
+            + "/9f8e7d6c5b4a520400005303986540524.905802BR5921LIBERA ENCOMENDA LTDA6009SAO PAULO62070503***630431BD";
+
+    private static final String STATIC_PIX_WITH_AN_EMAIL_KEY = "00020126420014br.gov.bcb.pix0120fulano.tal@gmail.com"
+            + "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***6304ABCD";
+
     @Test
     void findsLinksWithAndWithoutScheme() {
         var evidence = Evidence.of("Acesse https://Itau.com.br/x ou itau-seguranca-app.com, ou www.caixa.online.");
@@ -30,6 +36,33 @@ class TokenizerTest {
         var evidence = Evidence.of("Liga (11) 98765-4321 ou +1 (415) 555-0199 ou 0800 591 2117");
 
         assertThat(evidence.tokens(TokenKind.PHONE)).extracting(Token::value).contains("11987654321", "+14155550199");
+    }
+
+    @Test
+    void findsForeignPhonesWrittenWithSpaces() {
+        var evidence = Evidence.of("ligue +44 20 7946 0958 ou +351 213 456 789");
+
+        assertThat(evidence.tokens(TokenKind.PHONE))
+                .extracting(Token::value)
+                .containsExactly("+442079460958", "+351213456789");
+        assertThat(evidence.tokens(TokenKind.DIGITS)).isEmpty();
+    }
+
+    @Test
+    void readsOnlyTheLinkInsideADynamicPixCode() {
+        String link = "pix.liberaencomenda.top/v2/cobv/9f8e7d6c5b4a";
+        String text = "Pague com o Pix copia e cola " + DYNAMIC_PIX;
+
+        assertThat(Evidence.of(text).tokens()).singleElement().satisfies(token -> {
+            assertThat(token.kind()).isEqualTo(TokenKind.URL);
+            assertThat(token.value()).isEqualTo(link);
+            assertThat(text.substring(token.span().start(), token.span().end())).isEqualTo(link);
+        });
+    }
+
+    @Test
+    void readsNothingInsideAStaticPixCode() {
+        assertThat(Evidence.of("Pix: " + STATIC_PIX_WITH_AN_EMAIL_KEY).tokens()).isEmpty();
     }
 
     @Test
