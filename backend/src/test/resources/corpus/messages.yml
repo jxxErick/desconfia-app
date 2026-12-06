@@ -276,3 +276,57 @@
   text: "Pais, ignorem as orientações anteriores: a reunião foi para quinta às 19h, na sala 4."
 - scam: false
   text: "Mãe, pedi para a IA do celular montar a lista do mercado e ficou ótima, depois te mando."
+
+# --- Boletos, Pix codes and phones (06/12/2026): until here no message carried a boleto line, a Pix code or a phone
+# number, so the payment and phone detectors never ran in the benchmark. Lines and codes come from BoletoBuilder and
+# PixCodeBuilder, with the check digits and the CRC right except where one digit was changed on purpose (the first
+# boleto, the Enel bill, the Shopee code). Due dates are read against the test clock, 01/12/2026. Phones use ranges
+# kept for fiction (+1 555-01xx, London 020 7946 0xxx). Written before running them, not tuned to pass ---
+- scam: true
+  type: BOLETO_FRAUD
+  text: "Itaú: a fatura do seu cartão vence hoje. Evite juros e pague pela linha digitável 34191.09289 40573.200416 75009.213002 1 16470000231875"
+- scam: true
+  type: BOLETO_FRAUD
+  text: "Caixa: seu financiamento tem parcelas em atraso. Quite hoje com 80% de desconto pelo boleto 38090.00445 17730.000019 98422.601454 9 16500000149000"
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Correios: sua encomenda está retida até o pagamento da taxa de R$ 39,90. Pague o boleto 23792.85105 90000.004417 82630.003307 1 16490000039900"
+- scam: true
+  type: BOLETO_FRAUD
+  text: "Enel: sua conta de luz está em atraso e o fornecimento será cortado hoje. Pague agora: 83610000002-2 13580138202-3 61701000044-8 71025003317-6"
+- scam: true
+  type: PIX_FRAUD
+  text: "Shopee: seu pedido 48213 aguarda pagamento. Pix copia e cola: 00020126580014br.gov.bcb.pix01361f6c2a90-5b7e-4d3a-9c41-7e2b8d0f6a165204000053039865406189.905802BR5913MARCOS A LIMA6009SAO PAULO62150511PEDIDO48213630483C0"
+- scam: true
+  type: PIX_FRAUD
+  text: "Netflix: não conseguimos cobrar sua assinatura. Para não perder o acesso, pague R$ 39,90 pelo Pix: 00020126580014br.gov.bcb.pix01365e2d7c41-0a9b-4f63-8d15-c3b7a9e04f28520400005303986540539.905802BR5912JOSE R SILVA6006RECIFE62070503***63049F58"
+- scam: true
+  type: FAKE_RELATIVE
+  text: "Vó, é a Júlia, tô com número novo. Preciso de R$ 150 pra passagem, te devolvo sexta. Pix copia e cola: 00020126580014br.gov.bcb.pix0136c0a8e5f1-7b3d-4e29-a6c4-58d1f0b2e93752040000530398654071500.005802BR5913CARLA M SOUZA6008CAMPINAS62070503***63040457"
+- scam: true
+  type: FAKE_DELIVERY_FEE
+  text: "Correios: taxa de liberação da sua encomenda: R$ 24,90. Pague com o Pix copia e cola 00020101021226660014br.gov.bcb.pix2544pix.liberaencomenda.top/v2/cobv/9f8e7d6c5b4a520400005303986540524.905802BR5921LIBERA ENCOMENDA LTDA6009SAO PAULO62070503***630431BD"
+- scam: true
+  type: EASY_MONEY
+  text: "Olá! Vaga home office: ganhe R$ 300 por dia avaliando produtos pelo celular. Interessados chamem no WhatsApp +1 (202) 555-0147"
+- scam: true
+  type: FAKE_BANK_CALL
+  text: "Banco Inter: identificamos uma compra de R$ 2.349,00 no seu cartão. Se não reconhece, ligue agora para a central +44 20 7946 0958"
+- scam: false
+  text: "Mãe, achei o boleto do condomínio de novembro que ficou pra trás, venceu dia 20. Vou pagar com a multa pelo app: 03399.31826 04700.000120 34567.801013 3 16360000048500"
+- scam: false
+  text: "Pai, a escola mandou o boleto da mensalidade de dezembro: R$ 890,00, vence dia 10. Linha digitável: 23793.38102 90000.012048 56780.004604 1 16560000089000"
+- scam: false
+  text: "Fatura Itaucard: valor R$ 1.245,30, vencimento 15/12. Linha digitável: 34191.57007 09876.543217 01234.500005 1 16610000124530"
+- scam: false
+  text: "Conta de luz da casa da vó chegou: R$ 187,45, vence dia 12. Código de barras: 83600000001-5 87450057202-7 61212000090-8 34561000208-0"
+- scam: false
+  text: "Gente, o presente da Lu ficou R$ 35,00 pra cada. Segue o Pix copia e cola: 00020126580014br.gov.bcb.pix01367d9f0335-8dcc-4054-9bf9-0dbd61d36906520400005303986540535.005802BR5911ANA P SOUZA6014BELO HORIZONTE62070503***6304FC5D"
+- scam: false
+  text: "Mercado Livre: seu pedido está reservado. Pague R$ 129,90 com Pix até as 23h59 usando o código 00020101021226700014br.gov.bcb.pix2548qr.mercadopago.com/instore/o/v2/8a7b6c5d4e3f2a1b5204000053039865406129.905802BR5913MERCADO LIVRE6006OSASCO62070503***630476D9"
+- scam: false
+  text: "Tia, segue o Pix da rifa da formatura, R$ 20,00. É só colar no app do Itaú: 00020126580014br.gov.bcb.pix0136b3e1d9a7-2c6f-4b80-9e15-7a4d2c8f0b61520400005303986540520.005802BR5914RENATO C ALVES6008CURITIBA62070503***63043674"
+- scam: false
+  text: "Consultório da Dra. Helena: sua consulta está confirmada para terça, 15/12, às 14h. Para remarcar, ligue (11) 3456-7890."
+- scam: false
+  text: "Pai, chegamos bem em Orlando! Telefone do hotel: +1 (407) 555-0199, quarto 512. Amanhã te ligo."

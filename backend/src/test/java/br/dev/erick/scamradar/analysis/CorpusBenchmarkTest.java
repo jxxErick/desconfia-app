@@ -12,6 +12,7 @@ import br.dev.erick.scamradar.analysis.service.DetectorRunner;
 import br.dev.erick.scamradar.analysis.service.DetectorSettingsService;
 import br.dev.erick.scamradar.analysis.service.RiskScoringPolicy;
 import br.dev.erick.scamradar.analysis.spi.Evidence;
+import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.Verdict;
 import br.dev.erick.scamradar.testing.Corpus;
@@ -19,9 +20,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -96,12 +99,14 @@ class CorpusBenchmarkTest {
         signals.addAll(combined);
         RiskAssessment assessment =
                 scoring.assess(signals, Map.of(), !evidence.isEmpty(), report.applicable(), report.failed());
-        Set<String> fired = Stream.concat(
-                        report.results().stream()
-                                .filter(result -> !result.detection().signals().isEmpty())
-                                .map(DetectorResult::detectorId),
-                        combined.stream().map(Signal::code))
-                .collect(Collectors.toSet());
+        Map<String, Severity> fired = new HashMap<>();
+        for (DetectorResult result : report.results()) {
+            result.detection()
+                    .signals()
+                    .forEach(signal ->
+                            fired.merge(result.detectorId(), signal.severity(), CorpusBenchmarkTest::stronger));
+        }
+        combined.forEach(signal -> fired.merge(signal.code(), signal.severity(), CorpusBenchmarkTest::stronger));
         return new Outcome(
                 message,
                 assessment,
@@ -109,6 +114,10 @@ class CorpusBenchmarkTest {
                 ids(report, result -> true),
                 fired,
                 ids(report, DetectorResult::notChecked));
+    }
+
+    private static Severity stronger(Severity one, Severity other) {
+        return one.compareTo(other) >= 0 ? one : other;
     }
 
     private static Set<String> ids(DetectorReport report, Predicate<DetectorResult> filter) {
@@ -178,7 +187,8 @@ class CorpusBenchmarkTest {
         report.append("## Por detector\n\n");
         report.append("Rodou: em quantas mensagens o detector se aplicou (as regras olham todas). Golpes e Legítimas:"
                 + " em quantas achou algo; nas legítimas é alarme falso dele, mesmo quando a nota final não chegou a"
-                + " alerta. Precisão: dos achados, quantos em golpe. Falhou: erro ou tempo esgotado.\n\n");
+                + " alerta. Precisão: dos achados, quantos em golpe; \"só informa\" quando o sinal não pesa na nota,"
+                + " como o de boleto vencido. Falhou: erro ou tempo esgotado.\n\n");
         report.append("| Detector | Grupo | Rodou | Golpes | Legítimas | Precisão | Falhou |\n");
         report.append("|---|---|---|---|---|---|---|\n");
         for (Check check : checks) {
@@ -187,10 +197,10 @@ class CorpusBenchmarkTest {
                     : count(outcomes, outcome -> outcome.ran().contains(check.id()));
             long inScams = count(
                     outcomes,
-                    outcome -> outcome.message().scam() && outcome.fired().contains(check.id()));
+                    outcome -> outcome.message().scam() && outcome.fired().containsKey(check.id()));
             long inLegitimate = count(
                     outcomes,
-                    outcome -> !outcome.message().scam() && outcome.fired().contains(check.id()));
+                    outcome -> !outcome.message().scam() && outcome.fired().containsKey(check.id()));
             long failed = count(outcomes, outcome -> outcome.failed().contains(check.id()));
             report.append(String.format(
                     PT_BR,
@@ -201,9 +211,7 @@ class CorpusBenchmarkTest {
                     ran,
                     inScams,
                     inLegitimate,
-                    inScams + inLegitimate == 0
-                            ? "—"
-                            : String.format(PT_BR, "%.0f%%", 100.0 * inScams / (inScams + inLegitimate)),
+                    precision(outcomes, check, inScams, inLegitimate),
                     failed));
         }
 
@@ -232,6 +240,18 @@ class CorpusBenchmarkTest {
         }
     }
 
+    /** Of what one detector or rule found, the share in scams; a signal that never weighs on the score only informs. */
+    private static String precision(List<Outcome> outcomes, Check check, long inScams, long inLegitimate) {
+        if (inScams + inLegitimate == 0) {
+            return "—";
+        }
+        boolean onlyInforms = outcomes.stream()
+                .map(outcome -> outcome.fired().get(check.id()))
+                .filter(Objects::nonNull)
+                .allMatch(severity -> severity == Severity.INFO);
+        return onlyInforms ? "só informa" : String.format(PT_BR, "%.0f%%", 100.0 * inScams / (inScams + inLegitimate));
+    }
+
     private static long count(List<Outcome> outcomes, Predicate<Outcome> filter) {
         return outcomes.stream().filter(filter).count();
     }
@@ -255,7 +275,7 @@ class CorpusBenchmarkTest {
 
     /**
      * @param ran the detectors that applied to the message
-     * @param fired the detectors and rules that found something
+     * @param fired the detectors and rules that found something, each with its strongest severity
      * @param failed the detectors that errored or timed out
      */
     private record Outcome(
@@ -263,7 +283,7 @@ class CorpusBenchmarkTest {
             RiskAssessment assessment,
             List<Signal> signals,
             Set<String> ran,
-            Set<String> fired,
+            Map<String, Severity> fired,
             Set<String> failed) {
 
         boolean flagged() {
