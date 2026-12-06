@@ -406,7 +406,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/library/scam-types` | Biblioteca de golpes |
 | `GET /api/quiz/next` · `POST /api/quiz/cards/{cardId}/answers` · `GET /api/quiz/progress` | "Golpe ou não?": a próxima carta sem a resposta (204 se não houver carta; `realCase` diz se veio da família), a resposta (certo ou não, o golpe e o porquê) e a sequência de acertos de cada membro. Cartas nunca vistas vêm primeiro, em ordem aleatória; depois as que o membro errou; depois a respondida há mais tempo |
 | `GET /api/admin/quiz-cases` · `GET /api/admin/quiz-cases/draft-count` · `PUT /api/admin/quiz-cases/{id}` · `POST /api/admin/quiz-cases/{id}/approve` · `DELETE /api/admin/quiz-cases/{id}` | Casos reais (guardião, RF39): rascunhos primeiro, cada um com o que ainda parece pessoal (`leftovers`); editar texto, resposta e porquê; aprovar (422 enquanto sobrar telefone, CPF/CNPJ, e-mail, código ou chave Pix) e apagar. Carta do catálogo dá 404 aqui |
-| `GET /api/dashboard?months=` | Painel |
+| `GET /api/dashboard?months=` | Painel do guardião (RF41), de 1 a 12 meses (padrão 6): os meses, do mais antigo ao atual, com as análises por veredito e os golpes evitados (pedidos respondidos "É golpe", no mês da resposta); os tipos de golpe das mensagens com alerta (suspeito ou golpe provável) e as 5 marcas mais citadas nelas (`MSG_BRAND_MENTION` e `LINK_LOOKALIKE`, uma vez por análise). Só contagens, nunca uma mensagem; o protegido recebe 403 |
 | `/api/admin/brands` · `/detectors` · `/invites` · `/settings` | Configurações (guardião) |
 | `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |
 
@@ -424,9 +424,8 @@ frontend/src/app/
 │   ├── analyze/   analyze.page · result.page · analysis.store · analysis.api
 │   │   └── findings/   boleto-xray · pix-xray · link-xray
 │   ├── history/
-│   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page
+│   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page · dashboard.page · verdict-columns · ranked-bars
 │   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card · cases.page · case-editor
-│   ├── dashboard/
 │   └── settings/  brands · detectors · ai · retention
 └── app.routes.ts
 ```
@@ -442,7 +441,7 @@ frontend/src/app/
 | Casos reais (`/aprender/casos`) | guardião | As mensagens suspeitas da família já mascaradas, para revisar: texto, resposta certa e porquê editáveis; aviso do que ainda é pessoal e pedido para conferir nomes; "Pôr no quiz" (salva antes o que mudou), "Salvar" e "Descartar" (ou "Tirar do quiz") |
 | Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
 | Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz; para o guardião, também os casos reais, com quantos esperam revisão |
-| Painel | guardião | Por mês, veredito, tipo de golpe, marcas imitadas, golpes evitados |
+| Painel (`/painel`, no menu da conta) | guardião | Os golpes evitados no mês em destaque, com as mensagens conferidas e as com alerta. Para 3, 6 ou 12 meses: as análises por mês, empilhadas por veredito (golpe provável embaixo), com legenda de cor, ícone e nome, o mês inteiro ao passar o mouse, focar ou tocar, e "Ver em tabela"; os tipos de golpe e as marcas mais imitadas em barras, com a fatia de cada um nas mensagens com alerta. Só números, nenhuma mensagem |
 | Configurações | guardião | Membros e convites, marcas, detectores, IA, retenção |
 
 **Componentes que fazem a diferença:**
@@ -454,6 +453,7 @@ frontend/src/app/
 - `PixXrayComponent`: um "recibo" com "Você pagaria **R$ X** para **NOME** em **CIDADE**", tipo de chave e selo do CRC.
 - `SwipeCardComponent` (no `learn`, só o quiz usa): carta de arrastar com pointer events (dedo, caneta ou mouse; mexer na vertical continua rolando a página), carimbo do lado que vai ganhar e setas do teclado; a página põe os botões, que são o caminho principal.
 - `SpeakButtonComponent`: `speechSynthesis` com voz pt-BR.
+- `VerdictColumns` e `RankedBars` (no `family`, só o painel usa): gráficos em HTML e CSS, sem biblioteca. Colunas de no máximo 24 px, retas na base e arredondadas no topo, 2 px de fundo entre as partes; o total só no mês atual; eixo com números redondos. As cores do veredito são de status (vermelho, âmbar, cinza de "não deu para analisar", verde) e as vizinhas na coluna foram conferidas para daltonismo, nos dois temas. O detalhe do mês fica ao lado da coluna, do lado com mais espaço; num gráfico estreito (celular), no alto, em duas colunas.
 
 **Enviar arquivos:** na tela "Analisar", "Tirar foto" abre a câmera do celular (`<input capture>`, só em tela de toque) e "Escolher print ou PDF" abre a galeria ou os arquivos; no computador, colar um print (Ctrl+V) também vale. Cada arquivo mostra prévia, tamanho e botão de tirar. A tela confere antes os mesmos limites da API (3 arquivos, 10 MB, JPG/PNG/WebP/PDF), fica com os bons e diz o que há de errado com os outros. Com arquivo a análise vai em multipart; só texto continua em JSON. O resultado lista os arquivos (cada um abre o original) e avisa que o texto lido dos prints pode ter uma letra ou um número trocado.
 

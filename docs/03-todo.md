@@ -105,7 +105,7 @@
 ## Marco 8 — Painel e afinação
 *Pronto quando:* o painel mostra os golpes evitados no mês e o benchmark do corpus roda no CI com metas.
 
-- [ ] **T8.1** Painel do guardião **(RF41)**
+- [x] **T8.1** Painel do guardião **(RF41)**. "Painel da família" no menu da conta (`/painel`, só guardião): golpes evitados no mês em destaque (pedidos respondidos "É golpe"), mensagens conferidas e com alerta; para 3, 6 ou 12 meses, as análises por mês empilhadas por veredito (com tabela), os tipos de golpe e as marcas mais imitadas nas mensagens com alerta. Só números, nenhuma mensagem
 - [ ] **T8.2** Detectores: ligar/desligar e peso **(RF43)**
 - [ ] **T8.3** Retenção: job que limpa o conteúdo bruto **(RF44)**. Também apaga os rascunhos de carta (`quiz_card` `CASE`/`DRAFT`) das análises que limpar, porque eles guardam o texto (mascarado); as cartas já aprovadas ficam
 - [ ] **T8.4** Métricas por detector (Actuator/Micrometer) **(RNF08)**
