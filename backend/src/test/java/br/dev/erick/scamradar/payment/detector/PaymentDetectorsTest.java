@@ -378,6 +378,27 @@ class PaymentDetectorsTest {
             assertThat(detect(detector, "Shopee: pague seu pedido " + code).signals())
                     .isEmpty();
         }
+
+        @Test
+        void ignoresABankNamedOnlyAsTheAppToPayWith() {
+            String code = aPixCode().receiver("RENATO C ALVES", "CURITIBA").build();
+
+            assertThat(detect(detector, "Tia, segue o Pix da rifa. É só colar no app do Itaú: " + code)
+                            .signals())
+                    .isEmpty();
+        }
+
+        @Test
+        void stillFlagsABankThatSpeaksAndAsksForAPixToSomeoneElse() {
+            String code = aPixCode().receiver("RENATO C ALVES", "CURITIBA").build();
+
+            var signal = detect(detector, "Itaú: regularize sua fatura pelo Pix ou pague no app do Itaú: " + code)
+                    .signals()
+                    .getFirst();
+
+            assertThat(signal.title()).isEqualTo("Quem recebe não é Itaú");
+            assertThat(signal.confidence()).isEqualTo(0.7);
+        }
     }
 
     @Nested
