@@ -22,6 +22,7 @@ import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.Span;
 import br.dev.erick.scamradar.analysis.spi.Submission;
 import br.dev.erick.scamradar.analysis.spi.Verdict;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -312,7 +313,8 @@ class PipelinePartsTest {
                     new ExplanationService(List.of()),
                     recorder,
                     events,
-                    new AnalysisWorkers());
+                    new AnalysisWorkers(),
+                    new AnalysisMetrics(new SimpleMeterRegistry()));
 
             pipeline.run(id, Submission.text("x"));
 

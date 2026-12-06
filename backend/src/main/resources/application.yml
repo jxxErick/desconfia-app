@@ -60,11 +60,16 @@ management:
     web:
       base-path: /api/actuator
       exposure:
-        include: health
+        # health for anyone (container checks); metrics for guardians only (SecurityConfig), RNF08
+        include: health, metrics
   endpoint:
     health:
       probes:
         enabled: true
+  health:
+    mail:
+      # without e-mail turned on, a missing SMTP server must not take the whole app down
+      enabled: ${MAIL_ENABLED:false}
 
 logging:
   level:

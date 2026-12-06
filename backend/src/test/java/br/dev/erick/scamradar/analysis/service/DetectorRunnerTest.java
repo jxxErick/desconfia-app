@@ -11,10 +11,13 @@ import br.dev.erick.scamradar.analysis.spi.ScamType;
 import br.dev.erick.scamradar.analysis.spi.Severity;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,8 @@ class DetectorRunnerTest {
             Duration.ofMillis(600));
 
     private final AnalysisWorkers workers = new AnalysisWorkers();
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    private final AnalysisMetrics metrics = new AnalysisMetrics(registry);
 
     @AfterEach
     void stopWorkers() {
@@ -48,7 +53,8 @@ class DetectorRunnerTest {
                         }),
                         new FakeDetector("NOT_FOR_THIS", false, false, evidence -> Detection.nothing())),
                 FAST,
-                workers);
+                workers,
+                metrics);
         Map<String, DetectorRunStatus> delivered = new ConcurrentHashMap<>();
 
         var report = runner.run(Evidence.of("oi"), result -> delivered.put(result.detectorId(), result.status()));
@@ -68,7 +74,8 @@ class DetectorRunnerTest {
         var runner = new DetectorRunner(
                 List.of(new FakeDetector("RDAP", true, true, evidence -> sleepThen(Duration.ofMillis(300)))),
                 FAST,
-                workers);
+                workers,
+                metrics);
 
         var report = runner.run(Evidence.of("x"), result -> {});
 
@@ -83,7 +90,8 @@ class DetectorRunnerTest {
                         detector("B", evidence -> sleepThen(Duration.ofMillis(150))),
                         detector("C", evidence -> sleepThen(Duration.ofMillis(150)))),
                 FAST,
-                workers);
+                workers,
+                metrics);
         long started = System.nanoTime();
 
         runner.run(Evidence.of("x"), result -> {});
@@ -99,7 +107,8 @@ class DetectorRunnerTest {
                         new AiDetector("AI_ON", true, evidence -> Detection.of(signal("AI_X"))),
                         new AiDetector("AI_OFF", false, evidence -> Detection.nothing())),
                 FAST,
-                workers);
+                workers,
+                metrics);
 
         var report = runner.run(Evidence.of("oi"), result -> {});
 
@@ -112,7 +121,7 @@ class DetectorRunnerTest {
     @Test
     void givesTheAiDetectorsTheirOwnLongerTimeout() {
         var slowAi = new AiDetector("AI_SLOW", true, evidence -> sleepThen(Duration.ofMillis(500)));
-        var runner = new DetectorRunner(List.of(slowAi), FAST, workers);
+        var runner = new DetectorRunner(List.of(slowAi), FAST, workers, metrics);
         List<String> delivered = new java.util.concurrent.CopyOnWriteArrayList<>();
 
         var report = runner.runAi(List.of(slowAi), Evidence.of("oi"), result -> delivered.add(result.detectorId()));
@@ -120,6 +129,37 @@ class DetectorRunnerTest {
         // 500 ms would be a timeout for any other detector (200 ms, or 400 ms with network)
         assertThat(report.results()).extracting(DetectorResult::status).containsExactly(DetectorRunStatus.OK);
         assertThat(delivered).containsExactly("AI_SLOW");
+    }
+
+    @Test
+    void measuresEachRunByDetectorHowItEndedAndWhetherItFoundSomething() {
+        var runner = new DetectorRunner(
+                List.of(
+                        detector("FOUND", evidence -> Detection.of(signal("FOUND"))),
+                        detector("QUIET", evidence -> Detection.nothing()),
+                        detector("SLOW", evidence -> sleepThen(Duration.ofSeconds(2))),
+                        detector("BROKEN", evidence -> {
+                            throw new IllegalStateException("boom");
+                        })),
+                FAST,
+                workers,
+                metrics);
+
+        runner.run(Evidence.of("oi"), result -> {});
+        runner.run(Evidence.of("oi de novo"), result -> {});
+
+        assertThat(timer("FOUND", "ok", "true").count()).isEqualTo(2);
+        assertThat(timer("QUIET", "ok", "false").count()).isEqualTo(2);
+        assertThat(timer("SLOW", "timeout", "false").count()).isEqualTo(2);
+        assertThat(timer("SLOW", "timeout", "false").max(TimeUnit.MILLISECONDS)).isGreaterThanOrEqualTo(200);
+        assertThat(timer("BROKEN", "error", "false").count()).isEqualTo(2);
+        assertThat(registry.find(AnalysisMetrics.DETECTOR_RUN).timers()).hasSize(4);
+    }
+
+    private Timer timer(String detector, String status, String found) {
+        return registry.get(AnalysisMetrics.DETECTOR_RUN)
+                .tags("detector", detector, "status", status, "found", found)
+                .timer();
     }
 
     private static FakeDetector detector(String id, Function<Evidence, Detection> behavior) {

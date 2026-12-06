@@ -10,6 +10,7 @@ import br.dev.erick.scamradar.analysis.spi.ExplanationRequest;
 import br.dev.erick.scamradar.analysis.spi.Signal;
 import br.dev.erick.scamradar.analysis.spi.SignalDetector;
 import br.dev.erick.scamradar.analysis.spi.Submission;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,7 @@ public class AnalysisPipeline {
     private final AnalysisRecorder recorder;
     private final AnalysisEvents events;
     private final AnalysisWorkers workers;
+    private final AnalysisMetrics metrics;
 
     public AnalysisPipeline(
             EvidenceBuilder evidenceBuilder,
@@ -48,7 +50,8 @@ public class AnalysisPipeline {
             ExplanationService explanations,
             AnalysisRecorder recorder,
             AnalysisEvents events,
-            AnalysisWorkers workers) {
+            AnalysisWorkers workers,
+            AnalysisMetrics metrics) {
         this.evidenceBuilder = evidenceBuilder;
         this.detectorSettings = detectorSettings;
         this.runner = runner;
@@ -58,6 +61,7 @@ public class AnalysisPipeline {
         this.recorder = recorder;
         this.events = events;
         this.workers = workers;
+        this.metrics = metrics;
     }
 
     public void start(UUID id, Submission submission) {
@@ -65,6 +69,7 @@ public class AnalysisPipeline {
     }
 
     void run(UUID id, Submission submission) {
+        long started = System.nanoTime();
         try {
             Evidence evidence = evidenceBuilder.build(submission);
             recorder.recordText(id, evidence.text());
@@ -80,6 +85,9 @@ public class AnalysisPipeline {
             recorder.recordRuleSignals(id, combined);
             signals.addAll(combined);
             RiskAssessment assessment = showVerdict(id, evidence, signals, weights, report);
+            metrics.firstVerdict(
+                    Duration.ofNanos(System.nanoTime() - started),
+                    !submission.files().isEmpty());
 
             List<SignalDetector> ai = runner.aiDetectorsFor(evidence);
             if (!ai.isEmpty()) {

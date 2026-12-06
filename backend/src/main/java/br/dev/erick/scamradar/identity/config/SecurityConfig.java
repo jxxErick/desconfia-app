@@ -51,7 +51,7 @@ class SecurityConfig {
                 .rememberMe(remember -> remember.rememberMeServices(rememberMe).key(rememberMe.getKey()))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(PUBLIC_PATHS)
                         .permitAll()
-                        .requestMatchers("/api/admin/**")
+                        .requestMatchers("/api/admin/**", "/api/actuator/**")
                         .hasRole("GUARDIAN")
                         .requestMatchers("/api/**")
                         .authenticated()

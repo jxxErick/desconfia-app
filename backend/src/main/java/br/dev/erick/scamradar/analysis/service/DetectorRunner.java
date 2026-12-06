@@ -32,11 +32,17 @@ public class DetectorRunner {
     private final List<SignalDetector> detectors;
     private final AnalysisProperties properties;
     private final AnalysisWorkers workers;
+    private final AnalysisMetrics metrics;
 
-    public DetectorRunner(List<SignalDetector> detectors, AnalysisProperties properties, AnalysisWorkers workers) {
+    public DetectorRunner(
+            List<SignalDetector> detectors,
+            AnalysisProperties properties,
+            AnalysisWorkers workers,
+            AnalysisMetrics metrics) {
         this.detectors = List.copyOf(detectors);
         this.properties = properties;
         this.workers = workers;
+        this.metrics = metrics;
     }
 
     /** The quick detectors: the first verdict waits for these only (RNF02). */
@@ -102,13 +108,17 @@ public class DetectorRunner {
         Duration timeout = timeoutOf(detector);
         return CompletableFuture.supplyAsync(() -> detector.detect(evidence), workers.executor())
                 .orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
-                .handle((detection, error) -> result(detector, detection, error, started))
+                .handle((detection, error) -> {
+                    Duration took = Duration.ofNanos(System.nanoTime() - started);
+                    DetectorResult result = result(detector, detection, error, took.toMillis());
+                    metrics.detectorRun(result, took);
+                    return result;
+                })
                 .whenComplete((result, ignored) -> deliver(onResult, result));
     }
 
     private static DetectorResult result(
-            SignalDetector detector, @Nullable Detection detection, @Nullable Throwable error, long started) {
-        long millis = Duration.ofNanos(System.nanoTime() - started).toMillis();
+            SignalDetector detector, @Nullable Detection detection, @Nullable Throwable error, long millis) {
         if (error == null) {
             return new DetectorResult(
                     detector.id(), DetectorRunStatus.OK, millis, detection == null ? Detection.nothing() : detection);

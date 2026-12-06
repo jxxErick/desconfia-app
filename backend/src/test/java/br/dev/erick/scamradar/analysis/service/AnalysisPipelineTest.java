@@ -32,6 +32,7 @@ import br.dev.erick.scamradar.analysis.spi.Submission;
 import br.dev.erick.scamradar.analysis.spi.Verdict;
 import br.dev.erick.scamradar.message.detector.AiInstructionsDetector;
 import br.dev.erick.scamradar.message.model.MessagePatterns;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,8 @@ class AnalysisPipelineTest {
 
     private final UUID id = UUID.randomUUID();
     private final AnalysisWorkers workers = new AnalysisWorkers();
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    private final AnalysisMetrics metrics = new AnalysisMetrics(registry);
     private final AnalysisRecorder recorder = mock(AnalysisRecorder.class);
     private final AnalysisEvents events = mock(AnalysisEvents.class);
 
@@ -80,6 +83,22 @@ class AnalysisPipelineTest {
         verify(recorder, never()).recordResult(eq(id), any());
         // switched off is not "could not look": nothing found, not inconclusive
         verify(recorder).complete(eq(id), argThat(scored(0, Verdict.NO_SIGNS)), any());
+    }
+
+    @Test
+    void timesTheFirstVerdictOfATextAndEachDetector() {
+        pipeline(urgency).run(id, Submission.text(TEXT));
+
+        assertThat(registry.get(AnalysisMetrics.FIRST_VERDICT)
+                        .tag("input", "text")
+                        .timer()
+                        .count())
+                .isEqualTo(1);
+        assertThat(registry.get(AnalysisMetrics.DETECTOR_RUN)
+                        .tags("detector", "QUICK", "status", "ok", "found", "true")
+                        .timer()
+                        .count())
+                .isEqualTo(1);
     }
 
     @Test
@@ -178,13 +197,14 @@ class AnalysisPipelineTest {
         return new AnalysisPipeline(
                 builder,
                 detectorSettings,
-                new DetectorRunner(List.of(detectors), PROPERTIES, workers),
+                new DetectorRunner(List.of(detectors), PROPERTIES, workers, metrics),
                 new CombinationRuleEngine(List.of()),
                 new NoisyOrScoringPolicy(),
                 explanations,
                 recorder,
                 events,
-                workers);
+                workers,
+                metrics);
     }
 
     private static org.mockito.ArgumentMatcher<RiskAssessment> scored(int score, Verdict verdict) {
