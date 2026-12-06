@@ -363,6 +363,7 @@ Tipo da chave com `sealed` + `switch` exaustivo (detalhes no [04](04-code-standa
 |---|---|---|---|
 | `AnalysisCompleted(analysisId, userId, verdict, score, scamType)` | analysis | family | Cria pedido de ajuda automático se o protegido tiver `auto_help` e o veredito for ≥ Suspeito |
 | `AnalysisCompleted` | analysis | education (`CaseCardListener`) | Resultado Suspeito ou Golpe provável vira rascunho de carta do quiz, já passado pelo `PiiMasker` (lê o texto e o resumo por `AnalysisQueries.caseOf`). Só entra no quiz depois que o guardião revisa e aprova. A mesma análise ou o mesmo texto mascarado não fazem um segundo rascunho |
+| `AnalysisPurged(analysisId)` | analysis (retenção) | education (`CaseCardListener`) | Apaga o rascunho de carta feito com o texto daquela análise. A carta já aprovada perdeu o vínculo com a análise e fica |
 | `HelpRequested(helpRequestId, guardianId)` | family | family (`HelpRequestNotifier`) | Chama `notification.Notifier` → e-mail ao guardião |
 | `HelpAnswered(helpRequestId, answer)` | family | family (`HelpRequestNotifier`) | Avisa o protegido (se ele quiser) |
 
@@ -374,7 +375,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 |---|---|
 | `app_user` | id, name, email, role (`GUARDIAN`/`PROTECTED`), password_hash, auto_help, large_text, created_at |
 | `invite` | id, token_hash (SHA-256), name, role, expires_at, used_at |
-| `analysis` | id (uuid), user_id, source (`PASTE`/`SHARE`/`UPLOAD`), content_text, content_sha256, score, verdict, scam_type, explanation, ai_used, created_at, purge_at |
+| `analysis` | id (uuid), user_id, source (`PASTE`/`SHARE`/`UPLOAD`), content_text, content_sha256, score, verdict, scam_type, explanation, ai_used, created_at, purge_at, purged_at. Retenção (RF44): o `RetentionJob` roda 3 minutos depois da subida e de hora em hora (o PC de casa pode estar desligado de madrugada) e, para cada análise com `purge_at` vencido, apaga primeiro os arquivos do disco e depois o texto, as linhas de `analysis_file` e os raio-X (`analysis_finding`, que guardam chave Pix, nome e link), marcando `purged_at`. Ficam o veredito, o resumo, os sinais e as execuções dos detectores, para o histórico e o painel. Se a pasta não sair, a análise fica inteira para a próxima rodada. O prazo é o `setting` `retention.days` (30, 90, 180 ou 365; sem ele, o `retention-days` do `application.yml`, 90), e trocá-lo recalcula o `purge_at` das análises ainda não apagadas, a partir da criação de cada uma |
 | `analysis_signal` | id, analysis_id, detector_id, code, severity, confidence, title, why, span_start, span_end, scam_type |
 | `analysis_finding` | id, analysis_id, kind, payload (`jsonb`) |
 | `analysis_file` | id, analysis_id, path, mime, size, sha256 |
@@ -396,7 +397,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 |---|---|
 | `POST /api/analyses` (JSON ou multipart) | Cria a análise → `202 {id}` |
 | `GET /api/analyses/{id}/events` | SSE: `signal`, `verdict`, `explanation`, `done` |
-| `GET /api/analyses/{id}` · `DELETE /api/analyses/{id}` | Resultado completo · apagar |
+| `GET /api/analyses/{id}` · `DELETE /api/analyses/{id}` | Resultado completo · apagar. Depois da retenção, `text` vem nulo, `files` e `findings` vazios e `purgedAt` diz quando foram apagados; no histórico, a prévia vira "(texto já apagado)" |
 | `GET /api/analyses?cursor=` | Histórico (paginação por cursor) |
 | `GET /compartilhar?title=&text=&url=` · `POST /compartilhar` (Angular e service worker) | Recebe o compartilhamento do Android: a página cria a análise pela API e vai para `/resultado/{id}`. Prints e PDFs chegam por `POST` multipart ao service worker, que os guarda e abre `/compartilhar?recebido=1` (ou `?falhou=1`) |
 | `GET /api/analyses/{id}/files/{fileId}` | O print, a foto ou o PDF como foi enviado, sem cache |
@@ -409,6 +410,7 @@ Ouvintes com `@ApplicationModuleListener` (assíncrono, depois do commit). O **r
 | `GET /api/admin/quiz-cases` · `GET /api/admin/quiz-cases/draft-count` · `PUT /api/admin/quiz-cases/{id}` · `POST /api/admin/quiz-cases/{id}/approve` · `DELETE /api/admin/quiz-cases/{id}` | Casos reais (guardião, RF39): rascunhos primeiro, cada um com o que ainda parece pessoal (`leftovers`); editar texto, resposta e porquê; aprovar (422 enquanto sobrar telefone, CPF/CNPJ, e-mail, código ou chave Pix) e apagar. Carta do catálogo dá 404 aqui |
 | `GET /api/dashboard?months=` | Painel do guardião (RF41), de 1 a 12 meses (padrão 6): os meses, do mais antigo ao atual, com as análises por veredito e os golpes evitados (pedidos respondidos "É golpe", no mês da resposta); os tipos de golpe das mensagens com alerta (suspeito ou golpe provável) e as 5 marcas mais citadas nelas (`MSG_BRAND_MENTION` e `LINK_LOOKALIKE`, uma vez por análise). Só contagens, nunca uma mensagem; o protegido recebe 403 |
 | `GET /api/admin/detectors` · `PUT /api/admin/detectors/{id}` | Detectores (guardião, RF43): na ordem do `detectors.yml`, cada um com título, grupo (`MESSAGE`, `LINK` ou `PAYMENT`), ligado, peso e em quantas análises achou algo nos últimos 90 dias. O `PUT` recebe `{enabled, weight}`, com peso de 0,25 a 2 (fora disso, 400); a IA dá 404 aqui. Vale para as próximas análises |
+| `GET /api/admin/retention` · `PUT /api/admin/retention` | Por quanto tempo as mensagens guardam texto, prints e raio-X (guardião, RF44): o prazo atual e, para cada opção (30, 90, 180 ou 365 dias), quantas análises ela apagaria agora (`erasesNow`), para a tela avisar antes. O `PUT` recebe `{days}`; outro número dá 422 |
 | `/api/admin/brands` · `/invites` · `/settings` | Configurações (guardião) |
 | `/api/auth/setup` · `/login` · `/logout` · `/me` · `/invites/{token}` | Acesso |
 
@@ -428,14 +430,14 @@ frontend/src/app/
 │   ├── history/
 │   ├── family/    help-inbox.page · my-answers.page · members.page · invite-accept.page · dashboard.page · verdict-columns · ranked-bars
 │   ├── learn/     learn.page (aba "Aprender") · library.page · quiz.page · swipe-card · cases.page · case-editor
-│   └── settings/  settings.page (IA) · detectors-card · retention
+│   └── settings/  settings.page (IA) · detectors-card · retention-card
 └── app.routes.ts
 ```
 
 | Tela | Quem | O que tem |
 |---|---|---|
 | Analisar | todos | Caixa grande "Cole aqui a mensagem, o link, o boleto ou o Pix", botões Foto · PDF · QR, tipo detectado ao colar |
-| Resultado | todos | Golpômetro, mensagem grifada, sinais, raio-X (boleto/Pix/link), o que fazer, 🔊 Ouvir, 🙋 Perguntar pro guardião |
+| Resultado | todos | Golpômetro, mensagem grifada, sinais, raio-X (boleto/Pix/link), o que fazer, 🔊 Ouvir, 🙋 Perguntar pro guardião. Depois do prazo de guarda, no lugar da mensagem: "O texto, os prints e o raio-X foram apagados em {data}…", e o veredito e os sinais seguem |
 | Histórico | todos | Lista com a cor do veredito |
 | Pedidos de ajuda | guardião | Caixa com respostas de um toque e nota |
 | Minhas respostas | protegido | O que o guardião respondeu |
@@ -444,7 +446,7 @@ frontend/src/app/
 | Biblioteca (`/aprender/golpes`) | todos | Os 12 golpes: como funciona, sinais, o que fazer, com "Ouvir". O resultado leva direto ao golpe dele (`/aprender/golpes/{tipo}`) |
 | Aprender | todos | Aba da barra de baixo (no lugar de "Conta", que segue no menu do topo): biblioteca e quiz; para o guardião, também os casos reais, com quantos esperam revisão |
 | Painel (`/painel`, no menu da conta) | guardião | Os golpes evitados no mês em destaque, com as mensagens conferidas e as com alerta. Para 3, 6 ou 12 meses: as análises por mês, empilhadas por veredito (golpe provável embaixo), com legenda de cor, ícone e nome, o mês inteiro ao passar o mouse, focar ou tocar, e "Ver em tabela"; os tipos de golpe e as marcas mais imitadas em barras, com a fatia de cada um nas mensagens com alerta. Só números, nenhuma mensagem |
-| Ajustes da família (`/ajustes`, no menu da conta) | guardião | IA ligada ou não e o uso do dia; "Detectores" em três grupos que abrem (na mensagem, nos links, no boleto e no Pix), cada grupo dizendo quantos estão desligados ou com outro peso, e cada detector com liga/desliga, peso (de 0,25× a 2×) e em quantas análises achou algo nos últimos 90 dias. Se salvar falhar, a linha volta como estava. Retenção |
+| Ajustes da família (`/ajustes`, no menu da conta) | guardião | IA ligada ou não e o uso do dia; "Detectores" em três grupos que abrem (na mensagem, nos links, no boleto e no Pix), cada grupo dizendo quantos estão desligados ou com outro peso, e cada detector com liga/desliga, peso (de 0,25× a 2×) e em quantas análises achou algo nos últimos 90 dias. Se salvar falhar, a linha volta como estava. "Por quanto tempo guardar as mensagens": 30 dias, 90 dias (padrão), 6 meses ou 1 ano. Um prazo que apagaria algo agora pede confirmação antes, dizendo quantas análises perdem o texto, os prints e o raio-X na próxima limpeza ("Apagar e guardar por 30 dias" ou "Cancelar"); os outros salvam na hora |
 | Família | guardião | Membros e convites |
 
 **Componentes que fazem a diferença:**
@@ -479,7 +481,7 @@ frontend/src/app/
 - **Autorização no serviço**, não só na rota: protegido só enxerga o que é dele; guardião enxerga a família.
 - **Anti-SSRF:** `SafeHttpClient` (§8). Os servidores RDAP e o Safe Browsing são endereços fixos ou vindos do bootstrap oficial da IANA.
 - **Uploads:** tipo conferido pelos bytes (assinatura do arquivo), tamanho máximo, nome gerado (uuid), fora da pasta pública, PDF com no máximo 5 páginas.
-- **Dados:** conteúdo bruto com retenção (padrão 90 dias); SHA-256 do conteúdo para reaproveitar análise repetida; backups como nos outros apps.
+- **Dados:** conteúdo bruto (texto, prints e raio-X) com retenção escolhida pelo guardião (padrão 90 dias, §11); SHA-256 do conteúdo para reaproveitar análise repetida; backups como nos outros apps.
 - **XSS:** texto analisado e saída da IA sempre como texto, nunca `innerHTML`; CSP no nginx.
 - **Logs:** ids e códigos de sinal, nunca o texto da mensagem, chave Pix, CPF ou e-mail.
 - **Casos reais no quiz (RF39):** o rascunho nasce mascarado pelo `PiiMasker` (telefone, CPF/CNPJ, e-mail, código e chave Pix, valores e os nomes comuns de `education/person-names.yml`; o link fica só com o site, que é a lição) e só o guardião o vê, como já vê as análises da família. Entra no quiz só aprovado por ele, e a aprovação é recusada enquanto sobrar telefone, documento, e-mail ou Pix; nomes ficam para os olhos do guardião, e a tela pede para conferir. Aprovada, a carta perde o vínculo com a análise; o rascunho some junto com ela.
