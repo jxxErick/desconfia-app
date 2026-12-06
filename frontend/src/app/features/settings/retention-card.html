@@ -1,0 +1,55 @@
+<section class="card" aria-labelledby="retention-title">
+  <h2 id="retention-title">Por quanto tempo guardar as mensagens</h2>
+  <p>
+    Depois desse prazo, o app apaga o texto, os prints e o raio-X de cada análise. O veredito, os
+    sinais e os números do painel continuam.
+  </p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (retention(); as retention) {
+    <fieldset class="periods" #periods [disabled]="saving()">
+      <legend>Guardar por</legend>
+      <div class="options">
+        @for (option of retention.options; track option.days) {
+          <label class="period">
+            <input
+              type="radio"
+              name="retention-days"
+              [value]="option.days"
+              [checked]="option.days === chosen()"
+              (change)="choose(option)"
+            />
+            <span class="period-label">{{ periodLabel(option.days) }}</span>
+            @if (option.days === defaultDays) {
+              <span class="muted small">padrão</span>
+            }
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (pending(); as option) {
+      <div class="erase-warning">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <div class="erase-body">
+          <p role="alert">{{ eraseWarning(option) }} Não dá para desfazer.</p>
+          <div class="actions">
+            <button mat-flat-button type="button" [disabled]="saving()" (click)="confirm()">
+              Apagar e guardar por {{ periodLabel(option.days) }}
+            </button>
+            <button mat-button type="button" [disabled]="saving()" (click)="cancel()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  } @else if (!error()) {
+    <p class="muted" role="status">Carregando…</p>
+  }
+
+  <p class="muted small" role="status">{{ status() }}</p>
+</section>

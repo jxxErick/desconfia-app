@@ -5,13 +5,17 @@ import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/sl
 
 import { messageOf } from '../../core/api/problem';
 import { DetectorsCard } from './detectors-card';
+import { RetentionCard } from './retention-card';
 import { SettingsApi } from './settings.api';
 import { AiStatus } from './settings.models';
 
-/** The family settings, for guardians: the AI switch and what goes to it (RF28, RNF01), and the detectors (RF43). */
+/**
+ * The family settings, for guardians: the AI switch and what goes to it (RF28, RNF01), the detectors (RF43) and how
+ * long messages keep their text (RF44).
+ */
 @Component({
   selector: 'app-settings-page',
-  imports: [DetectorsCard, MatIconModule, MatSlideToggleModule],
+  imports: [DetectorsCard, MatIconModule, MatSlideToggleModule, RetentionCard],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
 })

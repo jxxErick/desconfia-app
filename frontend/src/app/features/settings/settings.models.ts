@@ -11,6 +11,20 @@ export interface DetectorSetting {
   fired: number;
 }
 
+/** A period the guardian can choose, and what choosing it would erase now. */
+export interface RetentionOption {
+  days: number;
+  /** Analyses older than this that still keep their text: the next cleanup erases them if this is chosen. */
+  erasesNow: number;
+}
+
+/** How long messages keep their text, prints and x-rays (GET/PUT /api/admin/retention, RF44). */
+export interface Retention {
+  days: number;
+  /** Shortest first. */
+  options: RetentionOption[];
+}
+
 /** The AI switch and how much of today's limit was used (GET/PUT /api/admin/ai). */
 export interface AiStatus {
   /** False when the server has no Claude Code token: the switch can't turn it on. */

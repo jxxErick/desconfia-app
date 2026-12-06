@@ -63,6 +63,8 @@ export interface AnalysisView {
   notChecked: number;
   createdAt: string;
   completedAt: string | null;
+  /** When retention erased the text, the files and the x-rays (RF44). */
+  purgedAt: string | null;
 }
 
 export interface AnalysisSummary {

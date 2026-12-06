@@ -82,6 +82,18 @@
         <p class="muted hint">Toque nas partes marcadas para ver o porquê.</p>
         <app-highlighted-text [text]="analysis.text" [highlights]="highlights()" />
       </section>
+    } @else if (analysis.purgedAt) {
+      <section class="card purged" aria-labelledby="message-title">
+        <h2 id="message-title">A mensagem</h2>
+        <p class="muted">
+          <mat-icon aria-hidden="true">auto_delete</mat-icon>
+          <span>
+            O texto, os prints e o raio-X foram apagados em
+            {{ analysis.purgedAt | date: 'dd/MM/yyyy' }}, depois do prazo de guarda da família. O
+            veredito e os sinais continuam aqui.
+          </span>
+        </p>
+      </section>
     }
 
     @if (alerts().length) {

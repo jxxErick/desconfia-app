@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AiStatus, DetectorSetting } from './settings.models';
+import { AiStatus, DetectorSetting, Retention } from './settings.models';
 
 /** The family settings only guardians change (/api/admin). */
 @Injectable({ providedIn: 'root' })
@@ -26,5 +26,13 @@ export class SettingsApi {
       enabled,
       weight,
     });
+  }
+
+  retention(): Observable<Retention> {
+    return this.http.get<Retention>('/api/admin/retention');
+  }
+
+  setRetention(days: number): Observable<Retention> {
+    return this.http.put<Retention>('/api/admin/retention', { days });
   }
 }

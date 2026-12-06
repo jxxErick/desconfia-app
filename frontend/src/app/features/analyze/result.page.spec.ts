@@ -31,6 +31,7 @@ function analysis(files: FileView[], text = 'Pague o boleto hoje'): AnalysisView
     notChecked: 0,
     createdAt: '2026-12-03T15:00:00Z',
     completedAt: null,
+    purgedAt: null,
   };
 }
 
@@ -159,5 +160,16 @@ describe('ResultPage files', () => {
     expect(page.querySelector('.files')).toBeNull();
     expect(page.querySelector('#message-title')?.textContent).toContain('A mensagem');
     expect(page.textContent).not.toContain('lido pela máquina');
+    expect(page.querySelector('.purged')).toBeNull();
+  });
+
+  it('says when the text, the prints and the x-ray were erased', () => {
+    const page = render({ ...analysis([]), text: null, purgedAt: '2027-03-03T15:00:00Z' });
+
+    expect(page.querySelector('app-highlighted-text')).toBeNull();
+    expect(page.querySelector('.purged #message-title')?.textContent).toContain('A mensagem');
+    expect(page.querySelector('.purged p')?.textContent).toContain(
+      'O texto, os prints e o raio-X foram apagados em 03/03/2027',
+    );
   });
 });

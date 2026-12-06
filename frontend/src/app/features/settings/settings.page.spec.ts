@@ -20,7 +20,12 @@ function render(status: AiStatus, setAi: (enabled: boolean) => Observable<AiStat
     providers: [
       {
         provide: SettingsApi,
-        useValue: { ai: () => of(status), setAi: spy, detectors: () => of([]) },
+        useValue: {
+          ai: () => of(status),
+          setAi: spy,
+          detectors: () => of([]),
+          retention: () => of({ days: 90, options: [] }),
+        },
       },
     ],
   });
