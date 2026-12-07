@@ -6,6 +6,8 @@
 
 **Status:** todos os marcos do [plano](docs/03-todo.md) estão prontos (06/12/2026). Faltam dois passos que dependem do mundo real: o teste num Android de verdade, com o túnel HTTPS (T4.7), e medir o OCR em 20 prints reais, o que decide se a visão do Claude entra como segunda leitura (T6.6). O Backlog é opcional.
 
+**Stack:** Java 21 (roda no JRE 25) · Spring Boot 4.2 · Spring Modulith 2.2 · PostgreSQL 17 · Angular 22 (PWA) · Tesseract · Docker Compose (`scam-radar`, porta 8050).
+
 ## O que ele faz
 
 - **Mensagens:** 38 detectores e as regras de combinação dão uma nota de 0 a 100 (o Golpômetro, que sobe ao vivo) e um veredito: nenhum sinal de golpe, "Suspeito" ou "Golpe provável". O texto vem grifado nos trechos que pesaram, com o porquê e o que fazer em cada tipo de golpe.
@@ -44,15 +46,3 @@ Abra http://localhost:8050: o primeiro acesso cria a conta do guardião, e daí 
 No celular, instalar o app e receber o compartilhamento pede HTTPS, ou seja, um túnel até o seu computador.
 
 Testes: `cd backend && ./mvnw verify` (o Testcontainers usa o Docker) e `cd frontend && npm ci && npm test`.
-
-## Documentos
-
-| Documento | Conteúdo |
-|---|---|
-| [00-idea.md](docs/00-idea.md) | A ideia, o problema em números, concorrentes, alternativas e o que falta decidir |
-| [01-requirements.md](docs/01-requirements.md) | Requisitos funcionais e não funcionais (MoSCoW) |
-| [02-design.md](docs/02-design.md) | Arquitetura (monólito modular), pipeline de detectores, boleto/Pix, dados, API, front |
-| [03-todo.md](docs/03-todo.md) | Plano em marcos, cada um termina usável |
-| [04-code-standards.md](docs/04-code-standards.md) | SOLID e clean code aplicados a este projeto, testes, git e fontes da pesquisa |
-
-**Stack:** Java 21 (roda no JRE 25) · Spring Boot 4.2 · Spring Modulith 2.2 · PostgreSQL 17 · Angular 22 (PWA) · Tesseract · Docker Compose (`scam-radar`, porta 8050).
