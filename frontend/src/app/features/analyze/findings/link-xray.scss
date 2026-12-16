@@ -1,6 +1,7 @@
 @use 'xray-parts';
 
 .where {
+  font-family: inherit;
   font-size: 1.1rem;
   font-weight: 400;
   margin: 0 0 0.5rem;
@@ -24,10 +25,8 @@
     color: var(--app-muted);
   }
 
-  // the dark theme's muted color is almost the text color, so the opacity does the fading
   .prefix {
     color: var(--app-muted);
-    opacity: 0.8;
   }
 
   .site {

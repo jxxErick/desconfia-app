@@ -2,14 +2,14 @@
   display: block;
   margin-top: 1rem;
 
-  --role-bank: light-dark(#1d4ed8, #93c5fd);
-  --role-bank-bg: light-dark(#e0eaff, #1b2b4d);
-  --role-due: light-dark(#0f766e, #5eead4);
-  --role-due-bg: light-dark(#dcf5f1, #123a36);
-  --role-amount: light-dark(#b45309, #fbbf24);
-  --role-amount-bg: light-dark(#fdf0dc, #3d2c0f);
-  --role-check: light-dark(#7c3aed, #c4b5fd);
-  --role-check-bg: light-dark(#efe7ff, #2e2350);
+  --role-bank: #1d4ed8;
+  --role-bank-bg: #e0eaff;
+  --role-due: #0f766e;
+  --role-due-bg: #dcf5f1;
+  --role-amount: #a14a08;
+  --role-amount-bg: #fdf0dc;
+  --role-check: #6d28d9;
+  --role-check-bg: #efe7ff;
   --role-free: var(--app-muted);
   --role-free-bg: var(--app-surface-2);
 }

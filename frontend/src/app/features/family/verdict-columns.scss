@@ -2,10 +2,10 @@
 // column were checked for colour-blind and normal-vision separation; the grey is a de-emphasis, not a hue.
 :host {
   display: block;
-  --fill-likelyScam: light-dark(#b91c1c, #f87171);
-  --fill-suspicious: light-dark(#f2a600, #fbbf24);
-  --fill-inconclusive: light-dark(#94a3b8, #64748b);
-  --fill-noSigns: light-dark(#047857, #34d399);
+  --fill-likelyScam: var(--sign-red);
+  --fill-suspicious: var(--sign-yellow);
+  --fill-inconclusive: #a3a6ad;
+  --fill-noSigns: var(--sign-green);
 }
 
 .head {

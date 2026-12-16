@@ -22,15 +22,15 @@ svg {
 }
 
 .band-clear {
-  stroke: var(--verdict-clear);
+  stroke: var(--sign-green);
 }
 
 .band-suspicious {
-  stroke: var(--verdict-suspicious);
+  stroke: var(--sign-yellow);
 }
 
 .band-scam {
-  stroke: var(--verdict-scam);
+  stroke: var(--sign-red);
 }
 
 .needle {
@@ -56,8 +56,9 @@ figcaption {
 }
 
 .score {
-  font-size: 2.6rem;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 2.8rem;
+  font-weight: 850;
   line-height: 1;
 
   &.pending {
@@ -65,26 +66,45 @@ figcaption {
   }
 }
 
+// The verdict on its own road sign: red "pare" plate, yellow warning, green direction, white while it runs
 .label {
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin-top: 0.25rem;
+  margin-top: 0.6rem;
+  padding: 0.5rem 1.1rem 0.4rem;
+  border-radius: 8px;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 850;
+  line-height: 1.1;
+  text-align: center;
+  background: var(--face);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--face),
+    inset 0 0 0 5px var(--line);
 }
 
 .verdict-scam .label {
-  color: var(--verdict-scam);
+  --face: var(--sign-red);
+  --line: #fff;
+  --ink: #fff;
 }
 
 .verdict-suspicious .label {
-  color: var(--verdict-suspicious);
+  --face: var(--sign-yellow);
+  --line: var(--sign-ink);
+  --ink: var(--sign-ink);
 }
 
 .verdict-clear .label {
-  color: var(--verdict-clear);
+  --face: var(--sign-green);
+  --line: #fff;
+  --ink: #fff;
 }
 
 .verdict-unknown .label {
-  color: var(--verdict-unknown);
+  --face: #fff;
+  --line: var(--sign-ink);
+  --ink: var(--sign-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,19 +1,21 @@
 <section class="receipt card" aria-labelledby="pix-title">
-  <p class="eyebrow"><mat-icon aria-hidden="true">qr_code_2</mat-icon> Raio-X do Pix</p>
-  <h2 id="pix-title" class="who">
-    Você pagaria
-    <strong>
-      @if (xray().amount !== null) {
-        {{ xray().amount | currency: 'BRL' }}
-      } @else {
-        o valor que digitar
+  <div class="xray-title">
+    <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+    <h2 id="pix-title" class="who">
+      Você pagaria
+      <strong>
+        @if (xray().amount !== null) {
+          {{ xray().amount | currency: 'BRL' }}
+        } @else {
+          o valor que digitar
+        }
+      </strong>
+      para <strong>{{ receiver() }}</strong>
+      @if (xray().receiverCity) {
+        em <strong>{{ xray().receiverCity }}</strong>
       }
-    </strong>
-    para <strong>{{ receiver() }}</strong>
-    @if (xray().receiverCity) {
-      em <strong>{{ xray().receiverCity }}</strong>
-    }
-  </h2>
+    </h2>
+  </div>
 
   <div class="seal" [class.ok]="xray().crcValid" [class.bad]="!xray().crcValid">
     <mat-icon aria-hidden="true">{{ xray().crcValid ? 'verified' : 'gpp_bad' }}</mat-icon>

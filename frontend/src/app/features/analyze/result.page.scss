@@ -13,7 +13,8 @@
 .page > .card + .card,
 .page > .card + section,
 .page > section + .card,
-.page > section + section {
+.page > section + section,
+.page > app-help-panel + section {
   margin-top: 1rem;
 }
 
@@ -52,23 +53,38 @@ h2 {
 }
 
 .signal {
-  border-left-width: 6px;
-
   p {
     margin: 0.35rem 0 0;
   }
 
+  // The severity on a small sign plate: red for high, yellow warning for medium, white for low
   &.sev-CRITICAL,
   &.sev-HIGH {
-    border-left-color: var(--verdict-scam);
+    --face: var(--sign-red);
+    --line: #fff;
+    --ink: #fff;
   }
 
   &.sev-MEDIUM {
-    border-left-color: var(--verdict-suspicious);
+    --face: var(--sign-yellow);
+    --line: var(--sign-ink);
+    --ink: var(--sign-ink);
   }
 
   &.sev-LOW {
-    border-left-color: var(--app-border);
+    --face: #fff;
+    --line: var(--sign-ink);
+    --ink: var(--sign-ink);
+  }
+
+  .chip:not(.ai) {
+    padding: 0.25rem 0.55rem 0.2rem;
+    border-radius: 5px;
+    background: var(--face);
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 2px var(--face),
+      inset 0 0 0 3px var(--line);
   }
 }
 
@@ -79,7 +95,7 @@ h2 {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--app-muted);
-  margin-right: 0.5rem;
+  margin: 0 0.5rem 0.35rem 0;
 
   // the signals the AI pointed out: a small robot next to the severity
   &.ai {

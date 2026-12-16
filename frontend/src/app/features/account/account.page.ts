@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,9 +11,7 @@ import { Preferences } from '../../core/auth/auth.models';
 import { AuthStore } from '../../core/auth/auth.store';
 import { ThemeStore } from '../../core/theme/theme.store';
 
-const THEME_LABELS = { system: 'igual ao celular', light: 'claro', dark: 'escuro' } as const;
-
-/** Each member's own settings: bigger letters, more contrast, theme and e-mail notices (RNF03, RF34). */
+/** Each member's own settings: bigger letters, more contrast and e-mail notices (RNF03, RF34). */
 @Component({
   selector: 'app-account-page',
   imports: [
@@ -32,7 +30,6 @@ export class AccountPage {
   protected readonly theme = inject(ThemeStore);
 
   protected readonly user = this.auth.user;
-  protected readonly themeLabel = computed(() => THEME_LABELS[this.theme.theme()]);
   protected readonly email = signal(this.auth.user()?.email ?? '');
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);

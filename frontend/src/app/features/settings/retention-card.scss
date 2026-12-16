@@ -83,7 +83,7 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  border-left: 4px solid var(--verdict-scam);
+  border: 2px solid var(--sign-red);
   background: var(--verdict-scam-bg);
 
   mat-icon {

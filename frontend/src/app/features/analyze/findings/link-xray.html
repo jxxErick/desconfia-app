@@ -1,8 +1,10 @@
 <section class="card" [attr.aria-labelledby]="titleId">
-  <p class="eyebrow"><mat-icon aria-hidden="true">link</mat-icon> Raio-X do link</p>
-  <h2 [id]="titleId" class="where">
-    {{ xray().fromQrCode ? 'O QR code leva para' : 'Este link leva para' }}
-  </h2>
+  <div class="xray-title">
+    <mat-icon aria-hidden="true">link</mat-icon>
+    <h2 [id]="titleId" class="where">
+      {{ xray().fromQrCode ? 'O QR code leva para' : 'Este link leva para' }}
+    </h2>
+  </div>
   <p class="address-bar mono">
     <mat-icon aria-hidden="true">language</mat-icon>
     <span

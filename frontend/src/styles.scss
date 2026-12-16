@@ -1,29 +1,36 @@
 @use '@angular/material' as mat;
 @use '@fontsource-variable/atkinson-hyperlegible-next';
+@use '@fontsource-variable/overpass';
 @use 'material-symbols/rounded';
 
-// Light/dark follow the OS unless the user picks one (html.theme-light / html.theme-dark).
-// Atkinson Hyperlegible was designed for low vision readers (docs/02-design.md §13).
+// Road-sign look, light only. The verdict colors come from Brazilian traffic signs: green for "nenhum sinal",
+// yellow warning for "suspeito", red regulation for "golpe provável"; blue (service signs) is the app's own color.
+// Atkinson Hyperlegible was designed for low vision readers (docs/02-design.md §13); titles use Overpass,
+// a free take on the lettering of highway signs.
 html {
-  color-scheme: light dark;
+  color-scheme: light;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
+        theme-type: light,
+        primary: mat.$blue-palette,
         tertiary: mat.$orange-palette,
       ),
       typography: 'Atkinson Hyperlegible Next Variable',
       density: 0,
     )
   );
-}
-
-html.theme-light {
-  color-scheme: light;
-}
-
-html.theme-dark {
-  color-scheme: dark;
+  @include mat.theme-overrides(
+    (
+      primary: #1b4f9c,
+      on-primary: #ffffff,
+      surface: #ffffff,
+      surface-container-lowest: #eeede7,
+      on-surface: #1c1d1f,
+      on-surface-variant: #4f5257,
+      outline-variant: #cfcdc4,
+    )
+  );
 }
 
 // "Letra grande": everything sized in rem grows with it.
@@ -35,9 +42,9 @@ html.large-text {
 html.high-contrast {
   --app-muted: var(--app-text);
   --app-border: var(--app-text);
-  --verdict-clear: light-dark(#035c42, #6ee7b7);
-  --verdict-suspicious: light-dark(#7a4504, #fcd34d);
-  --verdict-scam: light-dark(#8f1212, #fca5a5);
+  --verdict-clear: #064d29;
+  --verdict-suspicious: #5c3b00;
+  --verdict-scam: #8f1212;
 
   :focus-visible {
     outline: 3px solid var(--app-text) !important;
@@ -50,25 +57,33 @@ html.high-contrast {
 }
 
 :root {
-  --app-bg: var(--mat-sys-surface-container-lowest);
-  --app-surface: var(--mat-sys-surface);
-  --app-surface-2: var(--mat-sys-surface-container);
-  --app-border: var(--mat-sys-outline-variant);
-  --app-text: var(--mat-sys-on-surface);
-  --app-muted: var(--mat-sys-on-surface-variant);
-  --app-primary: var(--mat-sys-primary);
-  --app-radius: 16px;
-  --app-gap: 16px;
+  // The sign faces
+  --sign-green: #0b6b3a;
+  --sign-yellow: #ffc20e;
+  --sign-red: #c4161c;
+  --sign-blue: #1b4f9c;
+  --sign-ink: #1c1d1f;
 
-  // Verdict colors: only used for that meaning (green, amber, red, grey)
-  --verdict-clear: light-dark(#047857, #34d399);
-  --verdict-clear-bg: light-dark(#e7f6ef, #0f2f24);
-  --verdict-suspicious: light-dark(#a15c07, #fbbf24);
-  --verdict-suspicious-bg: light-dark(#fef3dc, #3a2b0c);
-  --verdict-scam: light-dark(#b91c1c, #f87171);
-  --verdict-scam-bg: light-dark(#fdecec, #3a1717);
-  --verdict-unknown: light-dark(#475569, #94a3b8);
-  --verdict-unknown-bg: light-dark(#eef2f6, #1e2632);
+  --app-bg: #eeede7;
+  --app-surface: #ffffff;
+  --app-surface-2: #f4f3ee;
+  --app-border: #cfcdc4;
+  --app-text: #1c1d1f;
+  --app-muted: #4f5257;
+  --app-primary: var(--sign-blue);
+  --app-radius: 12px;
+  --app-gap: 16px;
+  --display: 'Overpass Variable', 'Atkinson Hyperlegible Next Variable', sans-serif;
+
+  // Verdict colors: only used for that meaning. These are the text-safe shades; the sign faces above fill shapes.
+  --verdict-clear: #0b6b3a;
+  --verdict-clear-bg: #e3f2e8;
+  --verdict-suspicious: #7a5100;
+  --verdict-suspicious-bg: #fff3c4;
+  --verdict-scam: #b3141a;
+  --verdict-scam-bg: #fde8e7;
+  --verdict-unknown: #4f5257;
+  --verdict-unknown-bg: #eceae4;
 }
 
 * {
@@ -97,8 +112,14 @@ a {
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  font-family: var(--display);
+  line-height: 1.2;
   margin: 0 0 0.5rem;
+  color: var(--sign-ink);
+}
+
+h2 {
+  font-weight: 750;
 }
 
 .page {
@@ -119,8 +140,10 @@ h3 {
 }
 
 .page-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: clamp(1.9rem, 4vw, 2.4rem);
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
 .muted {
@@ -142,7 +165,9 @@ h3 {
 .form-error {
   background: var(--verdict-scam-bg);
   color: var(--verdict-scam);
-  border-radius: 12px;
+  border: 2px solid var(--sign-red);
+  border-radius: 10px;
+  font-weight: 700;
   padding: 0.75rem 1rem;
   margin: 0 0 1rem;
 }
@@ -161,23 +186,49 @@ h3 {
   white-space: nowrap;
 }
 
-// Verdict colors as pills and lines (history, help requests): tone-scam, tone-suspicious, tone-clear, tone-unknown
+// Verdict colors as pills and lines (history, help requests): each one a small traffic sign plate, with the
+// outer rim in the face color and a thin inner line, like the signs on the road (red "pare", yellow warning,
+// green direction, white information).
+.tone-scam,
+.tone-suspicious,
+.tone-clear,
+.tone-unknown {
+  background: var(--face);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--face),
+    inset 0 0 0 3.5px var(--line);
+}
+
 .tone-scam {
-  background: var(--verdict-scam-bg);
-  color: var(--verdict-scam);
+  --face: var(--sign-red);
+  --line: #fff;
+  --ink: #fff;
 }
 
 .tone-suspicious {
-  background: var(--verdict-suspicious-bg);
-  color: var(--verdict-suspicious);
+  --face: var(--sign-yellow);
+  --line: var(--sign-ink);
+  --ink: var(--sign-ink);
 }
 
 .tone-clear {
-  background: var(--verdict-clear-bg);
-  color: var(--verdict-clear);
+  --face: var(--sign-green);
+  --line: #fff;
+  --ink: #fff;
 }
 
 .tone-unknown {
-  background: var(--verdict-unknown-bg);
-  color: var(--verdict-unknown);
+  --face: #fff;
+  --line: var(--sign-ink);
+  --ink: var(--sign-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

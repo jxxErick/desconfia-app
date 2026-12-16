@@ -24,9 +24,6 @@
       <mat-slide-toggle [checked]="user.highContrast" (change)="toggleContrast($event.checked)">
         Alto contraste
       </mat-slide-toggle>
-      <button mat-stroked-button type="button" (click)="theme.cycleTheme()">
-        <mat-icon aria-hidden="true">contrast</mat-icon> Tema: {{ themeLabel() }}
-      </button>
     </section>
 
     <section class="card" aria-labelledby="email-title">
